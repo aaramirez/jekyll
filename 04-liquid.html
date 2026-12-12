@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Liquid · Sitios con Jekyll y GitHub Pages · Sitios con Jekyll y GitHub Pages</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Cómo se hace un sitio estático con Jekyll, cómo se publica gratis en GitHub Pages y qué pedirle a un asistente de IA para que genere páginas con una estructura que se pueda mantener.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="liquid">
+<header class="topbar"><a class="brand" href="index.html">Sitios con <b>Jekyll</b></a><span class="eyebrow">Curso visual e interactivo · Desarrollo de software</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 04 DE 16</span><h1>Liquid: objetos, etiquetas y filtros</h1><p class="lede">Hasta ahora el menú, el año del pie y el título de cada página están escritos a mano. Liquid, el lenguaje de plantillas de Jekyll, los convierte en piezas que se calculan: objetos que traen datos, etiquetas que deciden y repiten, filtros que transforman y una forma de controlar los espacios que deja en el HTML. Aprendes cada parte con el portafolio de Rocío, pruebas un subconjunto de Liquid en el navegador y encadenas filtros sobre sus proyectos. También ves lo que Liquid no puede hacer, a propósito.</p><p class="descargas"><a href="04-liquid.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><div class="prose"><p>Cuando abriste <code>_layouts/base.html</code> en el capítulo 3 viste unas dobles llaves: <code>{{ page.title }}</code>, <code>{{ content }}</code>. Eso es <b>Liquid</b> (<i>lenguaje de plantillas</i>), creado por Shopify para que los usuarios de una tienda pudieran editar sus páginas sin poder romper el servidor. Es un lenguaje <b>pequeño y seguro a propósito</b>: no escribe archivos, no abre conexiones, no ejecuta código del sistema. Por eso GitHub Pages permite usarlo en los sitios de cualquiera.</p><p>Todo Liquid tiene tres tipos de pieza, y cada una tiene su marca:</p><div class="tbl"><table><thead><tr><th>Pieza</th><th>Se escribe</th><th>Para qué</th></tr></thead><tbody><tr><td><b>Objeto</b> (<i>object</i>)</td><td><code>{{ page.title }}</code></td><td>Poner un dato en la página</td></tr><tr><td><b>Etiqueta</b> (<i>tag</i>)</td><td><code>{% if … %}</code></td><td>Decidir, repetir, guardar: la lógica</td></tr><tr><td><b>Filtro</b> (<i>filter</i>)</td><td>una barra vertical y su nombre, dentro de un objeto</td><td>Transformar un dato antes de ponerlo</td></tr></tbody></table></div><p>Por ejemplo, este objeto pone «HOLA» en la página: el filtro <code>upcase</code> pasa a mayúsculas el texto que recibe.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">{{ "hola" | upcase }}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>El código de este capítulo está en <code>cap04_liquid/</code>: el mismo sitio del capítulo 3, con Liquid en <code>base.html</code> y la lista de proyectos en <code>proyectos.html</code>. Para verlo, ejecuta <code>git diff --no-index ../cap03_estructura .</code> desde esa carpeta: muestra solo lo que cambió (funciona igual en Windows, macOS y Linux, porque usa Git; conviene correrlo <b>antes</b> de construir, para que la carpeta <code>_site</code> no aparezca en la comparación). Y recuerda la regla del capítulo anterior: Liquid solo se evalúa en archivos <b>con front matter</b> (<i>materia frontal</i>: la ficha de la página, escrita en YAML, el formato de texto de líneas <code>clave: valor</code>) y en los layouts.</p></div></section>
+<section><h2>Objetos: <code>{{ page.title }}</code>, <code>site</code> y <code>content</code></h2><div class="prose"><p>Un objeto, con dobles llaves, es un hueco que Jekyll llena con un dato. Jekyll te da tres grupos de objetos listos:</p><ul><li><b><code>site</code></b>: lo del sitio entero. Salen de <code>_config.yml</code> (<code>site.title</code>, <code>site.description</code>, <code>site.lang</code>) y de Jekyll mismo (<code>site.time</code>, la hora de la construcción; <code>site.pages</code>; <code>site.posts</code>; <code>site.data</code>).</li><li><b><code>page</code></b>: lo de la página que se está construyendo. Salen de su front matter (<code>page.title</code>, <code>page.proyectos</code>) y de Jekyll (<code>page.url</code>, la dirección de la página, como <code>/proyectos.html</code>).</li><li><b><code>content</code></b>: solo existe dentro de un layout, y es el contenido ya convertido de la página que lo usa.</li></ul><p>Se llega a una propiedad con punto (<code>page.title</code>), a un elemento de una lista con corchetes (<code>page.proyectos[0]</code>) y se pregunta por el largo con <code>.size</code>. Dentro de un bucle aparece otro objeto, <code>forloop</code> (más adelante).</p><p>Mira cómo <code>base.html</code> de Rocío ya no repite nada:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">&lt;html lang="{{ site.lang }}"&gt;</span>
+<span class="ln">…</span>
+<span class="ln">&lt;title&gt;{{ page.title | default: site.title }}&lt;/title&gt;</span>
+<span class="ln">&lt;meta name="description" content="{{ page.description | default: site.description }}"&gt;</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>El idioma sale del <code>_config.yml</code>. El título sale de la página y, si la página no trae uno, cae al del sitio (el <code>default</code> es un filtro; llega en la tercera sección). La página de inicio de este capítulo, <code>index.md</code>, no tiene <code>title</code> en su ficha, y por eso su <code>&lt;title&gt;</code> dice simplemente «Rocío Andrade».</p><p>Dos reglas que sorprenden al principio. Primera: <b>un nombre mal escrito no da error</b>. Si escribes <code>{{ page.titulo }}</code> y la página tiene <code>title</code>, Liquid pone texto vacío y sigue: no avisa. Segunda: <b>Liquid distingue mayúsculas</b>: <code>page.Title</code> no es <code>page.title</code>. Para que Jekyll te avise cuando un nombre no existe, <code>_config.yml</code> acepta:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">liquid:</span>
+<span class="ln">  strict_variables: true</span>
+<span class="ln">  strict_filters: true</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Con eso, la construcción falla en vez de callar (por ejemplo, <code>Liquid error (line 1): undefined variable titulo in prueba.html</code>). Se comprobó en esta máquina. Es útil cuando el sitio ya funciona; en uno nuevo, puede estorbar: con <code>strict_variables</code>, un nombre que la página no define es un error aunque lleve <code>default</code>, así que el <code>base.html</code> de este capítulo ya no construye (lo ves en la segunda práctica).</p></div><div class="analogia"><b>Imagínalo así</b><p>Una plantilla de Liquid es una carta con campos de combinar correspondencia: «Estimado {{ nombre }}». Cada vez que se imprime, el programa llena los campos con los datos de cada destinatario. La carta no sabe quién la va a recibir: solo sabe dónde van los datos.</p></div><figure class="fig fig-esquema" id="04-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 380" style="min-width:780px" role="img" aria-label="De dónde sale cada objeto. Tres columnas. A la izquierda, las fuentes: el archivo _config.yml con title, description y lang; el front matter de la página con title y proyectos; y Jekyll mismo, que aporta time, url y content. En el centro, los objetos que ven las plantillas: site.title, site.lang, site.time, page.title, page.proyectos, page.url y content. A la derecha, los huecos de base.html y su resultado: site.lang da es; page.title da Contacto · Rocío Andrade; content da la página convertida. Flechas unen cada fuente con su objeto y cada objeto con su hueco.">
+<defs><marker id="f04d1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="10" y="18" class="t t-xs t-m">LA FUENTE</text><text x="340" y="18" class="t t-xs t-m">EL OBJETO</text><text x="650" y="18" class="t t-xs t-m">EL HUECO → EL RESULTADO</text>
+<rect x="10" y="30" width="250" height="90" rx="8" class="c-red"/><text x="22" y="52" class="t t-s t-b">_config.yml</text><text x="22" y="74" class="t t-s t-mono">title, description, lang</text>
+<rect x="10" y="140" width="250" height="90" rx="8" class="c-apl"/><text x="22" y="162" class="t t-s t-b">Front matter de la página</text><text x="22" y="184" class="t t-s t-mono">title, proyectos</text>
+<rect x="10" y="250" width="250" height="90" rx="8" class="c-tra"/><text x="22" y="272" class="t t-s t-b">Jekyll mismo</text><text x="22" y="294" class="t t-s t-mono">time, url, content</text>
+<g class="t t-s t-mono">
+<rect x="320" y="30" width="190" height="30" rx="6" class="caja"/><text x="332" y="50">site.title · site.lang</text>
+<rect x="320" y="70" width="190" height="30" rx="6" class="caja"/><text x="332" y="90">site.time</text>
+<rect x="320" y="140" width="190" height="30" rx="6" class="caja"/><text x="332" y="160">page.title</text>
+<rect x="320" y="180" width="190" height="30" rx="6" class="caja"/><text x="332" y="200">page.proyectos</text>
+<rect x="320" y="250" width="190" height="30" rx="6" class="caja"/><text x="332" y="270">page.url</text>
+<rect x="320" y="290" width="190" height="30" rx="6" class="caja"/><text x="332" y="310">content</text>
+</g>
+<path d="M264 60H316M264 70L316 85M264 170H316M264 190L316 195M264 270H316M264 300L316 305" class="ln" marker-end="url(#f04d1-a)"/>
+<g class="t t-s">
+<text x="560" y="50" class="t-mono">{{ site.lang }}</text><text x="740" y="50">→ es</text>
+<text x="560" y="90" class="t-mono">{{ site.time | date }}</text><text x="740" y="90">→ 2026</text>
+<text x="560" y="160" class="t-mono">{{ page.title }}</text><text x="740" y="160">→ Contacto · Rocío…</text>
+<text x="560" y="200" class="t-mono">for p in page…</text><text x="740" y="200">→ tarjetas</text>
+<text x="560" y="270" class="t-mono">page.url == '/'</text><text x="740" y="270">→ aria-current</text>
+<text x="560" y="310" class="t-mono">{{ content }}</text><text x="740" y="310">→ la página</text>
+</g>
+<path d="M514 45H552M514 85H552M514 155H552M514 195H552M514 265H552M514 305H552" class="ln" marker-end="url(#f04d1-a)"/>
+<text x="450" y="364" class="t t-s t-m" text-anchor="middle">Un nombre mal escrito no da error: deja un hueco vacío.</text>
+</svg></div><figcaption><b>De dónde sale cada objeto.</b> Tres columnas. A la izquierda, las fuentes: <code>_config.yml</code> (title, description, lang), el front matter de la página (title, proyectos) y Jekyll (time, url, content). En el centro, los objetos que las plantillas ven: <code>site.title</code>, <code>site.lang</code>, <code>site.time</code>, <code>page.title</code>, <code>page.proyectos</code>, <code>page.url</code> y <code>content</code>. A la derecha, el hueco de <code>base.html</code> y su resultado: <code>{{ site.lang }}</code> → <code>es</code>; <code>{{ page.title }}</code> → «Contacto · Rocío Andrade»; <code>{{ content }}</code> → la página convertida. Flechas conectan cada fuente con su objeto y con su hueco.</figcaption></figure></section>
+<section><h2>Etiquetas: <code>if</code>, <code>for</code>, <code>assign</code> y <code>capture</code></h2><div class="prose"><p>Una etiqueta se escribe con <code>{% %}</code>, <b>no pone nada en la página por sí sola</b>: da una orden. Las cuatro de esta sección alcanzan para casi todo.</p><p><b><code>if</code></b> (<i>si</i>) pone un trozo de HTML solo si se cumple una condición. Tiene <code>elsif</code> («si no, y si») y <code>else</code> («si no»), y se cierra con <code>endif</code>. El menú de Rocío marca la página actual así:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">&lt;li&gt;&lt;a href="{{ '/proyectos.html' | relative_url }}"{% if page.url == '/proyectos.html' %} aria-current="page"{% endif %}&gt;Proyectos&lt;/a&gt;&lt;/li&gt;</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Si la página que se construye es la de proyectos, el enlace lleva <code>aria-current="page"</code> (una marca de accesibilidad que dice «aquí estás») y los estilos lo resaltan. Las condiciones usan <code>==</code>, <code>!=</code>, <code>&gt;</code>, <code>&lt;</code>, <code>&gt;=</code>, <code>&lt;=</code>, <code>contains</code> (contiene), <code>and</code> (y) y <code>or</code> (o). Un valor es «falso» solo si es <code>false</code> o <code>nil</code> (<i>nada</i>: el valor de un dato que no existe): ni el cero ni el texto vacío son falsos. Existe también <code>unless</code> (<i>a menos que</i>), que es un <code>if</code> al revés, y <code>case</code>, para comparar un valor con varias opciones.</p><p><b><code>for</code></b> (<i>para cada</i>) repite un bloque por cada elemento de una lista: es un <b>bucle</b> (<i>loop</i>). Es el corazón de las páginas hechas con datos. Este es el bucle de <code>proyectos.html</code> (abreviado):</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">&lt;ul class="proyectos"&gt;</span>
+<span class="ln">  {%- assign ordenados = page.proyectos | sort: "anio" | reverse %}</span>
+<span class="ln">  {%- for p in ordenados %}</span>
+<span class="ln">    &lt;li class="tarjeta"&gt;</span>
+<span class="ln">      &lt;h2 id="{{ p.slug }}"&gt;{{ p.titulo }}&lt;/h2&gt;</span>
+<span class="ln">      {%- if p.estado == "en-curso" %}</span>
+<span class="ln">      &lt;p class="insignia"&gt;En curso&lt;/p&gt;</span>
+<span class="ln">      {%- endif %}</span>
+<span class="ln">    &lt;/li&gt;</span>
+<span class="ln">  {%- endfor %}</span>
+<span class="ln">&lt;/ul&gt;</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Lee <code>for p in ordenados</code> como «para cada <code>p</code> en <code>ordenados</code>»: <code>p</code> es el proyecto de turno. Dentro del bucle existe <code>forloop</code>, con <code>forloop.index</code> (1, 2, 3…), <code>forloop.first</code> y <code>forloop.last</code> (verdadero en el primero y en el último) y <code>forloop.length</code>. El <code>for</code> acepta <code>limit:</code> (cuántos), <code>offset:</code> (desde cuál) y <code>reversed</code> (al revés), y un <code>{% else %}</code> que se muestra si la lista está vacía.</p><p><b><code>assign</code></b> (<i>asignar</i>) guarda un valor con un nombre, para usarlo después. En el ejemplo, <code>ordenados</code> guarda la lista de proyectos ya ordenada. <b><code>capture</code></b> (<i>capturar</i>) guarda <b>un trozo de texto</b> hecho con varias piezas:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">{% capture clase %}tarjeta{% if p.estado == "en-curso" %} tarjeta--nueva{% endif %}{% endcapture %}</span>
+<span class="ln">&lt;li class="{{ clase }}"&gt;</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Regla práctica: <code>assign</code> para un valor que sale de una expresión o un filtro; <code>capture</code> cuando el valor se arma con etiquetas dentro.</p><p>Un último detalle: la lista de proyectos de Rocío <b>vive en el front matter</b> de <code>proyectos.html</code> (la clave <code>proyectos:</code>) en este capítulo. Para YAML es una lista de fichas, cada una con su <code>titulo</code>, <code>anio</code>, <code>estado</code>… Es una solución temporal: en el capítulo 7 pasa a un archivo de <code>_data/</code>, y la plantilla casi no cambia.</p></div><figure class="fig fig-flujo" id="04-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 360" style="min-width:780px" role="img" aria-label="Un bucle for, paso a paso. A la izquierda, la lista page.proyectos con tres elementos: Cuentos del río 2024, Mercado de flores 2025 y El café de la esquina 2025. Una flecha pasa por el assign con sort anio y reverse, y sale la lista ordenada del más reciente al más antiguo. Después entra al for p in ordenados: en cada vuelta toma un proyecto, pregunta si su estado es en-curso y escribe una tarjeta. A la derecha, las tres tarjetas HTML resultantes en orden: Mercado de flores, El café de la esquina y Cuentos del río.">
+<defs><marker id="f04d2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="10" y="18" class="t t-xs t-m">page.proyectos</text>
+<g class="t t-s"><rect x="10" y="28" width="190" height="34" rx="6" class="c-apl"/><text x="20" y="50">Cuentos del río · 2024</text>
+<rect x="10" y="68" width="190" height="34" rx="6" class="c-apl"/><text x="20" y="90">Mercado de flores · 2025</text>
+<rect x="10" y="108" width="190" height="34" rx="6" class="c-apl"/><text x="20" y="130">El café de la esquina · 2025</text></g>
+<path d="M204 85H250" class="ln" marker-end="url(#f04d2-a)"/>
+<rect x="254" y="50" width="190" height="70" rx="8" class="c-red"/>
+<text x="264" y="72" class="t t-s t-mono">assign ordenados =</text><text x="264" y="90" class="t t-s t-mono">| sort: "anio"</text><text x="264" y="108" class="t t-s t-mono">| reverse</text>
+<text x="349" y="140" class="t t-s t-m" text-anchor="middle">de más reciente a más antiguo</text>
+<path d="M349 150V180" class="ln" marker-end="url(#f04d2-a)"/>
+<rect x="254" y="184" width="190" height="130" rx="8" class="c-tra"/>
+<text x="264" y="206" class="t t-s t-mono t-b">for p in ordenados</text>
+<text x="264" y="228" class="t t-s">cada vuelta:</text>
+<text x="264" y="248" class="t t-s">1. toma un proyecto (p)</text>
+<text x="264" y="266" class="t t-s">2. ¿p.estado es en-curso?</text>
+<text x="264" y="284" class="t t-s">3. escribe una tarjeta</text>
+<path d="M440 250C470 250 470 215 440 215" class="ln ln-d" marker-end="url(#f04d2-a)"/>
+<text x="448" y="206" class="t t-s t-m">y otra vuelta</text>
+<path d="M448 250H520" class="ln" marker-end="url(#f04d2-a)"/>
+<text x="530" y="18" class="t t-xs t-m">EL HTML QUE SALE</text>
+<g class="t t-s t-mono">
+<rect x="530" y="28" width="360" height="86" rx="6" class="c-fis"/><text x="542" y="50">&lt;li class="tarjeta"&gt;</text><text x="542" y="70">  &lt;h2&gt;Mercado de flores&lt;/h2&gt;</text><text x="542" y="90">  2025 · Cartel</text><text x="542" y="108">&lt;/li&gt;</text>
+<rect x="530" y="124" width="360" height="86" rx="6" class="c-fis"/><text x="542" y="146">&lt;li class="tarjeta"&gt;</text><text x="542" y="166">  &lt;h2&gt;El café de la esquina&lt;/h2&gt;</text><text x="542" y="186">  2025 · Identidad de marca</text><text x="542" y="204">&lt;/li&gt;</text>
+<rect x="530" y="220" width="360" height="86" rx="6" class="c-fis"/><text x="542" y="242">&lt;li class="tarjeta"&gt;</text><text x="542" y="262">  &lt;h2&gt;Cuentos del río&lt;/h2&gt;</text><text x="542" y="282">  2024 · Libro infantil</text><text x="542" y="300">&lt;/li&gt;</text>
+</g>
+<text x="710" y="334" class="t t-s t-m" text-anchor="middle">Una tarjeta por vuelta, en el orden de la lista.</text>
+</svg></div><figcaption><b>Un bucle <code>for</code>, paso a paso.</b> A la izquierda, la lista <code>page.proyectos</code> con tres tarjetas: «Cuentos del río» (2024), «Mercado de flores» (2025) y «El café de la esquina» (2025). Primero una flecha pasa por <code>assign … | sort: "anio" | reverse</code> y sale la lista ordenada del más reciente al más antiguo. Después, una flecha entra al <code>for p in ordenados</code>, que se dibuja como un bucle: en cada vuelta toma un proyecto (<code>p</code>), pregunta si <code>p.estado == "en-curso"</code> y escribe una tarjeta. A la derecha, las tres tarjetas HTML resultantes, en orden.</figcaption></figure><figure class="fig fig-flujo" id="04-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 300" style="min-width:780px" role="img" aria-label="Qué hace cada etiqueta. Cuatro recuadros en fila. If: una condición con dos salidas; si se cumple, pone el trozo; si no, lo salta. For: una lista entra y un recuadro se repite una vez por cada elemento. Assign: una caja con la etiqueta ordenados y un valor adentro. Capture: la misma caja, pero el valor es un trozo de texto armado con piezas. Debajo de cada uno, un ejemplo de una línea.">
+<defs><marker id="f04d3-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<g>
+<rect x="10" y="10" width="205" height="200" rx="10" class="c-red"/><rect x="232" y="10" width="205" height="200" rx="10" class="c-tra"/><rect x="454" y="10" width="205" height="200" rx="10" class="c-apl"/><rect x="676" y="10" width="214" height="200" rx="10" class="c-enl"/>
+</g>
+<g class="t t-b"><text x="112" y="38" text-anchor="middle">if</text><text x="334" y="38" text-anchor="middle">for</text><text x="556" y="38" text-anchor="middle">assign</text><text x="783" y="38" text-anchor="middle">capture</text></g>
+<g class="t t-s">
+<text x="112" y="58" text-anchor="middle" class="t-m">decide</text>
+<polygon points="112,72 160,100 112,128 64,100" class="caja"/><text x="112" y="104" text-anchor="middle">¿se cumple?</text>
+<text x="62" y="156" text-anchor="middle">sí: pone</text><text x="162" y="156" text-anchor="middle">no: salta</text>
+<text x="334" y="58" text-anchor="middle" class="t-m">repite</text>
+<rect x="252" y="76" width="70" height="30" rx="5" class="caja"/><text x="287" y="96" text-anchor="middle">lista</text>
+<rect x="352" y="76" width="70" height="26" rx="5" class="caja"/><rect x="352" y="106" width="70" height="26" rx="5" class="caja"/><rect x="352" y="136" width="70" height="26" rx="5" class="caja"/>
+<path d="M324 91H348" class="ln" marker-end="url(#f04d3-a)"/>
+<text x="334" y="190" text-anchor="middle" class="t-m">una vez por elemento</text>
+<text x="556" y="58" text-anchor="middle" class="t-m">guarda un valor</text>
+<rect x="506" y="82" width="100" height="60" rx="6" class="caja"/><text x="556" y="104" text-anchor="middle" class="t-mono">ordenados</text><text x="556" y="126" text-anchor="middle">una lista</text>
+<text x="556" y="170" text-anchor="middle" class="t-m">de una expresión</text><text x="556" y="188" text-anchor="middle" class="t-m">o un filtro</text>
+<text x="783" y="58" text-anchor="middle" class="t-m">guarda un texto armado</text>
+<rect x="733" y="82" width="100" height="60" rx="6" class="caja"/><text x="783" y="104" text-anchor="middle" class="t-mono">clase</text><text x="783" y="126" text-anchor="middle">"tarjeta nueva"</text>
+<text x="783" y="170" text-anchor="middle" class="t-m">con piezas y etiquetas</text><text x="783" y="188" text-anchor="middle" class="t-m">dentro</text>
+</g>
+<g class="t t-s t-mono">
+<text x="112" y="240" text-anchor="middle">{% if p.estado == … %}</text><text x="334" y="240" text-anchor="middle">{% for p in lista %}</text><text x="556" y="240" text-anchor="middle">{% assign x = … %}</text><text x="783" y="240" text-anchor="middle">{% capture x %}…</text>
+<text x="112" y="258" text-anchor="middle">{% endif %}</text><text x="334" y="258" text-anchor="middle">{% endfor %}</text><text x="783" y="258" text-anchor="middle">{% endcapture %}</text>
+</g>
+<text x="450" y="288" class="t t-s t-m" text-anchor="middle">Las etiquetas no escriben nada por sí solas: dan órdenes.</text>
+</svg></div><figcaption><b>Qué hace cada etiqueta.</b> Cuatro recuadros iguales en fila. <code>if</code>: una condición con dos salidas, «sí → pone el trozo», «no → lo salta». <code>for</code>: una lista que entra y un recuadro que se repite una vez por cada elemento. <code>assign</code>: una caja con una etiqueta <code>ordenados</code> y un valor adentro. <code>capture</code>: la misma caja, pero el valor es un trozo de texto armado con piezas. Debajo de cada uno, un ejemplo de una línea.</figcaption></figure></section>
+<section><h2>Filtros: fechas, texto, listas y <code>relative_url</code></h2><div class="prose"><p>Un <b>filtro</b> transforma un valor. Se escribe después de una barra vertical, <code>|</code>, y se pueden <b>encadenar</b>: cada uno recibe el resultado del anterior, como una línea de ensamblaje. Algunos llevan <b>argumentos</b> después de dos puntos.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">{{ page.title | default: site.title }}</span>
+<span class="ln">{{ "Hola mundo" | upcase }}</span>
+<span class="ln">{{ page.proyectos | sort: "anio" | reverse }}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Los que más usarás, agrupados:</p><div class="tbl"><table><thead><tr><th>Para…</th><th>Filtros</th><th>Qué hacen</th></tr></thead><tbody><tr><td><b>Texto</b></td><td><code>upcase</code>, <code>downcase</code>, <code>capitalize</code>, <code>strip</code>, <code>replace</code>, <code>append</code>, <code>prepend</code>, <code>truncate</code>, <code>truncatewords</code>, <code>slugify</code></td><td>Cambian mayúsculas, quitan espacios, reemplazan, unen o recortan texto. <code>slugify</code> convierte un título en un nombre apto para una dirección: minúsculas y guiones en lugar de espacios</td></tr><tr><td><b>Fechas</b></td><td><code>date</code></td><td>Da formato a una fecha (más abajo)</td></tr><tr><td><b>Listas</b></td><td><code>size</code>, <code>first</code>, <code>last</code>, <code>join</code>, <code>sort</code>, <code>reverse</code>, <code>where</code>, <code>where_exp</code>, <code>map</code>, <code>group_by</code>, <code>uniq</code>, <code>slice</code></td><td>Cuentan, ordenan y recortan listas. <code>where</code> filtra por el valor de un campo; <code>where_exp</code>, con una condición escrita; <code>uniq</code> quita los repetidos; <code>slice</code> toma un trozo; <code>map</code> saca un campo; <code>group_by</code> agrupa; <code>join</code> une en un texto</td></tr><tr><td><b>Números</b></td><td><code>plus</code>, <code>minus</code>, <code>times</code>, <code>divided_by</code></td><td>Suman, restan, multiplican y dividen (con enteros, el resultado también es entero)</td></tr><tr><td><b>Valores que faltan</b></td><td><code>default</code></td><td>Pone un valor de reemplazo si el dato no existe o está vacío</td></tr><tr><td><b>Direcciones</b></td><td><code>relative_url</code>, <code>absolute_url</code></td><td><code>relative_url</code> antepone el <code>baseurl</code>; <code>absolute_url</code> antepone la <code>url</code> completa del sitio, con el dominio</td></tr><tr><td><b>Seguridad</b></td><td><code>escape</code></td><td>Cambia los signos <code>&lt;</code> y <code>&gt;</code> por texto inofensivo, para que el navegador no los tome por HTML</td></tr></tbody></table></div><p>Estos son algunos, con lo que dio Jekyll al construir una página de prueba en esta máquina (la flecha separa la plantilla del resultado):</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">{{ "abcdefghij" | truncate: 6 }}   →  abc...</span>
+<span class="ln">{{ site.time | date: "%Y" }}   →  2026</span>
+<span class="ln">{{ 7 | divided_by: 2 }}   →  3</span>
+<span class="ln">{{ page.title | default: "sin título" }}   →  el título, o «sin título»</span>
+<span class="ln">{{ "Cuentos del río 2024" | slugify }}   →  cuentos-del-río-2024</span>
+<span class="ln">{{ page.proyectos | map: "titulo" | join: ", " }}   →  los títulos con comas</span>
+<span class="ln">{{ "/assets/x.css" | relative_url }}   →  la ruta, con el baseurl</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Hay tres que merecen explicación.</p><p><b><code>date</code></b> da formato a una fecha con códigos de <code>%</code>: <code>%Y</code> es el año con cuatro cifras, <code>%m</code> el mes en número, <code>%d</code> el día, <code>%B</code> el nombre del mes, <code>%-d</code> el día sin cero a la izquierda. La trampa: <b>los nombres de mes salen en inglés</b>. <code>{{ "2025-03-09" | date: "%-d de %B de %Y" }}</code> da «9 de March de 2025». Para tener meses en español hay que armar una lista de nombres a mano (el sitio de este curso lo hace con un archivo de datos y una pequeña pieza reutilizable), o evitar los nombres y usar <code>%d/%m/%Y</code>.</p><p><b><code>relative_url</code></b> (<i>URL relativa</i>) pega al inicio de una ruta el <code>baseurl</code> del sitio. En un sitio de usuario (<code>https://usuario.github.io/</code>) el <code>baseurl</code> es vacío y no cambia nada; en un sitio de proyecto (<code>https://usuario.github.io/portafolio/</code>) es <code>/portafolio</code> y la ruta correcta se vuelve <code>/portafolio/assets/…</code>. Si escribes la ruta sin el filtro, la página funciona en tu computador y se rompe al publicar. Por eso el <code>base.html</code> de este capítulo lo usa en cada enlace y cada imagen. Más sobre esto en el capítulo 9.</p><p><b><code>sort</code>, <code>where</code>, <code>map</code> y <code>group_by</code></b> son los de las listas, los que más se encadenan: <code>where</code> filtra por una condición, <code>sort</code> ordena por una clave, <code>map</code> saca un solo campo de cada elemento, <code>group_by</code> agrupa. En la lista de Rocío, <code>sort: "anio" | reverse</code> pone primero el proyecto más reciente. Una trampa, esta vez medida en la máquina: con <b>empates</b> (dos proyectos de 2025), <code>sort</code> <b>no garantiza el orden entre ellos</b>. En una prueba con cuatro elementos, el que estaba antes en el archivo salió después. Si el orden entre empates importa, ordena por una segunda clave.</p><p>Dos reglas más de los filtros. Un filtro que <b>no existe</b> se ignora sin avisar (el valor pasa sin transformarse), salvo con <code>strict_filters</code>. Y un filtro de listas aplicado a un <b>texto</b> a veces falla de verdad: <code>sort</code> sobre un texto detuvo la construcción con un error de Ruby (<code>undefined method 'sort'</code>), mientras que <code>map</code> sobre un texto devolvió vacío sin quejarse. Lo importante: encadena filtros en el orden en que los pensarías, y revisa cada paso.</p></div><figure class="fig fig-flujo" id="04-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 340" style="min-width:780px" role="img" aria-label="Una cadena de filtros, paso a paso. Cinco cajas de izquierda a derecha. Uno: page.proyectos, cuatro proyectos, los del capítulo 16, con Aves del páramo en curso. Dos: filtro where estado publicado, quedan tres. Tres: filtro sort anio, los tres ordenados del más antiguo al más reciente. Cuatro: filtro map titulo, una lista de tres títulos. Cinco: filtro join con coma y espacio, un solo texto con los títulos. Debajo, una nota: cada filtro recibe lo que dejó el anterior; después de where es una lista de proyectos, después de map una lista de textos y después de join un texto.">
+<defs><marker id="f04d4-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<g>
+<rect x="10" y="20" width="160" height="80" rx="8" class="c-apl"/><rect x="190" y="20" width="160" height="80" rx="8" class="c-red"/><rect x="370" y="20" width="160" height="80" rx="8" class="c-red"/><rect x="550" y="20" width="160" height="80" rx="8" class="c-red"/><rect x="730" y="20" width="160" height="80" rx="8" class="c-red"/>
+</g>
+<g class="t t-s t-mono"><text x="20" y="46">page.proyectos</text><text x="200" y="46">where: "estado",</text><text x="200" y="64">  "publicado"</text><text x="380" y="46">sort: "anio"</text><text x="560" y="46">map: "titulo"</text><text x="740" y="46">join: ", "</text></g>
+<path d="M172 60H186M352 60H366M532 60H546M712 60H726" class="ln" marker-end="url(#f04d4-a)"/>
+<text x="90" y="124" class="t t-xs t-m" text-anchor="middle">LISTA DE 4</text><text x="270" y="124" class="t t-xs t-m" text-anchor="middle">LISTA DE 3</text><text x="450" y="124" class="t t-xs t-m" text-anchor="middle">LISTA DE 3</text><text x="630" y="124" class="t t-xs t-m" text-anchor="middle">LISTA DE TEXTOS</text><text x="810" y="124" class="t t-xs t-m" text-anchor="middle">UN TEXTO</text>
+<g class="t t-s">
+<text x="14" y="148">Cuentos del río</text><text x="14" y="166">Mercado de flores</text><text x="14" y="184">El café de la esquina</text><text x="14" y="202" style="fill:var(--warm)">Aves del páramo (en curso)</text>
+<text x="194" y="148">Cuentos del río</text><text x="194" y="166">Mercado de flores</text><text x="194" y="184">El café de la esquina</text><text x="194" y="206" class="t-m" style="fill:var(--warm)">− sale Aves…</text>
+<text x="374" y="148">Cuentos del río · 2024</text><text x="374" y="166">El café… · 2025</text><text x="374" y="184">Mercado… · 2025</text><text x="374" y="206" class="t-m">de más antiguo a más reciente</text>
+<text x="554" y="148">"Cuentos del río"</text><text x="554" y="166">"El café de la esquina"</text><text x="554" y="184">"Mercado de flores"</text>
+<text x="734" y="148">Cuentos del río,</text><text x="734" y="166">El café de la esquina,</text><text x="734" y="184">Mercado de flores</text>
+</g>
+<rect x="10" y="240" width="880" height="64" rx="8" class="caja"/>
+<text x="22" y="262" class="t t-s">Cada filtro recibe lo que dejó el anterior. Después de where, sort o reverse sigue siendo una lista de proyectos;</text>
+<text x="22" y="282" class="t t-s">después de map, una lista de textos; después de join, un solo texto. Un filtro de listas sobre un texto falla o devuelve vacío.</text>
+<text x="22" y="298" class="t t-xs t-m">Entre los dos proyectos de 2025, Liquid no garantiza el orden: en esta máquina salió primero el café.</text>
+</svg></div><figcaption><b>Una cadena de filtros, paso a paso.</b> Una línea de cinco cajas, cada una con su resultado debajo. 1. <code>page.proyectos</code>: cuatro proyectos (los tres de este capítulo y «Aves del páramo», en curso, que se agrega en el capítulo 16). 2. <code>| where: "estado", "publicado"</code>: tres (sale «Aves del páramo»). 3. <code>| sort: "anio"</code>: ordenados del más antiguo al más reciente. 4. <code>| map: "titulo"</code>: solo los títulos. 5. <code>| join: ", "</code>: un solo texto: «Cuentos del río, …». Debajo, una nota: «cada filtro recibe lo que dejó el anterior; en la lista el resultado es una lista de proyectos, y después de <code>map</code> es una lista de textos, y después de <code>join</code>, un texto».</figcaption></figure><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Construye el sitio con Liquid y compáralo con el del capítulo anterior</h3></div><p>Vas a construir <code>cap04_liquid</code> y a comparar su <code>_site</code> con el de <code>cap03_estructura</code>. Necesitas Jekyll instalado (capítulo 2) y el código de ejemplo, que se descarga en <code>https://aaramirez.github.io/jekyll/portafolio.zip</code>. No modificas nada.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>cd portafolio\cap04_liquid</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>bundle install</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>bundle exec jekyll build</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Select-String -Path _site\proyectos.html -Pattern 'aria-current|&lt;h2'</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Select-String -Path _site\index.html -Pattern '&lt;title&gt;'</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd portafolio/cap04_liquid</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>bundle install</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>bundle exec jekyll build</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>grep -n 'aria-current\|&lt;h2' _site/proyectos.html</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>grep -n '&lt;title&gt;' _site/index.html</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Mira el orden de los <code>&lt;h2&gt;</code> en <code>proyectos.html</code> y compáralo con el orden en que están los proyectos en el archivo fuente.</span></li><li><span>Mira en qué línea aparece <code>aria-current="page"</code> en <code>proyectos.html</code> y en <code>contacto.html</code>.</span></li><li><span>Mira el <code>&lt;title&gt;</code> de <code>index.html</code>, que no tiene <code>title</code> en su ficha.</span></li><li><span>Abre <code>_layouts/base.html</code> y busca el año del pie; ahora mira el pie de <code>_site/index.html</code>.</span></li></ol><p><b>Qué observar:</b> en <code>proyectos.html</code> los títulos salen del más reciente al más antiguo, no en el orden del archivo: es el efecto de <code>sort: "anio" | reverse</code>. Con los datos del ejemplo, el resultado fue «Mercado de flores», «El café de la esquina» y «Cuentos del río». Los dos de 2025 tienen el mismo año, así que su orden relativo lo decide Liquid, no tú. <code>aria-current="page"</code> aparece en el enlace de la página que abriste, en cada archivo uno distinto. El <code>&lt;title&gt;</code> de <code>index.html</code> dice «Rocío Andrade», que es <code>site.title</code>: el <code>default</code> entró en acción. Y el pie muestra el año de <b>la construcción</b> (<code>site.time</code>), no uno escrito a mano.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Rompe Liquid a propósito y lee los errores</h3></div><p>Vas a provocar errores de Liquid en una <b>copia</b> del sitio, para aprender a reconocerlos. Copia <code>cap04_liquid</code> a una carpeta nueva y trabaja ahí.</p><ol class="steps"><li><span>Crea <code>prueba.html</code> con este contenido (la primera y la última línea son los <code>---</code>):</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">---</span>
+<span class="ln">---</span>
+<span class="ln">Hola {{ page.titulo }}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Ejecuta <code>bundle exec jekyll build</code> y abre <code>_site/prueba.html</code>. Luego cambia la línea por <code>{% si page.title %}x{% endsi %}</code> y construye otra vez. Luego por <code>{% if page.title %}x</code> (sin cerrar) y construye. Luego por <code>Hola {{ page.title</code> (sin cerrar las llaves).</span></li><li><span>Ahora, en una <b>carpeta nueva y vacía</b>, crea un <code>_config.yml</code> con las dos líneas <code>liquid:</code> (con <code>strict_variables: true</code> y <code>strict_filters: true</code>, sangradas como en la sección de objetos) y un <code>prueba.html</code> con la primera versión (la ficha vacía y <code>Hola {{ page.titulo }}</code>). Construye con <code>jekyll build</code>, sin <code>bundle exec</code>: esa carpeta no tiene <code>Gemfile</code>.</span></li><li><span>Por último, copia esas dos líneas <code>liquid:</code> al <code>_config.yml</code> de tu copia de <code>cap04_liquid</code> y construye con <code>bundle exec jekyll build</code>.</span></li></ol><p><b>Qué observar:</b> con el nombre mal escrito (<code>page.titulo</code>) no hay error: <code>_site/prueba.html</code> queda con «Hola » y nada más. Con la etiqueta inventada, Jekyll se detiene con <code>Liquid Exception: Liquid syntax error (line 1): Unknown tag 'si' in prueba.html</code>. Con el <code>if</code> sin cerrar, <code>'if' tag was never closed</code>. Con las llaves abiertas, <code>Variable '{{' was not properly terminated</code>. Todos nombran el archivo y la línea. Con <code>strict_variables</code>, el primer caso deja de ser silencioso: en la carpeta nueva falla con <code>undefined variable titulo in prueba.html</code> y no se escribe <code>_site</code>. En la copia de Rocío, en cambio, falla antes por otra razón: <code>undefined variable description in …/_layouts/base.html (line 7)</code>, porque <code>base.html</code> lee <code>page.description | default: …</code> y, con <code>strict_variables</code>, un nombre que la página no define es un error aunque lleve <code>default</code>. Un error de sintaxis detiene la construcción; un nombre mal escrito, no: por eso el segundo es el más peligroso.</p></div></section>
+<section><h2>Espacios en blanco y el control con <code>{%-</code> y <code>-%}</code></h2><div class="prose"><p>Las etiquetas no escriben nada, pero <b>dejan sus saltos de línea y sus sangrías</b>. Un <code>{% assign x = 1 %}</code> solo en su línea deja, en el HTML, una línea en blanco. Para el navegador no cambia nada (el HTML ignora los espacios de sobra), pero el código fuente de la página sale con huecos, y en unos pocos casos (texto dentro de <code>&lt;pre&gt;</code>, o dos enlaces seguidos) el espacio sí se nota.</p><p>La solución es el <b>guion</b>: poner <code>-</code> junto a la llave de una etiqueta o un objeto borra el espacio en blanco (espacios, tabulaciones y saltos de línea) de ese lado:</p><ul><li><code>{%-</code> (guion al abrir) borra lo que hay <b>antes</b>.</li><li><code>-%}</code> (guion al cerrar) borra lo que hay <b>después</b>.</li><li><code>{{-</code> y <code>-}}</code> hacen lo mismo con los objetos.</li></ul><p>Un caso medido en esta máquina, con la entrada a la izquierda y lo que salió a la derecha:</p><div class="tbl"><table><thead><tr><th>Fuente</th><th>Salida</th></tr></thead><tbody><tr><td><code>a</code>, salto, <code>{% assign x = 1 %}</code>, salto, <code>b</code></td><td><code>a</code>, línea vacía, <code>b</code></td></tr><tr><td><code>a</code>, salto, <code>{%- assign x = 1 -%}</code>, salto, <code>b</code></td><td><code>ab</code></td></tr></tbody></table></div><p>Fíjate en que el segundo junta <code>a</code> y <code>b</code>: el guion se comió <b>todo</b> el espacio de los dos lados, incluido el salto de línea. Por eso suele usarse un solo lado: en el bucle de proyectos, el <code>{%-</code> de la línea <code>{%- for p in ordenados %}</code> borra la sangría y el salto de antes de la etiqueta, y deja intacto lo de después, y así cada tarjeta empieza en su línea.</p><p>Lo habitual es usar <code>{%-</code> en las etiquetas de lógica (<code>for</code>, <code>if</code>, <code>assign</code>) que van solas en su línea, y dejar los objetos como están.</p></div><figure class="fig fig-comparacion" id="04-diagrama-5"><div class="lienzo"><svg viewBox="0 0 900 400" style="min-width:780px" role="img" aria-label="El mismo bucle con y sin guion. Dos columnas. A la izquierda, la plantilla con for y if sin guiones y debajo el HTML que produce: tarjetas separadas por líneas en blanco, con sangría irregular, marcadas con rayas grises. A la derecha, la plantilla con for e if con guion al abrir y el HTML que produce: tarjetas una tras otra, sin líneas de más. Debajo, una nota: el navegador muestra lo mismo; cambia el código fuente de la página.">
+<text x="10" y="20" class="t t-s t-b">Sin guion</text><text x="460" y="20" class="t t-s t-b">Con guion al abrir</text>
+<g class="t t-s t-mono"><rect x="10" y="30" width="430" height="100" rx="6" class="c-red"/><text x="20" y="52">&lt;ul&gt;</text><text x="20" y="70">  {% for p in ordenados %}</text><text x="20" y="88">    {% if p.estado == "en-curso" %}</text><text x="20" y="106">    &lt;p class="insignia"&gt;En curso&lt;/p&gt; {% endif %}</text><text x="20" y="122">  {% endfor %}</text>
+<rect x="460" y="30" width="430" height="100" rx="6" class="c-fis"/><text x="470" y="52">&lt;ul&gt;</text><text x="470" y="70">  {%- for p in ordenados %}</text><text x="470" y="88">    {%- if p.estado == "en-curso" %}</text><text x="470" y="106">    &lt;p class="insignia"&gt;En curso&lt;/p&gt; {%- endif %}</text><text x="470" y="122">  {%- endfor %}</text></g>
+<text x="10" y="156" class="t t-xs t-m">HTML QUE SALE</text><text x="460" y="156" class="t t-xs t-m">HTML QUE SALE</text>
+<g class="t t-s t-mono">
+<rect x="10" y="166" width="430" height="190" rx="6" class="caja"/>
+<rect x="14" y="196" width="422" height="14" fill="var(--line)" opacity=".5"/><rect x="14" y="238" width="422" height="14" fill="var(--line)" opacity=".5"/><rect x="14" y="280" width="422" height="14" fill="var(--line)" opacity=".5"/><rect x="14" y="322" width="422" height="14" fill="var(--line)" opacity=".5"/>
+<text x="20" y="186">&lt;ul&gt;</text><text x="20" y="226">    &lt;li class="tarjeta"&gt;…&lt;/li&gt;</text><text x="20" y="268">    &lt;li class="tarjeta"&gt;…&lt;/li&gt;</text><text x="20" y="310">    &lt;li class="tarjeta"&gt;…&lt;/li&gt;</text><text x="20" y="350">&lt;/ul&gt;</text>
+<rect x="460" y="166" width="430" height="190" rx="6" class="caja"/>
+<text x="470" y="186">&lt;ul&gt;</text><text x="470" y="206">    &lt;li class="tarjeta"&gt;…&lt;/li&gt;</text><text x="470" y="224">    &lt;li class="tarjeta"&gt;…&lt;/li&gt;</text><text x="470" y="242">    &lt;li class="tarjeta"&gt;…&lt;/li&gt;</text><text x="470" y="262">&lt;/ul&gt;</text>
+</g>
+<text x="300" y="332" class="t t-xs t-m" text-anchor="end">rayas: líneas en blanco</text>
+<text x="450" y="384" class="t t-s t-m" text-anchor="middle">El navegador muestra lo mismo; cambia el código fuente de la página.</text>
+</svg></div><figcaption><b>El mismo bucle con y sin guion.</b> Dos columnas. A la izquierda, la plantilla con <code>{% for p in ordenados %}</code> y <code>{% if … %}</code>, y debajo el HTML que produce: tarjetas separadas por líneas en blanco, con sangría irregular, que se marcan con rayas grises. A la derecha, la plantilla con <code>{%- for … %}</code> y <code>{%- if … %}</code> y el HTML que produce: tarjetas una tras otra, sin líneas de más. Una nota debajo: «el navegador muestra lo mismo; cambia el código fuente de la página».</figcaption></figure></section>
+<section><h2>Lo que Liquid no puede hacer, a propósito</h2><div class="prose"><p>Liquid es un lenguaje <b>limitado a propósito</b>. No tiene variables que cambien dentro de funciones, ni definiciones de funciones, ni acceso a archivos, a la red o a una base de datos. Es una plantilla: recibe datos, decide qué mostrar y escribe texto. Tres consecuencias prácticas:</p><ol class="steps"><li><span><b>No puede leer datos de afuera.</b> Todo lo que usas viene de <code>_config.yml</code>, del front matter, de <code>_data/</code>, de los artículos y de lo que Jekyll sabe. Si un dato vive en una API (<i>Application Programming Interface</i>: la puerta por la que un servicio entrega datos a otros programas) o en otra carpeta del computador, hay que traerlo antes (con un script, o un complemento) y dejarlo en <code>_data/</code>.</span></li><li><span><b>No es un lenguaje de programación completo.</b> Sirve para decidir y repetir, pero no para cálculos complejos, expresiones regulares, ni para comparar más de una cosa con precedencia clara (los <code>and</code> y <code>or</code> se evalúan sin paréntesis). Lo que se complica en una plantilla se hace mejor <b>antes</b>: en los datos o en un complemento propio en <code>_plugins/</code> (solo funciona si publicas con GitHub Actions, capítulo 9).</span></li><li><span><b>No ejecuta lo que le llega.</b> Si en un campo de datos hay un texto con <code>{{ … }}</code> adentro, Liquid lo imprime tal cual, no lo evalúa. En la documentación de Liquid se describe como un lenguaje «no evaluador» y seguro: una plantilla escrita por un usuario no puede ejecutar código en el servidor. Esa es la razón de ser del diseño.</span></li></ol><p>Una señal de que algo está mal: cuando una plantilla empieza a tener bucles dentro de bucles, muchos <code>assign</code> y condiciones de cuatro <code>and</code>, es hora de pasar la lógica a los datos. La plantilla debe ser aburrida.</p></div><div class="ml"><b>En la práctica</b><p>Un equipo de comunicaciones mantiene un sitio de noticias con Jekyll. La parte nueva que le piden cada mes es «los tres artículos más recientes de cada tema en la portada». Lo resuelven con Liquid: un <code>for</code> sobre los temas, un <code>where</code> y un <code>limit: 3</code> sobre los artículos de cada uno, y una tarjeta. No hay base de datos ni servidor: cada vez que se publica un artículo, se reconstruye el sitio y la portada cambia sola. Cuando alguien propone mostrar «los más leídos», el equipo se detiene: eso es un dato que solo existe en un servidor de analítica, y Liquid no puede ir a buscarlo. La solución es un script que lo trae cada noche a un archivo de <code>_data/</code>, y la plantilla lo lee como cualquier otro dato.</p></div><div class="lab" id="04-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Patio de Liquid: escribe una plantilla y mira qué sale</h3></div><p class="hint">Escribe o edita una plantilla de Liquid y mira el resultado al instante, con los datos del sitio de Rocío (<code>site</code>, <code>page</code> y sus proyectos: los tres de este capítulo y el cuarto, «Aves del páramo», que se agrega en el capítulo 16). El patio implementa un <b>subconjunto</b> de Liquid en JavaScript: objetos, <code>if</code>, <code>for</code>, <code>assign</code>, <code>capture</code> y los filtros más usados. No es Jekyll y no es completo: lo que aquí funciona, funciona en Jekyll; lo que no está aquí, puede funcionar en Jekyll.</p><style>
+[id="04-lab-1"] .readout.texto{display:block;line-height:1.55}
+[id="04-lab-1"] .readout code,[id="04-lab-1"] .readout b{display:inline}
+[id="04-lab-1"] .c04a-fila{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px;align-items:start}
+@media (max-width:660px){[id="04-lab-1"] .c04a-fila{grid-template-columns:minmax(0,1fr)}}
+[id="04-lab-1"] textarea{width:100%;min-height:290px;box-sizing:border-box;font:500 .78rem/1.5 var(--f-mono);padding:10px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);resize:vertical;tab-size:2}
+[id="04-lab-1"] pre.c04a-sal{margin:0;min-height:290px;max-height:420px;overflow:auto;box-sizing:border-box;white-space:pre-wrap;overflow-wrap:anywhere;font:500 .78rem/1.5 var(--f-mono);padding:10px;border:1.5px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+[id="04-lab-1"] .c04a-datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px 14px;align-items:end}
+[id="04-lab-1"] .c04a-datos label{display:grid;gap:3px;font:600 .8rem var(--f-display);color:var(--muted)}
+[id="04-lab-1"] .c04a-err{padding:8px 10px;border:1.5px solid var(--warm);background:var(--warm-soft);border-radius:8px;font:600 .82rem var(--f-display)}
+[id="04-lab-1"] .c04a-aviso{padding:6px 10px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:4px;font-size:.82rem}
+[id="04-lab-1"] .c04a-ej{display:flex;gap:6px;flex-wrap:wrap}
+[id="04-lab-1"] h5{margin:0 0 4px;font:700 .72rem var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+[id="04-lab-1"] iframe{width:100%;height:260px;border:1.5px solid var(--line);border-radius:8px;background:#fff;box-sizing:border-box}
+</style>
+<p class="c04a-aviso"><b>Esto es un subconjunto de Liquid, escrito en JavaScript, no es Jekyll.</b> Entiende objetos, <code>if/elsif/else/unless</code>, <code>for</code> (<code>limit</code>, <code>offset</code>, <code>reversed</code>, <code>forloop</code>), <code>assign</code>, <code>capture</code>, el control de espacios con <code>-</code> y unos veinte filtros. No incluye <code>case</code>, <code>include</code>, <code>layout</code> ni todos los filtros de Jekyll. Lo que aquí funciona, funciona en Jekyll; lo que aquí falla, puede funcionar allá. Los datos son los de Rocío: el sitio de este capítulo trae tres proyectos y aquí hay un cuarto, «Aves del páramo» (en curso), que se agrega en el capítulo 16. Con empates, <code>sort</code> imita el orden que dio Jekyll en esta máquina; en otro sistema puede salir distinto.</p>
+<div class="c04a-ej" role="group" aria-label="Ejemplos">
+  <button type="button" data-e="menu">Menú con aria-current</button>
+  <button type="button" data-e="bucle">Bucle de proyectos</button>
+  <button type="button" data-e="espacios">Espacios con y sin guion</button>
+  <button type="button" data-e="capture">assign y capture</button>
+  <button type="button" data-e="error">Un error de sintaxis</button>
+</div>
+<div class="c04a-datos">
+  <label>page.title (vacío, para probar el filtro default)
+    <input type="text" id="c04a-tit" value="Proyectos · Rocío Andrade">
+  </label>
+  <label>page.url
+    <select id="c04a-url"><option>/</option><option selected>/proyectos.html</option><option>/contacto.html</option></select>
+  </label>
+</div>
+<div class="c04a-fila">
+  <div><h5>Plantilla</h5><textarea id="c04a-ent" spellcheck="false" aria-label="Plantilla de Liquid"></textarea></div>
+  <div><h5>Resultado</h5><pre class="c04a-sal" id="c04a-sal" tabindex="0" aria-live="polite"></pre></div>
+</div>
+<div id="c04a-err" class="c04a-err" hidden role="alert"></div>
+<div class="btns">
+  <label style="display:inline-flex;gap:6px;align-items:center;font:500 .84rem var(--f-display)"><input type="checkbox" id="c04a-ver"> Ver el resultado como página (HTML)</label>
+  <label style="display:inline-flex;gap:6px;align-items:center;font:500 .84rem var(--f-display)"><input type="checkbox" id="c04a-esp" checked> Mostrar espacios (· salto de línea ¶)</label>
+</div>
+<iframe id="c04a-fr" title="Resultado como página" sandbox="" hidden></iframe>
+<div class="readout texto" id="c04a-out" aria-live="polite"></div></div><div class="lab" id="04-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Encadena filtros: arma una consulta sobre los proyectos y mira el resultado de cada paso</h3></div><p class="hint">Parte de los cuatro proyectos de Rocío (los tres de este capítulo y el cuarto, «Aves del páramo», del capítulo 16, que se suma para que <code>where</code> y <code>estado</code> tengan efecto) y agrega filtros uno a uno: <code>where</code>, <code>sort</code>, <code>reverse</code>, <code>map</code>, <code>group_by</code>, <code>join</code>, <code>size</code>. Después de cada paso ves en qué se convirtió la lista (proyectos, textos, un número) y el código Liquid que escribirías.</p><style>
+[id="04-lab-2"] .readout.texto{display:block;line-height:1.55}
+[id="04-lab-2"] .readout code,[id="04-lab-2"] .readout b{display:inline}
+[id="04-lab-2"] .c04b-add{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px 12px;align-items:end}
+[id="04-lab-2"] .c04b-add label{display:grid;gap:3px;font:600 .78rem var(--f-display);color:var(--muted)}
+[id="04-lab-2"] .c04b-pasos{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+[id="04-lab-2"] .c04b-paso{border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:8px 10px;display:grid;gap:5px;min-width:0}
+[id="04-lab-2"] .c04b-cab{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+[id="04-lab-2"] .c04b-cab code{font:600 .8rem var(--f-mono);overflow-wrap:anywhere}
+[id="04-lab-2"] .c04b-cab .c04b-tipo{margin-left:auto;font:700 .66rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+[id="04-lab-2"] .c04b-paso.c04b-mal{border-color:var(--warm);background:var(--warm-soft)}
+[id="04-lab-2"] .c04b-val{font:500 .76rem/1.45 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink);background:var(--paper);border-radius:6px;padding:6px 8px;margin:0}
+[id="04-lab-2"] pre.c04b-cod{margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);font:500 .78rem/1.5 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere}
+[id="04-lab-2"] .c04b-x{padding:2px 9px!important;min-height:28px!important}
+[id="04-lab-2"] h5{margin:0 0 4px;font:700 .72rem var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+</style>
+<p class="hint">Los datos son los cuatro proyectos de Rocío, como los tendría <code>page.proyectos</code> en <code>proyectos.html</code>. El sitio de este capítulo trae tres: el cuarto, «Aves del páramo» (en curso), es el que se agrega en el capítulo 16, y está aquí para que <code>where</code> y <code>estado</code> tengan efecto. Agrega filtros con el formulario; cada tarjeta muestra lo que queda después de ese paso. Es un subconjunto de Liquid hecho en JavaScript: <code>where</code>, <code>sort</code>, <code>reverse</code>, <code>map</code>, <code>group_by</code>, <code>uniq</code>, <code>first</code>, <code>last</code>, <code>join</code>, <code>size</code> y <code>slice</code>.</p>
+<div class="c04b-add">
+  <label>Filtro
+    <select id="c04b-f">
+      <option value="where">where (filtrar por un campo)</option>
+      <option value="sort">sort (ordenar por un campo)</option>
+      <option value="reverse">reverse (invertir)</option>
+      <option value="map">map (sacar un campo)</option>
+      <option value="group_by">group_by (agrupar por un campo)</option>
+      <option value="uniq">uniq (quitar repetidos)</option>
+      <option value="slice">slice (desde, cuántos)</option>
+      <option value="first">first</option>
+      <option value="last">last</option>
+      <option value="join">join (unir con un separador)</option>
+      <option value="size">size (contar)</option>
+    </select>
+  </label>
+  <label>Campo
+    <select id="c04b-c"><option>titulo</option><option>tipo</option><option>anio</option><option>estado</option><option>slug</option></select>
+  </label>
+  <label>Valor / separador / desde
+    <input type="text" id="c04b-v" value="publicado">
+  </label>
+  <label>Cuántos (solo slice)
+    <input type="number" id="c04b-n" value="2" min="1" max="4">
+  </label>
+</div>
+<div class="btns">
+  <button type="button" id="c04b-ag" class="primary">Agregar el filtro</button>
+  <button type="button" id="c04b-q">Quitar el último</button>
+  <button type="button" id="c04b-r">Empezar de cero</button>
+</div>
+<div class="c04a-ej btns" role="group" aria-label="Consultas de ejemplo">
+  <button type="button" data-p="1">Títulos publicados, de más reciente a más antiguo</button>
+  <button type="button" data-p="2">Cuántos hay por estado</button>
+  <button type="button" data-p="3">El proyecto más reciente</button>
+  <button type="button" data-p="4">Un error: map sobre un texto</button>
+</div>
+<h5>Código Liquid</h5>
+<pre class="c04b-cod" id="c04b-cod" tabindex="0"></pre>
+<h5>Paso a paso</h5>
+<ol class="c04b-pasos" id="c04b-pasos"></ol>
+<div class="readout texto" id="c04b-out" aria-live="polite"></div></div></section>
+<section><h2>Lo que te llevas</h2><div class="prose"><p><b>La plantilla decide cómo se ve; los datos, qué se muestra.</b> Liquid tiene tres piezas: <b>objetos</b> (<code>{{ page.title }}</code>) que ponen datos, <b>etiquetas</b> (<code>{% if %}</code>, <code>{% for %}</code>, <code>{% assign %}</code>, <code>{% capture %}</code>) que deciden y repiten, y <b>filtros</b> (<code>| sort: "anio" | reverse</code>) que transforman y se encadenan. Los objetos vienen de <code>site</code>, <code>page</code> y <code>content</code>. Un nombre mal escrito no da error, sino un hueco, salvo con <code>strict_variables</code>. Los filtros más útiles son <code>default</code>, <code>date</code>, <code>relative_url</code> y los de listas, y hay trampas: los meses salen en inglés y <code>sort</code> no garantiza el orden entre empates. El guion de <code>{%-</code> y <code>-%}</code> limpia los espacios. Y Liquid es limitado a propósito: lo que necesita datos de afuera o cálculos se resuelve antes de la plantilla, no dentro.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Cuál es la diferencia entre <code>{{ }}</code> y <code>{% %}</code>?</summary><p>Las dobles llaves ponen un valor en la página (un objeto, con filtros opcionales). Las llaves con porcentaje dan una orden (decidir, repetir, guardar) y no escriben nada por sí solas.</p></details><details><summary>Escribes <code>{{ page.titulo }}</code> pero la ficha de la página dice <code>title</code>. ¿Qué pasa?</summary><p>No hay error: Liquid pone texto vacío y sigue. Con <code>strict_variables: true</code> en <code>_config.yml</code> fallaría y te avisaría.</p></details><details><summary>¿Qué hace <code>{{ page.title | default: site.title }}</code>?</summary><p>Pone el título de la página y, si la página no tiene, el título del sitio.</p></details><details><summary>¿Por qué un sitio de proyecto necesita <code>relative_url</code> en cada enlace y cada imagen?</summary><p>Porque un sitio de proyecto vive bajo una subcarpeta (<code>/nombre/</code>), y sin el <code>baseurl</code> las rutas que empiezan con <code>/</code> apuntan a la raíz del usuario y se rompen al publicar, aunque funcionen en tu computador.</p></details><details><summary>¿Qué hace el guion en <code>{%- for p in ordenados %}</code>?</summary><p>Borra el espacio en blanco (la sangría y el salto de línea) que hay antes de la etiqueta, para que el HTML resultante no tenga líneas de más.</p></details><details><summary>Quieres mostrar «las visitas de cada proyecto» desde un servicio externo. ¿Lo puede hacer Liquid?</summary><p>No: Liquid no accede a la red ni a archivos. Hay que traer el dato antes, con un script, y dejarlo en <code>_data/</code> para que la plantilla lo lea.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué otros filtros trae Jekyll además de los de Liquid (por ejemplo <code>markdownify</code>, <code>jsonify</code> o <code>where_exp</code>) y para qué sirven?<small>Pista: busca «jekyll liquid filters».</small></li><li>¿Qué hace el filtro <code>group_by_exp</code> y en qué se diferencia de <code>group_by</code>?<small>Pista: busca «jekyll group_by_exp».</small></li><li>¿Cómo se arma, con un archivo de datos en <code>_data/</code> y un <code>include</code>, una fecha larga en español como «9 de marzo de 2025»?<small>Pista: busca «jekyll fecha en español _data include».</small></li><li>¿Qué diferencia hay entre <code>include</code> e <code>include_relative</code>, y cuándo se usa cada uno?<small>Pista: busca «jekyll include_relative».</small></li><li>¿Cómo funciona la etiqueta <code>case</code> con <code>when</code> y cuándo conviene sobre varios <code>elsif</code>?<small>Pista: busca «liquid case when».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://jekyllrb.com/docs/liquid/" target="_blank" rel="noopener">Liquid en Jekyll <small>los objetos, etiquetas y filtros que agrega Jekyll, en inglés</small></a><a class="vid" href="https://jekyllrb.com/docs/variables/" target="_blank" rel="noopener">Variables de Jekyll <small>todo lo que contienen <code>site</code>, <code>page</code> y los demás objetos, en inglés</small></a><a class="vid" href="https://jekyllrb.com/docs/liquid/filters/" target="_blank" rel="noopener">Filtros de Jekyll <small><code>relative_url</code>, <code>where_exp</code>, <code>group_by_exp</code> y otros, en inglés</small></a><a class="vid" href="https://shopify.github.io/liquid/" target="_blank" rel="noopener">Documentación de Liquid <small>el lenguaje completo, de Shopify, en inglés</small></a><a class="vid" href="https://github.com/Shopify/liquid" target="_blank" rel="noopener">Liquid, el repositorio <small>el código y la descripción de un lenguaje «seguro», en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="04-lab-1"]');
+  if(!raiz)return;
+  const $=s=>raiz.querySelector(s);
+  const PROY=[
+    {titulo:'Cuentos del río',slug:'cuentos-del-rio',tipo:'Libro infantil',anio:2024,estado:'publicado'},
+    {titulo:'Mercado de flores',slug:'mercado-de-flores',tipo:'Cartel',anio:2025,estado:'publicado'},
+    {titulo:'El café de la esquina',slug:'el-cafe-de-la-esquina',tipo:'Identidad de marca',anio:2025,estado:'publicado'},
+    {titulo:'Aves del páramo',slug:'aves-del-paramo',tipo:'Serie de ilustraciones',anio:2026,estado:'en-curso'}
+  ];
+  const EJ={
+    menu:'<nav aria-label="Principal">\n  <ul>\n    <li><a href="{{ \'/\' | relative_url }}"{% if page.url == \'/\' %} aria-current="page"{% endif %}>Inicio</a></li>\n    <li><a href="{{ \'/proyectos.html\' | relative_url }}"{% if page.url == \'/proyectos.html\' %} aria-current="page"{% endif %}>Proyectos</a></li>\n    <li><a href="{{ \'/contacto.html\' | relative_url }}"{% if page.url == \'/contacto.html\' %} aria-current="page"{% endif %}>Contacto</a></li>\n  </ul>\n</nav>\n<title>{{ page.title | default: site.title }}</title>\n<footer>© {{ site.time | date: "%Y" }} {{ site.title | upcase }}</footer>',
+    bucle:'{%- assign ordenados = page.proyectos | sort: "anio" | reverse %}\n<ul>\n{%- for p in ordenados limit: 3 %}\n  <li>\n    {{ forloop.index }}/{{ forloop.length }} · <b>{{ p.titulo }}</b> ({{ p.anio }}, {{ p.tipo | downcase }})\n    {%- if p.estado == "en-curso" %} · En curso{% endif %}\n  </li>\n{%- else %}\n  <li>Sin proyectos</li>\n{%- endfor %}\n</ul>\n<p>Hay {{ page.proyectos | size }} proyectos en total.</p>',
+    espacios:'[{% assign x = 1 %}]\n[{%- assign y = 2 -%}]\n{% for p in page.proyectos limit: 2 %}\n  {{ p.titulo }}\n{% endfor %}\n---\n{%- for p in page.proyectos limit: 2 -%}\n  {{ p.titulo }}\n{%- endfor -%}\n---',
+    capture:'{% assign inicio = page.proyectos | first %}\n{% capture clase %}tarjeta{% if inicio.estado == "en-curso" %} tarjeta--nueva{% endif %}{% endcapture %}\n{%- capture linea -%}{{ inicio.titulo }} ({{ inicio.anio }}){%- endcapture %}\nclase: {{ clase }}\nlínea: {{ linea }}\nlargo de la línea: {{ linea | size }}\nrecortada: {{ linea | truncate: 12 }}\nslug: {{ linea | slugify }}',
+    error:'{% si page.title %}Hola{% endsi %}\n\n(Cambia si por if, y endsi por endif, y el error desaparece.\n Luego borra el cierre endif para ver otro error.)'
+  };
+  const MESES=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const DIAS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  class LErr extends Error{}
+  // ----- tokenizador -----
+  function tokens(src){
+    const out=[];let i=0;
+    const re=/\{\{-?|\{%-?/g;
+    let m;
+    while((m=re.exec(src))){
+      if(m.index>i)out.push({t:'txt',v:src.slice(i,m.index)});
+      const abre=m[0];const obj=abre[1]==='{';
+      const cierra=obj?'}}':'%}';
+      const fin=src.indexOf(cierra,m.index+abre.length);
+      if(fin<0){
+        if(obj)throw new LErr("Liquid syntax error: Variable '{{' was not properly terminated with regexp: /\\}\\}/");
+        throw new LErr("Liquid syntax error: Tag '{%' was not properly terminated with regexp: /\\%\\}/");
+      }
+      let cuerpo=src.slice(m.index+abre.length,fin);
+      const izq=abre.endsWith('-');
+      const der=cuerpo.endsWith('-');
+      if(der)cuerpo=cuerpo.slice(0,-1);
+      out.push({t:obj?'obj':'tag',v:cuerpo.trim(),izq,der});
+      i=fin+2;re.lastIndex=i;
+    }
+    if(i<src.length)out.push({t:'txt',v:src.slice(i)});
+    // control de espacios
+    for(let k=0;k<out.length;k++){
+      const x=out[k];
+      if(x.t==='txt')continue;
+      if(x.izq&&k>0&&out[k-1].t==='txt')out[k-1].v=out[k-1].v.replace(/\s+$/,'');
+      if(x.der&&k+1<out.length&&out[k+1].t==='txt')out[k+1].v=out[k+1].v.replace(/^\s+/,'');
+    }
+    return out;
+  }
+  // ----- parser -----
+  const BLOQUES={if:'endif',unless:'endunless',for:'endfor',capture:'endcapture'};
+  function parse(toks){
+    let p=0;
+    function bloque(finales){
+      const nodos=[];
+      while(p<toks.length){
+        const k=toks[p];
+        if(k.t==='txt'){nodos.push({n:'txt',v:k.v});p++;continue;}
+        if(k.t==='obj'){nodos.push({n:'obj',v:k.v});p++;continue;}
+        const mm=/^(\w+)\s*([\s\S]*)$/.exec(k.v);
+        const nom=mm?mm[1]:'';const arg=mm?mm[2]:'';
+        if(finales&&finales.includes(nom)){return {nodos,fin:nom,arg};}
+        p++;
+        if(nom==='if'||nom==='unless'){
+          const ramas=[{c:arg,nodos:null}];let sino=null;
+          let cur=bloque(['elsif','else','end'+nom]);
+          ramas[0].nodos=cur.nodos;
+          while(cur.fin==='elsif'||cur.fin==='else'){
+            p++;
+            if(cur.fin==='elsif'){const r={c:cur.arg};cur=bloque(['elsif','else','end'+nom]);r.nodos=cur.nodos;ramas.push(r);}
+            else{cur=bloque(['end'+nom]);sino=cur.nodos;}
+          }
+          if(cur.fin!=='end'+nom)throw new LErr("Liquid syntax error: '"+nom+"' tag was never closed");
+          p++;
+          nodos.push({n:nom,ramas,sino});
+        }else if(nom==='for'){
+          const f=/^(\w+)\s+in\s+(.+?)\s*(?:(limit|offset)\s*:\s*(\S+))?\s*(?:(limit|offset)\s*:\s*(\S+))?\s*(reversed)?\s*$/.exec(arg);
+          if(!f)throw new LErr("Liquid syntax error: Syntax Error in 'for loop' - Valid syntax: for [item] in [collection]");
+          let cur=bloque(['else','endfor']);const cuerpo=cur.nodos;let sino=null;
+          if(cur.fin==='else'){p++;cur=bloque(['endfor']);sino=cur.nodos;}
+          if(cur.fin!=='endfor')throw new LErr("Liquid syntax error: 'for' tag was never closed");
+          p++;
+          const op={};if(f[3])op[f[3]]=f[4];if(f[5])op[f[5]]=f[6];
+          nodos.push({n:'for',v:f[1],col:f[2].replace(/\s+(limit|offset|reversed)\b.*$/,''),op,rev:/\breversed\b/.test(arg),cuerpo,sino});
+        }else if(nom==='assign'){
+          const a=/^([\w-]+)\s*=\s*([\s\S]+)$/.exec(arg);
+          if(!a)throw new LErr("Liquid syntax error: Syntax Error in 'assign' - Valid syntax: assign [var] = [source]");
+          nodos.push({n:'assign',v:a[1],e:a[2]});
+        }else if(nom==='capture'){
+          const cur=bloque(['endcapture']);
+          if(cur.fin!=='endcapture')throw new LErr("Liquid syntax error: 'capture' tag was never closed");
+          p++;
+          nodos.push({n:'capture',v:arg.trim(),cuerpo:cur.nodos});
+        }else if(nom==='comment'){
+          const cur=bloque(['endcomment']);p++;
+        }else if(['endif','endunless','endfor','endcapture','else','elsif','endcomment'].includes(nom)){
+          throw new LErr("Liquid syntax error: Unknown tag '"+nom+"'");
+        }else{
+          throw new LErr("Liquid syntax error: Unknown tag '"+nom+"'"+(['case','when','include','render','layout','increment','cycle'].includes(nom)?' (existe en Liquid, pero este patio no lo implementa)':''));
+        }
+      }
+      if(finales)return {nodos,fin:null};
+      return {nodos};
+    }
+    const r=bloque(null);return r.nodos;
+  }
+  // ----- valores -----
+  function trozos(s,sep){
+    const r=[];let cur='',q=null;
+    for(const ch of s){
+      if(q){cur+=ch;if(ch===q)q=null;}
+      else if(ch==='"'||ch==="'"){q=ch;cur+=ch;}
+      else if(ch===sep){r.push(cur);cur='';}
+      else cur+=ch;
+    }
+    r.push(cur);return r;
+  }
+  function literal(s,ctx){
+    s=s.trim();
+    if(s==='')return undefined;
+    let m;
+    if((m=/^"([\s\S]*)"$/.exec(s))||(m=/^'([\s\S]*)'$/.exec(s)))return m[1];
+    if(/^-?\d+$/.test(s))return parseInt(s,10);
+    if(/^-?\d*\.\d+$/.test(s))return parseFloat(s);
+    if(s==='true')return true;if(s==='false')return false;
+    if(s==='nil'||s==='null')return null;
+    if(s==='empty'||s==='blank')return '';
+    return ruta(s,ctx);
+  }
+  function ruta(s,ctx){
+    const partes=[];s.replace(/\[\s*(?:"([^"]*)"|'([^']*)'|(-?\d+))\s*\]|([\w-]+)/g,(a,b,c,d,e)=>{partes.push(e!==undefined?e:(b!==undefined?b:c!==undefined?c:parseInt(d,10)));return a;});
+    if(!partes.length)return undefined;
+    let v=ctx[partes[0]];
+    for(let i=1;i<partes.length;i++){
+      const k=partes[i];
+      if(v==null)return undefined;
+      if(k==='size'&&(Array.isArray(v)||typeof v==='string'))v=v.length;
+      else if(k==='first'&&Array.isArray(v))v=v[0];
+      else if(k==='last'&&Array.isArray(v))v=v[v.length-1];
+      else if(typeof k==='number'&&Array.isArray(v))v=v[k<0?v.length+k:k];
+      else if(typeof v==='object')v=v[k];
+      else return undefined;
+    }
+    return v;
+  }
+  // Orden de empates como lo dejó Liquid 4.0.4 (Jekyll 4.4.1, Ruby 3.0.4, Windows): tabla por patrón de posiciones, para listas de 2 a 4 elementos.
+  const ORDEN_RUBY={"11":"10","12":"01","21":"10","111":"120","112":"102","121":"201","122":"021","123":"012","132":"021","211":"120","212":"120","213":"102","221":"210","231":"201","312":"120","321":"210","1111":"1230","1112":"1203","1121":"1302","1122":"1032","1123":"1023","1132":"1032","1211":"3201","1212":"2031","1213":"2013","1221":"3021","1222":"0231","1223":"0213","1231":"3012","1232":"0312","1233":"0132","1234":"0123","1243":"0132","1312":"2031","1321":"3021","1322":"0231","1323":"0231","1324":"0213","1332":"0321","1342":"0312","1423":"0231","1432":"0321","2111":"1230","2112":"1230","2113":"1203","2121":"1320","2122":"1230","2123":"1203","2131":"1302","2132":"1302","2133":"1032","2134":"1023","2143":"1032","2211":"2310","2212":"2130","2213":"2103","2221":"3210","2231":"3102","2311":"3201","2312":"2301","2313":"2031","2314":"2013","2321":"3201","2331":"3021","2341":"3012","2413":"2031","2431":"3021","3112":"1230","3121":"1320","3122":"1230","3123":"1230","3124":"1203","3132":"1320","3142":"1302","3211":"2310","3212":"2130","3213":"2130","3214":"2103","3221":"3210","3231":"3120","3241":"3102","3312":"2310","3321":"3210","3412":"2301","3421":"3201","4123":"1230","4132":"1320","4213":"2130","4231":"3120","4312":"2310","4321":"3210"};
+  function ordenRuby(v,k){
+    if(v.length<2)return v.slice();
+    const ks=v.map(x=>k?(x||{})[k]:x);
+    const cmp=(a,b)=>a<b?-1:a>b?1:0;
+    const u=[...new Set(ks)].sort(cmp);
+    const pat=ks.map(x=>u.indexOf(x)+1).join('');
+    const t=v.length<=4?ORDEN_RUBY[pat]:null;
+    if(t)return t.split('').map(i=>v[Number(i)]);
+    return v.map((x,i)=>({x,i,k:ks[i]})).sort((a,b)=>cmp(a.k,b.k)||a.i-b.i).map(o=>o.x);
+  }
+  const F={
+    upcase:v=>str(v).toUpperCase(),
+    downcase:v=>str(v).toLowerCase(),
+    capitalize:v=>{const s=str(v);return s.charAt(0).toUpperCase()+s.slice(1).toLowerCase();},
+    strip:v=>str(v).trim(),
+    size:v=>Array.isArray(v)||typeof v==='string'?v.length:0,
+    default:(v,d)=>(v==null||v===false||v===''||(Array.isArray(v)&&!v.length))?d:v,
+    append:(v,a)=>str(v)+str(a),
+    prepend:(v,a)=>str(a)+str(v),
+    replace:(v,a,b)=>str(v).split(str(a)).join(str(b)),
+    truncate:(v,n,suf)=>{const s=str(v);n=n==null?50:n;suf=suf==null?'...':str(suf);return s.length<=n?s:s.slice(0,Math.max(0,n-suf.length))+suf;},
+    truncatewords:(v,n,suf)=>{const w=str(v).split(/\s+/).filter(Boolean);n=n==null?15:n;suf=suf==null?'...':str(suf);return w.length<=n?w.join(' '):w.slice(0,n).join(' ')+suf;},
+    slugify:v=>str(v).replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-+|-+$/g,'').toLowerCase(),
+    escape:v=>str(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'),
+    split:(v,s)=>str(v).split(str(s)),
+    join:(v,s)=>Array.isArray(v)?v.map(str).join(s==null?' ':str(s)):str(v),
+    first:v=>Array.isArray(v)?v[0]:undefined,
+    last:v=>Array.isArray(v)?v[v.length-1]:undefined,
+    reverse:v=>Array.isArray(v)?v.slice().reverse():v,
+    sort:(v,k)=>{
+      if(!Array.isArray(v))throw new LErr("Liquid Exception: undefined method 'sort' for texto (en Jekyll real también detiene la construcción)");
+      return ordenRuby(v,k);},
+    map:(v,k)=>Array.isArray(v)?v.map(x=>x==null?undefined:x[k]):'',
+    where:(v,k,val)=>Array.isArray(v)?v.filter(x=>x&&(val===undefined?!!x[k]:x[k]===val)):v,
+    uniq:v=>Array.isArray(v)?v.filter((x,i)=>v.indexOf(x)===i):v,
+    plus:(v,n)=>Number(v)+Number(n),minus:(v,n)=>Number(v)-Number(n),times:(v,n)=>Number(v)*Number(n),
+    divided_by:(v,n)=>Number.isInteger(Number(n))?Math.floor(Number(v)/Number(n)):Number(v)/Number(n),
+    relative_url:v=>{const s=str(v);return s.startsWith('/')?s:'/'+s;},
+    date:(v,f)=>{
+      const d=(v==='now'||v==='today')?new Date():new Date(str(v).length<=10?str(v)+'T00:00:00':v);
+      if(isNaN(d))return str(v);
+      const p=n=>String(n).padStart(2,'0');
+      return str(f==null?'%Y-%m-%d %H:%M:%S':f).replace(/%(-?)([YmdBbyAaHMSe])/g,(a,g,c)=>{
+        const r={Y:d.getFullYear(),m:p(d.getMonth()+1),d:p(d.getDate()),B:MESES[d.getMonth()],b:MESES[d.getMonth()].slice(0,3),y:p(d.getFullYear()%100),A:DIAS[d.getDay()],a:DIAS[d.getDay()].slice(0,3),H:p(d.getHours()),M:p(d.getMinutes()),S:p(d.getSeconds()),e:d.getDate()}[c];
+        return g==='-'?String(r).replace(/^0/,''):String(r);
+      });
+    }
+  };
+  function str(v){
+    if(v==null)return '';
+    if(Array.isArray(v))return v.map(str).join('');
+    if(typeof v==='object')return '';
+    return String(v);
+  }
+  function evalExpr(s,ctx,noteIgnorados){
+    const ps=trozos(s,'|');
+    let v=literal(ps[0],ctx);
+    for(let i=1;i<ps.length;i++){
+      const m=/^\s*(\w+)\s*(?::\s*([\s\S]*))?$/.exec(ps[i]);
+      if(!m)throw new LErr("Liquid syntax error: filtro mal escrito: "+ps[i].trim());
+      const args=m[2]!==undefined?trozos(m[2],',').map(a=>literal(a,ctx)):[];
+      if(!F[m[1]]){noteIgnorados.push(m[1]);continue;}
+      v=F[m[1]](v,...args);
+    }
+    return v;
+  }
+  function verdad(v){return v!==false&&v!=null;}
+  function cond(s,ctx,notas){
+    // izquierda a derecha, sin precedencia, como Liquid (en realidad de derecha a izquierda)
+    const partes=s.split(/\s+(and|or)\s+/);
+    let r=cmp(partes[0],ctx);
+    // Liquid evalúa de derecha a izquierda: reproducimos eso
+    const vals=[];const ops=[];
+    for(let i=0;i<partes.length;i+=2){vals.push(cmp(partes[i],ctx));if(partes[i+1])ops.push(partes[i+1]);}
+    r=vals[vals.length-1];
+    for(let i=ops.length-1;i>=0;i--)r=ops[i]==='and'?(vals[i]&&r):(vals[i]||r);
+    return r;
+  }
+  function cmp(s,ctx){
+    const m=/^([\s\S]+?)\s*(==|!=|<>|>=|<=|>|<|\bcontains\b)\s*([\s\S]+)$/.exec(s.trim());
+    if(!m)return verdad(literal(s,ctx));
+    const a=literal(m[1],ctx),b=literal(m[3],ctx);
+    switch(m[2]){
+      case '==':return a===b;
+      case '!=':case '<>':return a!==b;
+      case '>':return a!=null&&b!=null&&a>b;
+      case '<':return a!=null&&b!=null&&a<b;
+      case '>=':return a!=null&&b!=null&&a>=b;
+      case '<=':return a!=null&&b!=null&&a<=b;
+      default:return (Array.isArray(a)||typeof a==='string')&&a.indexOf(b)>=0;
+    }
+  }
+  function render(nodos,ctx,notas,lim){
+    let o='';
+    for(const n of nodos){
+      if(--lim.n<0)throw new LErr('Se detuvo: demasiadas pasos (¿un bucle enorme?).');
+      switch(n.n){
+        case 'txt':o+=n.v;break;
+        case 'obj':{const v=evalExpr(n.v,ctx,notas);o+=str(v);break;}
+        case 'assign':ctx[n.v]=evalExpr(n.e,ctx,notas);break;
+        case 'capture':ctx[n.v]=render(n.cuerpo,ctx,notas,lim);break;
+        case 'if':case 'unless':{
+          let hecho=false;
+          for(let i=0;i<n.ramas.length;i++){
+            let c=cond(n.ramas[i].c,ctx,notas);
+            if(n.n==='unless'&&i===0)c=!c;
+            if(c){o+=render(n.ramas[i].nodos,ctx,notas,lim);hecho=true;break;}
+          }
+          if(!hecho&&n.sino)o+=render(n.sino,ctx,notas,lim);
+          break;}
+        case 'for':{
+          let col=evalExpr(n.col,ctx,notas);
+          if(!Array.isArray(col))col=[];
+          let arr=col.slice();
+          if(n.op.offset!==undefined)arr=arr.slice(Number(literal(n.op.offset,ctx)));
+          if(n.op.limit!==undefined)arr=arr.slice(0,Number(literal(n.op.limit,ctx)));
+          if(n.rev)arr.reverse();
+          if(!arr.length){if(n.sino)o+=render(n.sino,ctx,notas,lim);break;}
+          const previo=ctx[n.v],pf=ctx.forloop;
+          arr.forEach((x,i)=>{
+            ctx[n.v]=x;
+            ctx.forloop={index:i+1,index0:i,first:i===0,last:i===arr.length-1,length:arr.length,rindex:arr.length-i};
+            o+=render(n.cuerpo,ctx,notas,lim);
+          });
+          ctx[n.v]=previo;ctx.forloop=pf;
+          break;}
+      }
+    }
+    return o;
+  }
+  function esp(s){return s.replace(/ /g,'·').replace(/\n/g,'¶\n');}
+  function correr(){
+    const err=$('#c04a-err');err.hidden=true;
+    const notas=[];
+    const ctx={
+      site:{title:'Rocío Andrade',description:'Ilustradora y diseñadora gráfica en Medellín.',lang:'es',time:new Date().toISOString()},
+      page:{title:$('#c04a-tit').value||undefined,url:$('#c04a-url').value,proyectos:PROY}
+    };
+    let salida='';
+    try{
+      const ast=parse(tokens($('#c04a-ent').value));
+      salida=render(ast,ctx,notas,{n:20000});
+    }catch(e){
+      if(!(e instanceof LErr))throw e;
+      err.textContent=e.message;err.hidden=false;
+      $('#c04a-sal').textContent='';
+      $('#c04a-out').innerHTML='La construcción <b>se detiene</b> con un error de sintaxis: así lo hace Jekyll, con el nombre del archivo y la línea.';
+      $('#c04a-fr').hidden=true;
+      return;
+    }
+    $('#c04a-sal').textContent=$('#c04a-esp').checked?esp(salida):salida;
+    const fr=$('#c04a-fr');
+    fr.hidden=!$('#c04a-ver').checked;
+    if(!fr.hidden)fr.srcdoc='<!doctype html><meta charset="utf-8"><style>body{font:15px/1.5 system-ui,sans-serif;margin:10px;color:#222}</style>'+salida;
+    let msg='Salida: <b>'+salida.length+'</b> caracteres, <b>'+(salida.split('\n').length)+'</b> líneas.';
+    const uniq=[...new Set(notas)];
+    if(uniq.length)msg+=' <span style="color:var(--warm)"><b>Filtro desconocido ignorado:</b> '+uniq.map(x=>'<code>'+x+'</code>').join(', ')+'. Jekyll hace lo mismo: pasa el valor sin avisar (salvo con <code>strict_filters</code>).</span>';
+    $('#c04a-out').innerHTML=msg;
+  }
+  raiz.querySelectorAll('.c04a-ej button').forEach(b=>b.addEventListener('click',()=>{$('#c04a-ent').value=EJ[b.dataset.e];correr();}));
+  ['#c04a-ent','#c04a-tit'].forEach(s=>$(s).addEventListener('input',correr));
+  ['#c04a-url','#c04a-ver','#c04a-esp'].forEach(s=>$(s).addEventListener('change',correr));
+  $('#c04a-ent').value=EJ.menu;
+  correr();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="04-lab-2"]');
+  if(!raiz)return;
+  const $=s=>raiz.querySelector(s);
+  const DATOS=[
+    {titulo:'Cuentos del río',slug:'cuentos-del-rio',tipo:'Libro infantil',anio:2024,estado:'publicado'},
+    {titulo:'Mercado de flores',slug:'mercado-de-flores',tipo:'Cartel',anio:2025,estado:'publicado'},
+    {titulo:'El café de la esquina',slug:'el-cafe-de-la-esquina',tipo:'Identidad de marca',anio:2025,estado:'publicado'},
+    {titulo:'Aves del páramo',slug:'aves-del-paramo',tipo:'Serie de ilustraciones',anio:2026,estado:'en-curso'}
+  ];
+  let pasos=[];
+  // Orden de empates como lo dejó Liquid 4.0.4 (Jekyll 4.4.1, Ruby 3.0.4, Windows): tabla por patrón de posiciones, para listas de 2 a 4 elementos.
+  const ORDEN_RUBY={"11":"10","12":"01","21":"10","111":"120","112":"102","121":"201","122":"021","123":"012","132":"021","211":"120","212":"120","213":"102","221":"210","231":"201","312":"120","321":"210","1111":"1230","1112":"1203","1121":"1302","1122":"1032","1123":"1023","1132":"1032","1211":"3201","1212":"2031","1213":"2013","1221":"3021","1222":"0231","1223":"0213","1231":"3012","1232":"0312","1233":"0132","1234":"0123","1243":"0132","1312":"2031","1321":"3021","1322":"0231","1323":"0231","1324":"0213","1332":"0321","1342":"0312","1423":"0231","1432":"0321","2111":"1230","2112":"1230","2113":"1203","2121":"1320","2122":"1230","2123":"1203","2131":"1302","2132":"1302","2133":"1032","2134":"1023","2143":"1032","2211":"2310","2212":"2130","2213":"2103","2221":"3210","2231":"3102","2311":"3201","2312":"2301","2313":"2031","2314":"2013","2321":"3201","2331":"3021","2341":"3012","2413":"2031","2431":"3021","3112":"1230","3121":"1320","3122":"1230","3123":"1230","3124":"1203","3132":"1320","3142":"1302","3211":"2310","3212":"2130","3213":"2130","3214":"2103","3221":"3210","3231":"3120","3241":"3102","3312":"2310","3321":"3210","3412":"2301","3421":"3201","4123":"1230","4132":"1320","4213":"2130","4231":"3120","4312":"2310","4321":"3210"};
+  function ordenRuby(v,k){
+    if(v.length<2)return v.slice();
+    const ks=v.map(x=>k?(x||{})[k]:x);
+    const cmp=(a,b)=>a<b?-1:a>b?1:0;
+    const u=[...new Set(ks)].sort(cmp);
+    const pat=ks.map(x=>u.indexOf(x)+1).join('');
+    const t=v.length<=4?ORDEN_RUBY[pat]:null;
+    if(t)return t.split('').map(i=>v[Number(i)]);
+    return v.map((x,i)=>({x,i,k:ks[i]})).sort((a,b)=>cmp(a.k,b.k)||a.i-b.i).map(o=>o.x);
+  }
+  const num=s=>/^-?\d+$/.test(String(s).trim())?parseInt(s,10):s;
+  function tipo(v){
+    if(Array.isArray(v)){
+      if(!v.length)return 'lista vacía';
+      if(v.every(x=>x&&typeof x==='object'&&'name' in x&&'items' in x))return 'lista de grupos';
+      return v.every(x=>x&&typeof x==='object')?'lista de proyectos':'lista de valores';
+    }
+    if(typeof v==='number')return 'número';
+    if(typeof v==='string')return 'texto';
+    if(v&&typeof v==='object')return 'un proyecto';
+    return 'vacío';
+  }
+  function mostrar(v){
+    if(v==null)return '(vacío)';
+    if(Array.isArray(v)){
+      if(!v.length)return '[ ]';
+      if(v.every(x=>x&&typeof x==='object'&&'items' in x&&'name' in x))return v.map(g=>g.name+'  →  '+g.size+' proyecto'+(g.size===1?'':'s')+': '+g.items.map(i=>i.titulo).join(', ')).join('\n');
+      if(v.every(x=>x&&typeof x==='object'))return v.map(p=>p.anio+' · '+p.titulo+'  ['+p.estado+']').join('\n');
+      return v.map(x=>JSON.stringify(x)).join('\n');
+    }
+    if(typeof v==='object')return v.anio+' · '+v.titulo+'  ['+v.estado+']';
+    return typeof v==='string'?'"'+v+'"':String(v);
+  }
+  function aplicar(v,p){
+    const k=p.campo;
+    switch(p.f){
+      case 'where':
+        if(!Array.isArray(v))return {v:v,mal:'where espera una lista. En Jekyll real, sobre un texto no falla: devuelve el texto tal cual y el resultado deja de tener sentido.'};
+        return {v:v.filter(x=>x&&String(x[k])===String(p.val))};
+      case 'sort':
+        if(!Array.isArray(v))return {v:v,fatal:'sort espera una lista. En Jekyll real sobre un texto detiene la construcción: undefined method sort.'};
+        {const emp=new Set();const s=ordenRuby(v,k);
+         s.forEach((x,i)=>{if(i&&s[i-1][k]===x[k])emp.add(x[k]);});
+         return {v:s,aviso:emp.size?'Hay empates en «'+k+'» ('+[...emp].join(', ')+'): Liquid no garantiza el orden entre ellos; este patio imita el que dio Jekyll en esta máquina, que puede cambiar en otro sistema.':null};}
+      case 'reverse':return {v:Array.isArray(v)?v.slice().reverse():v,mal:Array.isArray(v)?null:'reverse espera una lista; sobre un texto, Jekyll lo devuelve igual.'};
+      case 'map':
+        if(!Array.isArray(v))return {v:'',mal:'map espera una lista de proyectos. En Jekyll real, sobre un texto devuelve vacío sin avisar.'};
+        if(v.some(x=>typeof x!=='object'))return {v:v.map(()=>undefined),mal:'map saca un campo de cada proyecto, pero aquí los elementos ya son valores sueltos: sale vacío.'};
+        return {v:v.map(x=>x[k])};
+      case 'group_by':
+        if(!Array.isArray(v)||v.some(x=>typeof x!=='object'))return {v:v,mal:'group_by espera una lista de proyectos.'};
+        {const g=[];v.forEach(x=>{const n=String(x[k]);let e=g.find(y=>y.name===n);if(!e){e={name:n,items:[],size:0};g.push(e);}e.items.push(x);e.size++;});return {v:g};}
+      case 'uniq':return {v:Array.isArray(v)?v.filter((x,i)=>v.indexOf(x)===i):v};
+      case 'slice':return {v:Array.isArray(v)?v.slice(Number(p.desde)||0,(Number(p.desde)||0)+(Number(p.n)||1)):v};
+      case 'first':return {v:Array.isArray(v)?v[0]:v,mal:Array.isArray(v)?null:'first espera una lista.'};
+      case 'last':return {v:Array.isArray(v)?v[v.length-1]:v,mal:Array.isArray(v)?null:'last espera una lista.'};
+      case 'join':
+        if(!Array.isArray(v))return {v:v,mal:'join espera una lista; sobre un texto lo devuelve igual.'};
+        if(v.some(x=>x&&typeof x==='object'))return {v:v.map(x=>typeof x==='object'?'':x).join(p.val),mal:'join sobre proyectos (no sobre textos) da resultados raros: primero usa map.'};
+        return {v:v.join(p.val)};
+      case 'size':return {v:Array.isArray(v)||typeof v==='string'?v.length:0};
+    }
+  }
+  function codigo(){
+    const partes=pasos.map(p=>{
+      switch(p.f){
+        case 'where':return 'where: "'+p.campo+'", '+(/^\d+$/.test(p.val)?p.val:'"'+p.val+'"');
+        case 'sort':case 'group_by':return p.f+': "'+p.campo+'"';
+        case 'map':return 'map: "'+p.campo+'"';
+        case 'join':return 'join: "'+p.val+'"';
+        case 'slice':return 'slice: '+(Number(p.desde)||0)+', '+(Number(p.n)||1);
+        default:return p.f;
+      }
+    });
+    return '{% assign resultado = page.proyectos'+partes.map(x=>' | '+x).join('')+' %}\n{{ resultado }}';
+  }
+  function pinta(){
+    $('#c04b-cod').textContent=codigo();
+    const ol=$('#c04b-pasos');ol.textContent='';
+    let v=DATOS,fatal=null;
+    const crea=(titulo,tp,txt,cl)=>{
+      const li=document.createElement('li');li.className='c04b-paso'+(cl?' '+cl:'');
+      const c=document.createElement('div');c.className='c04b-cab';
+      const code=document.createElement('code');code.textContent=titulo;
+      const t=document.createElement('span');t.className='c04b-tipo';t.textContent=tp;
+      c.append(code,t);
+      const pre=document.createElement('pre');pre.className='c04b-val';pre.textContent=txt;
+      li.append(c,pre);return li;
+    };
+    ol.append(crea('page.proyectos',tipo(v),mostrar(v)));
+    let ultimo={v};
+    pasos.forEach((p,i)=>{
+      if(fatal){return;}
+      const r=aplicar(v,p);
+      const etq='| '+codigo().split(' | ')[i+1].replace(/ %\}\n\{\{ resultado \}\}$/,'');
+      if(r.fatal){fatal=r.fatal;const li=crea(etq,'error',r.fatal,'c04b-mal');ol.append(li);return;}
+      v=r.v;ultimo=r;
+      const li=crea(etq,tipo(v),mostrar(v),(r.mal)?'c04b-mal':'');
+      const nota=r.mal||r.aviso;
+      if(nota){const d=document.createElement('div');d.style.cssText='font:600 .78rem var(--f-display);color:var(--warm)';d.textContent=nota;li.append(d);}
+      ol.append(li);
+    });
+    const o=$('#c04b-out');
+    if(fatal)o.innerHTML='<b>La construcción se detendría.</b> '+fatal;
+    else o.innerHTML='Resultado: <b>'+tipo(v)+'</b>'+(Array.isArray(v)?' con <b>'+v.length+'</b> elemento'+(v.length===1?'':'s'):'')+'.'+(Array.isArray(v)?' Si imprimes una lista con <code>{{ resultado }}</code>, Liquid pega sus elementos sin separador: casi siempre querrás cerrar con <code>join</code>.':'');
+    $('#c04b-q').disabled=!pasos.length;
+  }
+  function agregar(){
+    pasos.push({f:$('#c04b-f').value,campo:$('#c04b-c').value,val:$('#c04b-v').value,n:$('#c04b-n').value,desde:$('#c04b-v').value});
+    pinta();
+  }
+  const PRE={
+    1:[{f:'where',campo:'estado',val:'publicado'},{f:'sort',campo:'anio'},{f:'reverse'},{f:'map',campo:'titulo'},{f:'join',val:', '}],
+    2:[{f:'group_by',campo:'estado'}],
+    3:[{f:'sort',campo:'anio'},{f:'last'}],
+    4:[{f:'map',campo:'titulo'},{f:'join',val:', '},{f:'map',campo:'titulo'}]
+  };
+  $('#c04b-ag').addEventListener('click',agregar);
+  $('#c04b-q').addEventListener('click',()=>{pasos.pop();pinta();});
+  $('#c04b-r').addEventListener('click',()=>{pasos=[];pinta();});
+  raiz.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{pasos=PRE[b.dataset.p].map(x=>Object.assign({n:2,desde:0,val:'',campo:'titulo'},x));pinta();}));
+  $('#c04b-f').addEventListener('change',()=>{
+    const f=$('#c04b-f').value;
+    $('#c04b-v').value=f==='where'?'publicado':f==='join'?', ':f==='slice'?'1':'';
+  });
+  pasos=PRE[1].map(x=>Object.assign({n:2,desde:0,val:'',campo:'titulo'},x));
+  pinta();
+})();
+</script>
+</body>
+</html>

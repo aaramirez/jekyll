@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sitio mantenible · Sitios con Jekyll y GitHub Pages · Sitios con Jekyll y GitHub Pages</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Cómo se hace un sitio estático con Jekyll, cómo se publica gratis en GitHub Pages y qué pedirle a un asistente de IA para que genere páginas con una estructura que se pueda mantener.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="sitio-mantenible">
+<header class="topbar"><a class="brand" href="index.html">Sitios con <b>Jekyll</b></a><span class="eyebrow">Curso visual e interactivo · Desarrollo de software</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 12 DE 16</span><h1>Qué hace mantenible un sitio Jekyll</h1><p class="lede">Un sitio puede construirse sin errores, pasar todas las revisiones del capítulo anterior y aun así ser difícil de cambiar. Lo que lo hace difícil no es un fallo: es que una misma cosa está escrita en cinco lugares. Este capítulo reúne las reglas que permiten agregar la página cincuenta sin tocar las otras cuarenta y nueve: una fuente para cada cosa, includes pequeños con parámetros, nombres que se entienden, nada de presentación dentro del contenido y un puñado de señales que avisan cuando el sitio empieza a desordenarse. Termina con un detector que busca esas señales en un sitio de ejemplo hecho mal a propósito.</p><p class="descargas"><a href="12-sitio-mantenible.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><div class="prose"><p>Los capítulos anteriores construyeron el sitio de Rocío pieza por pieza y le pusieron una red de revisiones: <code>html-proofer</code>, Lighthouse CI, Dependabot. Esas revisiones cuentan cosas que <b>están rotas</b>. Este capítulo trata de algo que no se rompe pero se encarece: un sitio que funciona hoy y que cada cambio hace un poco más caro.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en una cocina de restaurante con dos formas de guardar la receta del plato de la casa. En la primera, la receta está en un cuaderno que todos consultan: si el chef cambia la cantidad de sal, la cambia en un lugar y todos cocinan lo nuevo. En la segunda, cada cocinero tiene su propia copia en un papel pegado a su puesto. Mientras la cocina es pequeña, funciona. El día que el chef cambia la sal, hay que pasar por cada puesto, y alguien siempre se queda con el papel viejo. Nadie cocina mal a propósito; el problema está en la <b>cantidad de lugares donde vive la misma receta</b>.</p></div><div class="prose"><p>La carpeta de este capítulo es <code>cap12_sitio_desordenado/</code>. Es especial: <b>no sigue la cadena de carpetas</b> (el capítulo 13 parte de <code>cap11_mantener/</code>, no de esta) y está hecha mal a propósito, para que el detector del final tenga qué encontrar. <b>Construye sin errores</b> y, con la <code>baseurl</code> vacía, <code>html-proofer</code> la da por buena: en esta máquina dio «HTML-Proofer finished successfully». Ahí está la lección: ninguna revisión de las anteriores ve estos problemas, porque no son errores sino decisiones que salen caras después.</p></div></section>
+<section><h2>Una fuente para cada cosa: datos, estilos, menú y analítica</h2><div class="prose"><p>La regla central es una sola: <b>cada dato, cada color y cada fragmento de página se escribe en un único lugar</b>, y los demás lugares lo leen. En el sitio de Rocío ya hay cinco ejemplos:</p><div class="tbl"><table><thead><tr><th>Qué</th><th>Dónde vive (la única fuente)</th><th>Quién lo lee</th></tr></thead><tbody><tr><td>El menú</td><td><code>_data/menu.yml</code></td><td><code>_includes/cabecera.html</code>, que recorre la lista</td></tr><tr><td>Los proyectos</td><td><code>_data/proyectos.yml</code></td><td>el inicio y el catálogo, por <code>tarjeta-proyecto.html</code></td></tr><tr><td>Colores y tipografía</td><td><code>_sass/_variables.scss</code></td><td>todos los parciales de Sass</td></tr><tr><td>La analítica</td><td><code>_includes/analitica-head.html</code> y <code>analitica-body.html</code></td><td>el layout <code>base.html</code>, y por él todas las páginas</td></tr><tr><td>El pie y el año</td><td><code>_includes/pie.html</code></td><td>el layout <code>base.html</code></td></tr></tbody></table></div><p><b>Sass</b> (<i>Syntactically Awesome Style Sheets</i>) es el lenguaje de estilos que Jekyll convierte en <b>CSS</b> (<i>Cascading Style Sheets</i>, «hojas de estilo en cascada»: el lenguaje que dice cómo se ve una página). Un <b>parcial</b> (<i>partial</i>) es un archivo de Sass cuyo nombre empieza con guion bajo, como <code>_variables.scss</code>: no genera un CSS propio, sino que otro archivo lo importa.</p></div><figure class="fig fig-esquema" id="12-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 400" style="min-width:760px" role="img" aria-label="Una fuente para cada cosa. Cinco filas de izquierda a derecha: lo que quieres cambiar, el único lugar donde se escribe, y dónde aparece. El menú se escribe en _data/menu.yml y aparece en la cabecera de todas las páginas. Los proyectos, en _data/proyectos.yml, y aparecen en el inicio y en el catálogo. Los colores y la tipografía, en _sass/_variables.scss, y aparecen en todo el CSS. La analítica, en analitica-head.html y analitica-body.html, y llega por el layout base a todas las páginas. El pie, con el año calculado, en pie.html, y aparece en todas las páginas. Una nota dice que cada cosa tiene una sola fuente: se cambia en un lugar.">
+<defs>
+<marker id="f12d1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="f12d1-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker>
+<marker id="f12d1-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker>
+<marker id="f12d1-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker>
+</defs>
+<text x="20" y="28" class="t t-xs t-m">LO QUE QUIERES CAMBIAR</text>
+<text x="300" y="28" class="t t-xs t-m">EL ÚNICO LUGAR DONDE SE ESCRIBE</text>
+<text x="640" y="28" class="t t-xs t-m">DÓNDE APARECE</text>
+<rect x="14" y="42" width="220" height="46" rx="8" class="caja"/>
+<text x="124" y="70" class="t t-s t-b" text-anchor="middle">El menú</text>
+<path d="M234 65H290" class="ln" style="stroke:var(--accent)" marker-end="url(#f12d1-c)"/>
+<rect x="292" y="42" width="290" height="46" rx="8" class="c-apl"/>
+<text x="437" y="70" class="t t-s t-mono" text-anchor="middle">_data/menu.yml</text>
+<path d="M582 65H630" class="ln" style="stroke:var(--good)" marker-end="url(#f12d1-g)"/>
+<rect x="632" y="42" width="254" height="46" rx="8" class="caja"/>
+<text x="759" y="70" class="t t-s" text-anchor="middle">la cabecera de todas las páginas</text>
+<rect x="14" y="104" width="220" height="46" rx="8" class="caja"/>
+<text x="124" y="132" class="t t-s t-b" text-anchor="middle">Los proyectos</text>
+<path d="M234 127H290" class="ln" style="stroke:var(--accent)" marker-end="url(#f12d1-c)"/>
+<rect x="292" y="104" width="290" height="46" rx="8" class="c-apl"/>
+<text x="437" y="132" class="t t-s t-mono" text-anchor="middle">_data/proyectos.yml</text>
+<path d="M582 127H630" class="ln" style="stroke:var(--good)" marker-end="url(#f12d1-g)"/>
+<rect x="632" y="104" width="254" height="46" rx="8" class="caja"/>
+<text x="759" y="132" class="t t-s" text-anchor="middle">el inicio y el catálogo</text>
+<rect x="14" y="166" width="220" height="46" rx="8" class="caja"/>
+<text x="124" y="194" class="t t-s t-b" text-anchor="middle">Colores y tipografía</text>
+<path d="M234 189H290" class="ln" style="stroke:var(--accent)" marker-end="url(#f12d1-c)"/>
+<rect x="292" y="166" width="290" height="46" rx="8" class="c-apl"/>
+<text x="437" y="194" class="t t-s t-mono" text-anchor="middle">_sass/_variables.scss</text>
+<path d="M582 189H630" class="ln" style="stroke:var(--good)" marker-end="url(#f12d1-g)"/>
+<rect x="632" y="166" width="254" height="46" rx="8" class="caja"/>
+<text x="759" y="194" class="t t-s" text-anchor="middle">todo el CSS del sitio</text>
+<rect x="14" y="228" width="220" height="46" rx="8" class="caja"/>
+<text x="124" y="256" class="t t-s t-b" text-anchor="middle">La analítica</text>
+<path d="M234 251H290" class="ln" style="stroke:var(--accent)" marker-end="url(#f12d1-c)"/>
+<rect x="292" y="228" width="290" height="46" rx="8" class="c-apl"/>
+<text x="437" y="256" class="t t-s t-mono" text-anchor="middle">_includes/analitica-*.html</text>
+<path d="M582 251H630" class="ln" style="stroke:var(--good)" marker-end="url(#f12d1-g)"/>
+<rect x="632" y="228" width="254" height="46" rx="8" class="caja"/>
+<text x="759" y="256" class="t t-s" text-anchor="middle">todas, por el layout base</text>
+<rect x="14" y="290" width="220" height="46" rx="8" class="caja"/>
+<text x="124" y="318" class="t t-s t-b" text-anchor="middle">El pie y el año</text>
+<path d="M234 313H290" class="ln" style="stroke:var(--accent)" marker-end="url(#f12d1-c)"/>
+<rect x="292" y="290" width="290" height="46" rx="8" class="c-apl"/>
+<text x="437" y="318" class="t t-s t-mono" text-anchor="middle">_includes/pie.html</text>
+<path d="M582 313H630" class="ln" style="stroke:var(--good)" marker-end="url(#f12d1-g)"/>
+<rect x="632" y="290" width="254" height="46" rx="8" class="caja"/>
+<text x="759" y="318" class="t t-s" text-anchor="middle">todas las páginas</text>
+<rect x="14" y="356" width="872" height="34" rx="8" class="caja" style="stroke:var(--good);fill:var(--good-soft)"/>
+<text x="450" y="378" class="t t-s t-b" text-anchor="middle">Cada cosa tiene una sola fuente: se cambia en un lugar y llega a todas partes.</text>
+</svg></div><figcaption>Una fuente para cada cosa: lo que quieres cambiar, el único lugar donde se escribe y dónde aparece.</figcaption></figure><div class="prose"><p>La prueba de si una cosa tiene <b>una sola fuente</b> es una pregunta: <i>si mañana cambia, ¿en cuántos archivos tengo que tocarla?</i> Si la respuesta es uno, está bien. Si es «los que la copiaron», hay un problema esperando su día.</p><p>Mira el menú. En <code>cap11_mantener/</code>, <code>_data/menu.yml</code> es este archivo, de cinco entradas:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">- titulo: Inicio</span>
+<span class="ln">  url: /</span>
+<span class="ln">- titulo: Proyectos</span>
+<span class="ln">  url: /proyectos/</span>
+<span class="ln">- titulo: Blog</span>
+<span class="ln">  url: /blog/</span>
+<span class="ln">- titulo: Talleres</span>
+<span class="ln">  url: /talleres/</span>
+<span class="ln">- titulo: Contacto</span>
+<span class="ln">  url: /contacto/</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Y la cabecera lo recorre con un bucle de Liquid (el capítulo 4) y marca la página actual con <code>aria-current</code> (un atributo de accesibilidad que le dice a un lector de pantalla cuál es la página en la que estás). Para agregar un enlace hay que escribir <b>dos líneas en un archivo</b>. En <code>cap12_sitio_desordenado/</code>, en cambio, el menú está escrito a mano dentro de <code>index.html</code>, <code>proyectos.html</code> y <code>contacto.html</code>: tres copias. Y ya se desincronizaron: el menú de <code>contacto.html</code> tiene cuatro enlaces y los de las otras dos páginas tienen cinco. A <code>contacto.html</code> le falta «Talleres». Nadie lo decidió; pasó porque alguien agregó el enlace en dos de los tres lugares.</p><p>Lo mismo vale para los <b>datos</b>. En <code>cap11_mantener/</code>, los tres proyectos viven en <code>_data/proyectos.yml</code> y se pintan con un include. En <code>cap12_sitio_desordenado/</code>, el inicio y el catálogo tienen cada uno su lista de tarjetas escrita en HTML: <b>seis tarjetas a mano para tres proyectos</b>. Si cambia el título de uno, hay que tocar dos archivos y acordarse.</p><p>Y vale para la <b>analítica</b>, que ya viste en el capítulo 10: el código de la etiqueta vive en dos includes que llama el layout <code>base</code>, y así llega a todas las páginas sin que ninguna lo escriba. Una página que no pasa por el layout (el caso de <code>contacto.html</code> en <code>cap12_sitio_desordenado/</code>) <b>queda sin medir</b>, y nada avisa. Medido: la construcción de producción de esa carpeta pone el script <code>gtm.js</code> en doce de sus trece archivos HTML; el que no lo tiene es <code>contacto/index.html</code>.</p><p>Una fuente por cosa tiene un costo pequeño: obliga a decidir dónde vive cada cosa antes de escribirla. A cambio, un cambio llega a todas partes.</p></div></section>
+<section><h2>Includes pequeños con parámetros, layouts pocos</h2><div class="prose"><p>Cuando una pieza se repite, Jekyll da dos herramientas: el <b>layout</b> (la estructura de una página entera) y el <b>include</b> (un fragmento que se pega donde se llama). El capítulo 5 las presentó. Aquí van las reglas para que no se desborden.</p><p><b>Pocos layouts.</b> <code>cap11_mantener/</code> tiene cuatro: <code>base</code> (el esqueleto de todas las páginas), <code>pagina</code> (que hereda de <code>base</code> y envuelve el contenido en un <code>&lt;article&gt;</code>), <code>articulo</code> (para el blog, con fecha y etiquetas) y <code>taller</code> (con los datos de un taller). Tres de los cuatro <b>heredan de <code>base</code></b> con una línea (<code>layout: base</code>). Un layout nuevo se justifica cuando cambia la <b>estructura</b> de la página: no cuando cambia un color o el tamaño de algo, que se resuelve en los estilos. Si tienes ocho layouts que se diferencian en tres líneas, tienes uno solo con parámetros.</p><p><b>Includes pequeños, con nombre de lo que son.</b> <code>cabecera.html</code>, <code>pie.html</code>, <code>aviso-cookies.html</code>, <code>tarjeta-proyecto.html</code>. Cada uno hace una cosa. Un include que hace tres cosas termina con condicionales para decidir cuál de las tres hacer, y esa es la señal para partirlo.</p><p><b>Con parámetros.</b> Un include puede recibir valores al llamarlo. La tarjeta de un proyecto es el ejemplo del sitio:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">{% include tarjeta-proyecto.html proyecto=p %}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Dentro del include, el parámetro se lee como <code>include.proyecto</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">{%- assign p = include.proyecto -%}</span>
+<span class="ln">&lt;li class="tarjeta"&gt;</span>
+<span class="ln">  &lt;article&gt;</span>
+<span class="ln">    &lt;img src="{{ '/assets/img/' | append: p.imagen | relative_url }}" ... alt="{{ p.alt }}"&gt;</span>
+<span class="ln">    &lt;h2 id="{{ p.slug }}"&gt;{{ p.titulo }}&lt;/h2&gt;</span>
+<span class="ln">    ...</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>El include no sabe de dónde viene el proyecto (podría ser de <code>site.data.proyectos</code>, de una colección o de una lista filtrada), solo que recibe uno. Es la diferencia entre una pieza que se puede reutilizar y una pieza pegada a un solo sitio. Hoy lo llaman el catálogo y el inicio; mañana, una página de «proyectos relacionados» lo llamará igual.</p></div><figure class="fig fig-esquema" id="12-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 450" style="min-width:760px" role="img" aria-label="Pocos layouts y includes pequeños. Arriba, tres layouts que heredan de base: pagina, articulo y taller. El layout base incluye cabecera, pie, analitica-head, analitica-body y aviso-cookies. Abajo, el include tarjeta-proyecto recibe un parámetro proyecto, que es una entrada de proyectos.yml, y lo usan el inicio y el catálogo de proyectos. Una nota dice que un layout nuevo solo se justifica cuando cambia la estructura de la página, no el color o el tamaño de algo.">
+<defs>
+<marker id="f12d2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="f12d2-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker>
+<marker id="f12d2-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker>
+<marker id="f12d2-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker>
+</defs>
+<rect x="14" y="14" width="872" height="224" rx="8" class="caja" style="stroke-dasharray:4 4"/>
+<text x="28" y="36" class="t t-s t-b">layouts: pocos, y casi todos heredan de base</text>
+<rect x="120" y="52" width="170" height="40" rx="8" class="c-apl"/>
+<text x="205" y="77" class="t t-s t-mono" text-anchor="middle">pagina.html</text>
+<path d="M205 92V120" class="ln" style="stroke:var(--accent)" marker-end="url(#f12d2-c)"/>
+<rect x="350" y="52" width="170" height="40" rx="8" class="c-apl"/>
+<text x="435" y="77" class="t t-s t-mono" text-anchor="middle">articulo.html</text>
+<path d="M435 92V120" class="ln" style="stroke:var(--accent)" marker-end="url(#f12d2-c)"/>
+<rect x="580" y="52" width="170" height="40" rx="8" class="c-apl"/>
+<text x="665" y="77" class="t t-s t-mono" text-anchor="middle">taller.html</text>
+<path d="M665 92V120" class="ln" style="stroke:var(--accent)" marker-end="url(#f12d2-c)"/>
+<text x="28" y="112" class="t t-xs t-m">layout: base</text>
+<rect x="60" y="124" width="780" height="100" rx="8" class="c-tra"/>
+<text x="450" y="146" class="t t-s t-b" text-anchor="middle">base.html</text>
+<rect x="76" y="164" width="136" height="46" rx="8" class="caja"/>
+<text x="144" y="183" class="t t-xs t-m" text-anchor="middle">include</text>
+<text x="144" y="200" class="t t-xs t-mono" text-anchor="middle">cabecera</text>
+<rect x="226" y="164" width="136" height="46" rx="8" class="caja"/>
+<text x="294" y="183" class="t t-xs t-m" text-anchor="middle">include</text>
+<text x="294" y="200" class="t t-xs t-mono" text-anchor="middle">pie</text>
+<rect x="376" y="164" width="136" height="46" rx="8" class="caja"/>
+<text x="444" y="183" class="t t-xs t-m" text-anchor="middle">include</text>
+<text x="444" y="200" class="t t-xs t-mono" text-anchor="middle">analitica-head</text>
+<rect x="526" y="164" width="136" height="46" rx="8" class="caja"/>
+<text x="594" y="183" class="t t-xs t-m" text-anchor="middle">include</text>
+<text x="594" y="200" class="t t-xs t-mono" text-anchor="middle">analitica-body</text>
+<rect x="676" y="164" width="136" height="46" rx="8" class="caja"/>
+<text x="744" y="183" class="t t-xs t-m" text-anchor="middle">include</text>
+<text x="744" y="200" class="t t-xs t-mono" text-anchor="middle">aviso-cookies</text>
+<rect x="14" y="256" width="872" height="126" rx="8" class="caja" style="stroke-dasharray:4 4"/>
+<text x="28" y="278" class="t t-s t-b">includes: pequeños y con parámetros</text>
+<rect x="80" y="296" width="190" height="40" rx="8" class="c-apl"/>
+<text x="175" y="321" class="t t-s t-mono" text-anchor="middle">proyectos.html</text>
+<rect x="80" y="340" width="190" height="34" rx="8" class="c-apl"/>
+<text x="175" y="362" class="t t-s t-mono" text-anchor="middle">index.md</text>
+<path d="M270 316H330" class="ln" style="stroke:var(--accent)" marker-end="url(#f12d2-c)"/>
+<path d="M270 357H300V330H330" class="ln" style="stroke:var(--accent)" marker-end="url(#f12d2-c)"/>
+<rect x="334" y="300" width="270" height="66" rx="8" class="c-red"/>
+<text x="469" y="325" class="t t-s t-mono" text-anchor="middle">tarjeta-proyecto.html</text>
+<text x="469" y="348" class="t t-s t-mono" text-anchor="middle">proyecto=p</text>
+<path d="M604 333H650" class="ln" style="stroke:var(--good)" marker-end="url(#f12d2-g)"/>
+<rect x="654" y="300" width="220" height="66" rx="8" class="caja"/>
+<text x="764" y="326" class="t t-s" text-anchor="middle">una entrada de</text>
+<text x="764" y="346" class="t t-s t-mono" text-anchor="middle">_data/proyectos.yml</text>
+<rect x="14" y="398" width="872" height="40" rx="8" class="caja" style="stroke:var(--warm);fill:var(--warm-soft)"/>
+<text x="450" y="423" class="t t-s t-b" text-anchor="middle">Un layout nuevo solo se justifica si cambia la estructura de la página, no un color ni un tamaño.</text>
+</svg></div><figcaption>Pocos layouts que heredan de base, e includes pequeños; la tarjeta recibe un proyecto como parámetro.</figcaption></figure><div class="prose"><p>Una advertencia sobre el otro extremo. Partir todo en includes también se paga: para entender una página hay que abrir seis archivos. Una buena medida es <b>repetición real</b>: parte una pieza en un include cuando la necesites por segunda vez, no antes.</p></div></section>
+<section><h2>Convenciones de nombres de archivos y carpetas</h2><div class="prose"><p>Un sitio crece por quien lo toca. Si cada persona elige nombres a su modo, a los seis meses nadie sabe dónde mirar. Las convenciones son pocas y vale la pena escribirlas (el capítulo 13 explica cómo dejarlas por escrito en el repositorio). Estas son las del sitio de Rocío:</p><ul><li><b>Minúsculas, guiones y sin espacios ni tildes.</b> <code>como-ilustre-cuentos-del-rio.md</code>, no <code>Cómo ilustré Cuentos del río.md</code>. Los nombres de archivo acaban en direcciones web, y las direcciones con espacios y tildes se vuelven <code>%20</code> y <code>%C3%B3</code>.</li><li><b>Las carpetas de Jekyll tienen nombre fijo</b> y empiezan con guion bajo: <code>_data</code>, <code>_includes</code>, <code>_layouts</code>, <code>_posts</code>, <code>_sass</code>, <code>_drafts</code>. Jekyll no las copia a <code>_site/</code>; son el material, no el resultado. Las colecciones propias siguen la misma regla: <code>_talleres/</code>.</li><li><b>Los artículos empiezan por la fecha</b>: <code>2025-03-14-como-ilustre-cuentos-del-rio.md</code>. Jekyll exige ese formato en <code>_posts/</code> y de él saca la fecha y la dirección.</li><li><b>Los parciales de Sass empiezan con guion bajo</b>: <code>_variables.scss</code>, <code>_tarjetas.scss</code>. Es la forma de decirle a Sass que son piezas y no archivos que generen un CSS propio.</li><li><b>Los includes se nombran por lo que son</b>: <code>cabecera.html</code>, <code>tarjeta-proyecto.html</code>; los pares con prefijo común (<code>analitica-head.html</code> y <code>analitica-body.html</code>) quedan juntos al ordenar por nombre.</li><li><b>Las imágenes llevan el ancho al final</b>: <code>cuentos-del-rio-600.webp</code> (<b>WebP</b>, un formato de imagen comprimido, más liviano que JPG), <code>rocio-400.jpg</code>. Así se sabe sin abrirlas cuál es cuál.</li><li><b>Las páginas sueltas viven en la raíz</b> (<code>index.md</code>, <code>proyectos.html</code>, <code>contacto.md</code>) y los grupos en su carpeta (<code>blog/index.html</code>).</li></ul></div><figure class="fig fig-esquema" id="12-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 470" style="min-width:760px" role="img" aria-label="Convenciones de nombres. Un árbol de carpetas del sitio con una anotación para cada una. _config.yml, configuración. _data con menu.yml y proyectos.yml, datos en minúsculas. _includes, piezas pequeñas con nombre de lo que son: cabecera.html, tarjeta-proyecto.html. _layouts, uno por estructura de página. _posts, con archivos que empiezan por la fecha: 2025-03-14-como-ilustre-cuentos-del-rio.md. _talleres, una colección propia, un archivo por taller. _sass, parciales que empiezan con guion bajo. assets con css e img, y las imágenes con el ancho al final del nombre, como cuentos-del-rio-600.webp. En la raíz, las páginas: index.md, proyectos.html, contacto.md. Una regla general abajo: minúsculas, guiones, sin espacios ni tildes y nombres que dicen qué es.">
+<defs>
+<marker id="f12d3-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="f12d3-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker>
+<marker id="f12d3-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker>
+<marker id="f12d3-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker>
+</defs>
+<rect x="14" y="14" width="872" height="360" rx="8" class="caja"/>
+<text x="34" y="45" class="t t-s t-mono t-b">_config.yml</text>
+<text x="380" y="45" class="t t-s">la configuración, un solo archivo</text>
+<path d="M24 56H876" class="ln" style="stroke:var(--line)"/>
+<text x="34" y="83" class="t t-s t-mono t-b">_data/</text>
+<text x="380" y="83" class="t t-s">datos: menu.yml, proyectos.yml, redes.yml</text>
+<path d="M24 94H876" class="ln" style="stroke:var(--line)"/>
+<text x="34" y="121" class="t t-s t-mono t-b">_includes/</text>
+<text x="380" y="121" class="t t-s">piezas pequeñas: cabecera.html, tarjeta-proyecto.html</text>
+<path d="M24 132H876" class="ln" style="stroke:var(--line)"/>
+<text x="34" y="159" class="t t-s t-mono t-b">_layouts/</text>
+<text x="380" y="159" class="t t-s">uno por estructura: base, pagina, articulo, taller</text>
+<path d="M24 170H876" class="ln" style="stroke:var(--line)"/>
+<text x="34" y="197" class="t t-s t-mono t-b">_posts/</text>
+<text x="380" y="197" class="t t-s">la fecha primero: 2025-03-14-como-ilustre-cuentos-del-rio.md</text>
+<path d="M24 208H876" class="ln" style="stroke:var(--line)"/>
+<text x="34" y="235" class="t t-s t-mono t-b">_talleres/</text>
+<text x="380" y="235" class="t t-s">una colección propia: un archivo por taller</text>
+<path d="M24 246H876" class="ln" style="stroke:var(--line)"/>
+<text x="34" y="273" class="t t-s t-mono t-b">_sass/</text>
+<text x="380" y="273" class="t t-s">parciales con guion bajo: _variables.scss, _tarjetas.scss</text>
+<path d="M24 284H876" class="ln" style="stroke:var(--line)"/>
+<text x="34" y="311" class="t t-s t-mono t-b">assets/</text>
+<text x="380" y="311" class="t t-s">css/ e img/ (el ancho al final: cuentos-del-rio-600.webp)</text>
+<path d="M24 322H876" class="ln" style="stroke:var(--line)"/>
+<text x="34" y="349" class="t t-s t-mono t-b">index.md  proyectos.html  contacto.md</text>
+<text x="380" y="349" class="t t-s">las páginas, en la raíz</text>
+<rect x="14" y="390" width="872" height="64" rx="8" class="caja" style="stroke:var(--good);fill:var(--good-soft)"/>
+<text x="450" y="414" class="t t-s t-b" text-anchor="middle">La regla general</text>
+<text x="450" y="436" class="t t-s" text-anchor="middle">minúsculas, guiones, sin espacios ni tildes, y un nombre que dice qué es.</text>
+</svg></div><figcaption>El árbol del sitio con una convención para cada carpeta y la regla general: minúsculas, guiones y nombres que dicen qué es.</figcaption></figure><div class="prose"><p>Una convención no vale por ser la correcta, sino por ser <b>la misma en todas partes</b>. Si en tu sitio las imágenes llevan el ancho al principio, está bien, mientras todas lo lleven.</p></div></section>
+<section><h2>Nada de HTML de presentación dentro del contenido</h2><div class="prose"><p>El contenido de una página es lo que dice: un título, un párrafo, una imagen. La <b>presentación</b> es cómo se ve: el color, el tamaño, el ancho. Mezclarlas es la forma más común de desordenar un sitio, y suele empezar con una buena intención: «solo este título, un poco más grande».</p><p>Mira la cabecera de <code>contacto.html</code> en <code>cap12_sitio_desordenado/</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">&lt;header class="cabecera" style="padding-block: 1.5rem"&gt;</span>
+<span class="ln">...</span>
+<span class="ln">&lt;h1 style="margin-bottom: 2rem"&gt;Contacto&lt;/h1&gt;</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Dos atributos <code>style</code>. Cada uno decide <b>cómo se ve</b> algo y lo hace en el lugar equivocado. Si mañana Rocío decide que todos los títulos tienen otro margen, ese <code>style</code> seguirá con el viejo, porque el archivo de estilos no lo alcanza. Medido con una búsqueda de <code>style="</code> en las tres páginas: 6 líneas en <code>index.html</code>, 5 en <code>proyectos.html</code> y 2 en <code>contacto.html</code>, 13 en total. En <code>cap11_mantener/</code> hay cero.</p><p>La regla es simple:</p><ul><li><b>En las páginas, solo contenido</b> (Markdown, o HTML con significado: <code>&lt;h1&gt;</code>, <code>&lt;p&gt;</code>, <code>&lt;ul&gt;</code>, <code>&lt;figure&gt;</code>).</li><li><b>Cómo se ve, en los estilos.</b> Una clase (<code>class="boton"</code>) en el HTML, y su definición en <code>_sass/</code>. Los valores que se repiten (el color de acento, el espacio) viven en variables, para que un cambio de diseño sea <b>un cambio en un lugar</b>.</li><li><b>El HTML del contenido describe qué es</b>, no cómo se ve: <code>&lt;h2&gt;</code>, no <code>&lt;div style="font-size:2rem"&gt;</code>; <code>&lt;ul&gt;</code>, no un párrafo con guiones. Eso también es accesibilidad (el capítulo de <a href="https://aaramirez.github.io/paginas-web/08-accesibilidad-del-marcado.html" target="_blank" rel="noopener">«Páginas web» sobre accesibilidad del marcado</a> lo explica).</li></ul></div><figure class="fig fig-esquema" id="12-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 430" style="min-width:760px" role="img" aria-label="Nada de HTML de presentación dentro del contenido. A la izquierda, el contenido mezclado con la presentación: un título con style de color y tamaño y un párrafo con un div de ancho fijo, escritos dentro de la página. A la derecha, el contenido limpio: un título y un párrafo en Markdown, y la presentación en una clase del archivo de estilos. Una flecha lleva el diseño a _sass. Una nota dice que cambiar el color en el primer caso obliga a tocar cada página y en el segundo, un solo archivo.">
+<defs>
+<marker id="f12d4-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="f12d4-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker>
+<marker id="f12d4-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker>
+<marker id="f12d4-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker>
+</defs>
+<rect x="14" y="14" width="420" height="260" rx="8" class="caja" style="stroke:var(--warm)"/>
+<text x="28" y="38" class="t t-s t-b" style="fill:var(--warm)">Mezclado</text>
+<text x="30" y="68" class="t t-s t-mono">&lt;h2 style="color:#b4472f;</text>
+<text x="30" y="92" class="t t-s t-mono">    font-size:2rem"&gt;Cuentos del río&lt;/h2&gt;</text>
+<text x="30" y="116" class="t t-s t-mono">&lt;div style="width:600px;</text>
+<text x="30" y="140" class="t t-s t-mono">     margin:0 auto"&gt;</text>
+<text x="30" y="164" class="t t-s t-mono">  Un libro infantil sobre</text>
+<text x="30" y="188" class="t t-s t-mono">  el agua y las piedras.</text>
+<text x="30" y="212" class="t t-s t-mono">&lt;/div&gt;</text>
+<rect x="466" y="14" width="420" height="260" rx="8" class="caja" style="stroke:var(--good)"/>
+<text x="480" y="38" class="t t-s t-b" style="fill:var(--good)">Separado</text>
+<text x="482" y="66" class="t t-xs t-m">En la página (contenido):</text>
+<text x="482" y="92" class="t t-s t-mono">## Cuentos del río</text>
+<text x="482" y="114" class="t t-s t-mono"></text>
+<text x="482" y="136" class="t t-s t-mono">Un libro infantil sobre</text>
+<text x="482" y="158" class="t t-s t-mono">el agua y las piedras.</text>
+<text x="482" y="190" class="t t-xs t-m">En _sass/ (presentación):</text>
+<text x="482" y="214" class="t t-s t-mono">.proyecto h2 {</text>
+<text x="482" y="234" class="t t-s t-mono">  color: var(--color-acento);</text>
+<text x="482" y="254" class="t t-s t-mono">}</text>
+<path d="M434 144H466" class="ln" style="stroke:var(--accent)" marker-end="url(#f12d4-c)"/>
+<rect x="14" y="292" width="872" height="124" rx="8" class="caja"/>
+<text x="30" y="318" class="t t-s t-b">Cambiar el color o el ancho…</text>
+<text x="30" y="344" class="t t-s" style="fill:var(--warm)">a la izquierda: tocar cada página que repite ese style</text>
+<text x="30" y="368" class="t t-s" style="fill:var(--good)">a la derecha: tocar una línea de _sass/_variables.scss</text>
+<text x="30" y="396" class="t t-s t-m">El contenido se escribe una vez; cómo se ve se decide en otro lugar.</text>
+</svg></div><figcaption>Contenido mezclado con presentación, y el mismo contenido separado, con el estilo en una clase de Sass.</figcaption></figure><div class="prose"><p>Hay una segunda mezcla, menos visible: las <b>rutas escritas a mano</b>. En <code>cap12_sitio_desordenado/</code>, los enlaces y las imágenes se escriben como <code>href="/proyectos/"</code> y <code>src="/assets/img/rocio-400.jpg"</code>, sin pasar por <code>relative_url</code>. Funcionan mientras el sitio vive en la raíz del dominio. En el capítulo 9 viste lo que pasa cuando la <code>baseurl</code> deja de ser vacía (un sitio de proyecto): todas esas rutas dan 404. En <code>cap11_mantener/</code>, todas pasan por <code>relative_url</code> y un cambio de <code>baseurl</code> en <code>_config.yml</code> basta. Contadas con la búsqueda <code>(href|src)="/</code>: 12 líneas en <code>index.html</code>, 11 en <code>proyectos.html</code> y 8 en <code>contacto.html</code>, 31 en total, y <b>ninguna</b> llamada a <code>relative_url</code> en las tres.</p></div></section>
+<section><h2>Señales de un sitio que se desordena: duplicados, estilos en línea y rutas fijas</h2><div class="prose"><p>Un sitio no se desordena de golpe. Se desordena una página a la vez, y cada atajo, por separado, es razonable. Por eso conviene tener una lista de <b>olores</b> (en programación, <i>code smells</i>): señales que no son errores pero avisan que algo va mal. Los del sitio de ejemplo son siete:</p><ol class="steps"><li><span><b>Menú copiado.</b> La lista de enlaces escrita en varias páginas, y desincronizada (<code>contacto.html</code> no tiene «Talleres»).</span></li><li><span><b>Tarjetas a mano.</b> Los proyectos escritos en HTML, repetidos en el inicio y el catálogo, en lugar de salir de <code>_data/proyectos.yml</code>.</span></li><li><span><b>Estilos en línea.</b> Atributos <code>style="…"</code> en el HTML (13 en total).</span></li><li><span><b>Rutas fijas.</b> <code>href="/…"</code> y <code>src="/…"</code> sin <code>relative_url</code> (31 en total).</span></li><li><span><b>Páginas con su propio <code>&lt;html&gt;</code> y <code>&lt;head&gt;</code>.</b> Las tres repiten el esqueleto de <code>base.html</code> en lugar de heredar de él con <code>layout: pagina</code>: 76, 70 y 37 líneas, y cada una carga a mano su <code>&lt;head&gt;</code>.</span></li><li><span><b>Una página sin la analítica.</b> Consecuencia directa del anterior: <code>contacto.html</code> no llama a <code>analitica-head.html</code>, y ese es el único archivo sin medir.</span></li><li><span><b>El año escrito a mano.</b> Un «© 2026» en el pie de las tres páginas. Este no está entre los más graves, pero el próximo enero habrá que cambiarlo en cada una; en <code>cap11_mantener/</code>, <code>pie.html</code> lo calcula con <code>site.time</code>.</span></li></ol><p>Los olores no son errores y, por eso mismo, <b>ningún detector es una autoridad</b>. Un <code>style</code> puede ser la solución correcta (un ancho que solo se usa una vez en una página de aterrizaje); un menú copiado puede ser deliberado. El detector avisa, y tú decides. Lo que sí es cierto es la pregunta que está debajo de todos: <b>cuánto cuesta cambiar esto cuando llegue el momento</b>. Medido sobre las dos carpetas:</p><div class="tbl"><table><thead><tr><th>Cambio</th><th><code>cap11_mantener</code> (ordenado)</th><th><code>cap12_sitio_desordenado</code></th></tr></thead><tbody><tr><td>Agregar un proyecto</td><td>1 archivo, 8 líneas</td><td>2 archivos, 10 líneas en cada uno</td></tr><tr><td>Agregar un enlace al menú</td><td>1 archivo, 2 líneas</td><td>3 archivos, 1 línea en cada uno</td></tr><tr><td>Cambiar el color de acento</td><td>1 archivo (<code>_variables.scss</code>)</td><td>1 archivo, más los <code>style</code> que lo repitan</td></tr><tr><td>Medir una página nueva</td><td>nada: viene en el layout</td><td>acordarse de pegar el include</td></tr></tbody></table></div></div><figure class="fig fig-esquema" id="12-diagrama-5"><div class="lienzo"><svg viewBox="0 0 900 450" style="min-width:760px" role="img" aria-label="El costo de agregar un proyecto y un enlace de menú, medido en dos carpetas del curso. En el sitio ordenado, cap11: agregar un proyecto toca un archivo, _data/proyectos.yml, con 8 líneas; agregar un enlace al menú toca un archivo, _data/menu.yml, con 2 líneas. En el sitio desordenado, cap12: agregar un proyecto toca dos archivos, index.html y proyectos.html, con 10 líneas cada uno, 20 en total; agregar un enlace al menú toca tres archivos, una línea en cada uno. Una nota dice que con cincuenta páginas, cada olor se paga cincuenta veces.">
+<defs>
+<marker id="f12d5-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="f12d5-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker>
+<marker id="f12d5-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker>
+<marker id="f12d5-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker>
+</defs>
+<text x="450" y="30" class="t t-s t-b" text-anchor="middle">agregar un proyecto</text>
+<rect x="14" y="44" width="420" height="120" rx="8" class="c-apl"/>
+<text x="224" y="68" class="t t-s t-b" text-anchor="middle">cap11 · ordenado</text>
+<text x="224" y="100" class="t t-b" text-anchor="middle">1 archivo</text>
+<text x="224" y="126" class="t t-s t-mono" text-anchor="middle">_data/proyectos.yml (8 líneas)</text>
+<rect x="466" y="44" width="420" height="120" rx="8" class="caja" style="stroke:var(--warm);fill:var(--warm-soft)"/>
+<text x="676" y="68" class="t t-s t-b" text-anchor="middle" style="fill:var(--warm)">cap12 · desordenado</text>
+<text x="676" y="100" class="t t-b" text-anchor="middle">2 archivos</text>
+<text x="676" y="126" class="t t-s t-mono" text-anchor="middle">index.html y proyectos.html</text>
+<text x="676" y="146" class="t t-s" text-anchor="middle">(10 líneas en cada uno)</text>
+<text x="450" y="196" class="t t-s t-b" text-anchor="middle">agregar un enlace al menú</text>
+<rect x="14" y="210" width="420" height="110" rx="8" class="c-apl"/>
+<text x="224" y="234" class="t t-s t-b" text-anchor="middle">cap11 · ordenado</text>
+<text x="224" y="266" class="t t-b" text-anchor="middle">1 archivo</text>
+<text x="224" y="292" class="t t-s t-mono" text-anchor="middle">_data/menu.yml (2 líneas)</text>
+<rect x="466" y="210" width="420" height="110" rx="8" class="caja" style="stroke:var(--warm);fill:var(--warm-soft)"/>
+<text x="676" y="234" class="t t-s t-b" text-anchor="middle" style="fill:var(--warm)">cap12 · desordenado</text>
+<text x="676" y="266" class="t t-b" text-anchor="middle">3 archivos</text>
+<text x="676" y="292" class="t t-s" text-anchor="middle">una línea en index, proyectos y contacto</text>
+<rect x="14" y="340" width="872" height="92" rx="8" class="caja"/>
+<text x="30" y="366" class="t t-s t-b">Con tres páginas la diferencia es pequeña. Con cincuenta, cada olor se paga cincuenta veces:</text>
+<text x="30" y="392" class="t t-s">el enlace del menú se escribiría en cincuenta archivos, y olvidar uno (como pasó con «Talleres»</text>
+<text x="30" y="412" class="t t-s">en contacto.html) deja el sitio inconsistente sin que nada falle.</text>
+</svg></div><figcaption>El costo de agregar un proyecto y un enlace de menú en el sitio ordenado y en el desordenado, medido.</figcaption></figure><div class="prose"><p>Con tres páginas, la diferencia es pequeña. Con cincuenta, cada olor se paga cincuenta veces. Y lo más traicionero: <b>nada falla</b>. Un enlace de menú que falta no rompe la construcción ni da un 404; solo deja una página sin su acceso. Por eso estas señales hay que buscarlas, y por eso el detector de la práctica las muestra con colores.</p></div><div class="lab" id="12-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Detector de olores: carga un sitio de ejemplo y marca los duplicados, los estilos en línea y las rutas fijas</h3></div><p class="hint">Elige el sitio, el desordenado (<code>cap12_sitio_desordenado</code>) o el ordenado (<code>cap11_mantener</code>), y un archivo. El detector marca con un color cada línea que cumple una señal: estilos en línea, rutas fijas, menú copiado, tarjetas a mano, HTML propio, analítica ausente y año fijo. Enciende y apaga cada detector, compara los conteos con los de este capítulo y mira cuánto cuesta cambiar cada sitio. Un detector así encuentra señales, no decide: revisa cada hallazgo antes de actuar.</p><style>
+[id="12-lab-1"] .j12a-ctls{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-start}
+[id="12-lab-1"] .j12a-bloque{display:grid;gap:5px}
+[id="12-lab-1"] .j12a-tit{font:700 .7rem var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0}
+[id="12-lab-1"] .j12a-dets{display:flex;flex-wrap:wrap;gap:6px}
+[id="12-lab-1"] .j12a-dets button{display:flex;gap:6px;align-items:center}
+[id="12-lab-1"] .j12a-dets b{font:700 .74rem var(--f-mono);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:0 6px}
+[id="12-lab-1"] .j12a-dets button[aria-pressed="true"] b{background:var(--accent);color:var(--card);border-color:var(--accent)}
+[id="12-lab-1"] .j12a-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;margin-top:12px;align-items:start}
+[id="12-lab-1"] .j12a-cod{margin:0;border:1px solid var(--line);border-radius:8px;background:var(--paper);font:500 .72rem/1.5 var(--f-mono);overflow:auto;max-height:420px}
+[id="12-lab-1"] .j12a-lin{display:grid;grid-template-columns:34px 1fr;white-space:pre-wrap;overflow-wrap:anywhere}
+[id="12-lab-1"] .j12a-lin i{font-style:normal;color:var(--muted);text-align:right;padding-right:6px;user-select:none;border-right:1px solid var(--line)}
+[id="12-lab-1"] .j12a-lin span{padding-left:8px}
+[id="12-lab-1"] .j12a-lin.d-style{background:color-mix(in srgb,var(--warm) 22%,transparent)}
+[id="12-lab-1"] .j12a-lin.d-ruta{background:color-mix(in srgb,var(--c-tra) 24%,transparent)}
+[id="12-lab-1"] .j12a-lin.d-menu{background:color-mix(in srgb,var(--accent) 22%,transparent)}
+[id="12-lab-1"] .j12a-lin.d-tarj{background:color-mix(in srgb,var(--c-fis) 26%,transparent)}
+[id="12-lab-1"] .j12a-lin.d-html{background:color-mix(in srgb,var(--good) 22%,transparent)}
+[id="12-lab-1"] .j12a-lin.d-anal{background:color-mix(in srgb,var(--d-sis) 30%,transparent)}
+[id="12-lab-1"] .j12a-lin.d-anio{background:color-mix(in srgb,var(--muted) 28%,transparent)}
+[id="12-lab-1"] .j12a-res{display:grid;gap:6px}
+[id="12-lab-1"] .j12a-fila{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:6px 9px;font:500 .8rem/1.4 var(--f-body)}
+[id="12-lab-1"] .j12a-fila b{font-family:var(--f-display)}
+[id="12-lab-1"] .j12a-fila.cero{opacity:.55}
+[id="12-lab-1"] .j12a-fila small{display:block;color:var(--muted);font-size:.74rem}
+[id="12-lab-1"] .j12a-costo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;margin-top:4px}
+[id="12-lab-1"] .j12a-costo div{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:6px 9px}
+[id="12-lab-1"] .j12a-costo b{display:block;font:700 1.15rem var(--f-display)}
+[id="12-lab-1"] .j12a-costo span{font:500 .74rem var(--f-body);color:var(--muted)}
+[id="12-lab-1"] .readout.texto{display:block;line-height:1.55}
+</style>
+<p class="hint">Hecho con expresiones regulares sobre los archivos reales de <code>cap12_sitio_desordenado</code> y, a modo de contraste, de <code>cap11_mantener</code> (de este último se muestran las primeras líneas de los archivos largos). Las cifras de «el costo de cambiar» se midieron con <code>git diff --stat</code> sobre esas carpetas.</p>
+<div class="j12a-ctls">
+  <div class="j12a-bloque">
+    <p class="j12a-tit">Sitio que se revisa</p>
+    <div class="btns" id="j12a-sitio" role="group" aria-label="Sitio que se revisa">
+      <button type="button" data-v="sucio" aria-pressed="true">Desordenado (cap12)</button>
+      <button type="button" data-v="orden" aria-pressed="false">Ordenado (cap11)</button>
+    </div>
+  </div>
+  <div class="j12a-bloque">
+    <p class="j12a-tit">Detectores (clic para encender o apagar)</p>
+    <div class="j12a-dets" id="j12a-dets" role="group" aria-label="Detectores"></div>
+  </div>
+</div>
+<div class="j12a-bloque" style="margin-top:10px">
+  <p class="j12a-tit">Archivo</p>
+  <div class="btns" id="j12a-arch" role="group" aria-label="Archivo del sitio"></div>
+</div>
+<div class="j12a-grid">
+  <div class="j12a-cod" id="j12a-cod" tabindex="0" aria-label="Código del archivo con las líneas marcadas"></div>
+  <div>
+    <p class="j12a-tit" style="margin-bottom:6px">Hallazgos en todo el sitio</p>
+    <div class="j12a-res" id="j12a-res"></div>
+    <p class="j12a-tit" style="margin:12px 0 6px">El costo de cambiar (medido)</p>
+    <div class="j12a-costo" id="j12a-costo"></div>
+  </div>
+</div>
+<div class="readout texto" id="j12a-out" aria-live="polite"></div></div><div class="ml"><b>En la práctica</b><p>El sitio principal de esta biblioteca de cursos aplica las mismas reglas. La lista de cursos que muestra la portada no está escrita a mano en la página: es un archivo de datos que recorre una plantilla de tarjeta, así que agregar un curso nuevo es agregar una entrada, no editar la portada. El código del gestor de etiquetas vive en dos includes (uno para el <code>&lt;head&gt;</code> y otro para el <code>&lt;body&gt;</code>) y no en cada página, de modo que ninguna se queda sin medir. Cada curso, además, es un repositorio aparte con su propio sitio: una forma de decir «una fuente por cosa» a escala de proyecto.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Cuenta los olores con una búsqueda y corrige uno</h3></div><p>Vas a contar con comandos los mismos olores que marca el detector y a arreglar el de <code>contacto.html</code>. Trabaja en una copia.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>Copy-Item -Recurse cap12_sitio_desordenado prueba-orden</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd prueba-orden</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Select-String -Path index.html,proyectos.html,contacto.html -Pattern 'style="' | Group-Object Filename | Select-Object Name,Count</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Select-String -Path index.html,proyectos.html,contacto.html -Pattern '(href|src)="/' | Group-Object Filename | Select-Object Name,Count</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cp -r cap12_sitio_desordenado prueba-orden</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd prueba-orden</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>grep -c 'style="' index.html proyectos.html contacto.html</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>grep -cE '(href|src)="/' index.html proyectos.html contacto.html</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Anota cuántos estilos en línea hay en cada página (la primera búsqueda) y cuántas rutas fijas (la segunda, con el patrón <code>(href|src)="/</code>). Las dos salen por archivo, en las dos pestañas.</span></li><li><span>Abre <code>contacto.html</code> y reemplaza <b>todo su contenido</b> por el siguiente, que usa el layout <code>pagina</code> en lugar de su propio <code>&lt;html&gt;</code> (el <code>permalink</code> es la dirección que tendrá la página):</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">---</span>
+<span class="ln">layout: pagina</span>
+<span class="ln">title: Contacto</span>
+<span class="ln">permalink: /contacto/</span>
+<span class="ln">description: Cuéntame tu proyecto y te respondo en dos días hábiles.</span>
+<span class="ln">---</span>
+<span class="ln">&lt;h1&gt;Contacto&lt;/h1&gt;</span>
+<span class="ln">&lt;p&gt;Cuéntame tu proyecto y te respondo en dos días hábiles.&lt;/p&gt;</span>
+<span class="ln">&lt;p&gt;&lt;a class="boton" href="{{ '/proyectos/' | relative_url }}"&gt;Ver proyectos&lt;/a&gt; o escríbeme a &lt;a href="mailto:rocio@rocioandrade.example"&gt;rocio@rocioandrade.example&lt;/a&gt;.&lt;/p&gt;</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="3" style="counter-reset:st 2"><li><span>Repite las dos búsquedas. Luego construye con <code>JEKYLL_ENV=production</code> y busca <code>Talleres</code> y <code>gtm.js</code> en <code>_site/contacto/index.html</code>. En PowerShell, la variable se pone con <code>$env:JEKYLL_ENV = "production"</code>; en macOS y Linux, con <code>JEKYLL_ENV=production</code> delante del comando <code>bundle exec jekyll build</code>.</span></li></ol><p><b>Qué observar:</b> en esta máquina, antes del cambio la primera búsqueda dio 6, 5 y 2 líneas (13 en total) y la segunda 12, 11 y 8 (31). Después, <code>contacto.html</code> quedó en 0 en las dos; en total, 11 estilos y 23 rutas fijas, todas en las otras dos páginas. En <code>_site/contacto/index.html</code> aparecieron «Talleres» (el menú ahora sale de <code>_data/menu.yml</code>) y el script <code>gtm.js</code> de la analítica (antes faltaba). Una sola página arreglada dejó de tener tres olores a la vez, porque tenían la misma causa: no usaba el layout. Borra <code>prueba-orden</code> al terminar.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Compara el costo de agregar un proyecto en las dos carpetas</h3></div><p>Vas a agregar el mismo proyecto en el sitio ordenado y en el desordenado, y a contar los archivos y las líneas que tocas. Trabaja en copias.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>Copy-Item -Recurse cap11_mantener prueba-11</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Copy-Item -Recurse cap12_sitio_desordenado prueba-12</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cp -r cap11_mantener prueba-11</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cp -r cap12_sitio_desordenado prueba-12</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>En <code>prueba-11/_data/proyectos.yml</code>, agrega al final una entrada nueva con los mismos campos que las demás (<code>titulo</code>, <code>slug</code>, <code>tipo</code>, <code>anio</code>, <code>estado</code>, <code>imagen</code>, <code>alt</code> y <code>resumen</code>). Para la imagen usa una que ya existe: <code>imagen: cuentos-del-rio-600.webp</code>. Construye y mira <code>/proyectos/</code> y la portada.</span></li><li><span>En <code>prueba-12</code>, agrega el mismo proyecto, con la misma imagen (<code>/assets/img/cuentos-del-rio-600.webp</code>). Tendrás que copiar una tarjeta completa de HTML en <code>index.html</code> <b>y</b> en <code>proyectos.html</code>, dentro de su <code>&lt;ul&gt;</code>.</span></li><li><span>Si usas Git, entra en cada carpeta, haz <code>git init</code>, un commit inicial y, después del cambio, <code>git diff --stat</code>. Si no, cuenta tú los archivos y las líneas.</span></li><li><span>Ahora agrega un enlace «Aves» al menú en cada carpeta, apuntando a una página que existe, para que no quede roto: en <code>prueba-11</code>, una entrada nueva en <code>_data/menu.yml</code> con <code>titulo: Aves</code> y <code>url: /proyectos/</code>; en <code>prueba-12</code>, en cada una de las tres páginas, una copia de la línea de un enlace del menú con el texto «Aves» y <code>href="/proyectos/"</code>.</span></li></ol><p><b>Qué observar:</b> en esta máquina, el proyecto nuevo costó un archivo y 8 líneas en <code>prueba-11</code> y dos archivos con 10 líneas en cada uno en <code>prueba-12</code>; el enlace de menú, un archivo y 2 líneas contra tres archivos y una línea en cada uno. En <code>prueba-11</code> el cambio llegó solo a la portada y al catálogo; en <code>prueba-12</code> tuviste que acordarte de dos lugares, y el tercero (el menú de <code>contacto.html</code>) ya estaba desincronizado. Borra las dos copias al terminar.</p></div></section>
+<section><h2>Lo que te llevas</h2><div class="prose"><p><b>Que agregar contenido no debería obligar a tocar plantillas.</b> Un sitio es mantenible cuando cada cosa vive en un solo lugar y los demás la leen: el menú en <code>_data/menu.yml</code>, los proyectos en <code>_data/proyectos.yml</code>, el diseño en <code>_sass/_variables.scss</code>, la analítica en el layout. Los layouts son pocos y heredan de <code>base</code>; los includes son pequeños, con nombre de lo que son y con parámetros (<code>tarjeta-proyecto.html</code> recibe un <code>proyecto</code>). Los nombres siguen una convención (minúsculas, guiones, fecha primero en los artículos, ancho al final en las imágenes) que es útil por ser la misma en todas partes. Y el contenido no lleva presentación: nada de <code>style="…"</code> ni de rutas fijas sin <code>relative_url</code>. Los olores no son errores, y por eso ni la construcción ni <code>html-proofer</code> los ven: en <code>cap12_sitio_desordenado</code> hay 13 estilos en línea, 31 rutas fijas, un menú copiado y desincronizado y una página sin medir, y todo se construye en verde. La diferencia se mide en lo que cuesta el próximo cambio: un archivo contra varios. En el capítulo siguiente, esas reglas se escriben en un archivo para que un asistente de IA las siga.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué significa que algo tenga «una sola fuente» y cómo se comprueba?</summary><p>Que se escribe en un único lugar y los demás lo leen. Se comprueba preguntando: si cambia mañana, ¿en cuántos archivos tengo que tocarlo? La respuesta buena es uno.</p></details><details><summary>¿Por qué <code>html-proofer</code> no detecta un menú desincronizado entre páginas?</summary><p>Porque cada enlace que hay en el menú funciona; lo que falla es un enlace que <b>no está</b>, y un enlace ausente no es un enlace roto. El detector de enlaces solo revisa lo que existe.</p></details><details><summary>¿Qué gana un include con parámetros frente a un fragmento copiado en cada página?</summary><p>Una sola definición de la pieza (la tarjeta de proyecto), que se puede llamar desde cualquier página con un proyecto distinto, sin saber de dónde viene el dato.</p></details><details><summary>¿Cuándo se justifica un layout nuevo?</summary><p>Cuando cambia la estructura de la página (por ejemplo, un artículo con fecha y etiquetas), no cuando cambia un color o un tamaño, que se resuelven en los estilos.</p></details><details><summary>Una página escribe <code>&lt;img src="/assets/img/rocio.jpg"&gt;</code> en vez de usar <code>relative_url</code>. ¿Cuándo se rompe y por qué?</summary><p>Cuando la <code>baseurl</code> del sitio deja de ser vacía (por ejemplo, en un sitio de proyecto en <code>/portafolio</code>): la ruta pide <code>/assets/…</code> en la raíz del dominio y ahí no está.</p></details><details><summary>¿Por qué se llaman «olores» y no «errores»?</summary><p>Porque no hacen fallar nada: son señales de que algo se va a encarecer. Un detector las encuentra, pero la decisión de si son un problema es de quien conoce el sitio.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es el principio <b>DRY</b> (<i>Don't Repeat Yourself</i>, «no te repitas») y cuándo repetir un poco es mejor que abstraer?<small>Pista: busca «DRY principle» y «rule of three».</small></li><li>¿Quién popularizó el término <b>«olor de código»</b> (<i>code smell</i>), en qué libro apareció y qué otros olores clásicos describe?<small>Pista: busca «code smell Martin Fowler Refactoring».</small></li><li>¿Qué es la <b>especificidad</b> de CSS y por qué un <code>style</code> en línea gana contra casi cualquier regla de un archivo de estilos?<small>Pista: busca «CSS specificity MDN».</small></li><li>¿Qué diferencia hay entre una <b>colección</b> de Jekyll y un archivo de datos, y cuándo conviene cada una?<small>Pista: busca «Jekyll collections vs data files».</small></li><li>¿Qué es la <b>deuda técnica</b> (<i>technical debt</i>) y cómo se parece a un sitio que se desordena?<small>Pista: busca «technical debt Ward Cunningham».</small></li><li>¿Qué hace un <b>linter</b> y qué reglas tendría uno para detectar estilos en línea en HTML?<small>Pista: busca «HTMLHint rules» y «stylelint».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://jekyllrb.com/docs/includes/" target="_blank" rel="noopener">Jekyll: includes <small>cómo se llaman, cómo reciben parámetros y qué hacen, en inglés</small></a><a class="vid" href="https://jekyllrb.com/docs/datafiles/" target="_blank" rel="noopener">Jekyll: datos <small>cómo funcionan los archivos de <code>_data</code>, en inglés</small></a><a class="vid" href="https://jekyllrb.com/docs/structure/" target="_blank" rel="noopener">Jekyll: estructura de directorios <small>el papel de cada carpeta con guion bajo, en inglés</small></a><a class="vid" href="https://jekyllrb.com/docs/assets/" target="_blank" rel="noopener">Jekyll: Sass <small>cómo Jekyll compila los parciales de <code>_sass</code>, en inglés</small></a><a class="vid" href="https://developer.mozilla.org/es/docs/Web/CSS/Specificity" target="_blank" rel="noopener">MDN: especificidad en CSS <small>por qué un estilo en línea gana, en español</small></a><a class="vid" href="https://aaramirez.github.io/paginas-web/08-accesibilidad-del-marcado.html" target="_blank" rel="noopener">Páginas web: accesibilidad del marcado <small>el HTML que describe qué es y no cómo se ve, en español</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="12-lab-1"]');
+  if(!raiz)return;
+  const $=s=>raiz.querySelector(s);
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const SITIOS={sucio:{"index.html": "---\n---\n<!doctype html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Rocío Andrade<\/title>\n  <link rel=\"icon\" href=\"/assets/img/favicon.svg\" type=\"image/svg+xml\">\n  <link rel=\"stylesheet\" href=\"/assets/css/estilos.css\">\n  {% include analitica-head.html %}\n<\/head>\n<body>\n  <header class=\"cabecera\" style=\"padding-block: 1.5rem\">\n    <a class=\"marca\" href=\"/\">Rocío Andrade<\/a>\n    <nav aria-label=\"Principal\">\n    <ul class=\"menu\">\n      <li><a href=\"/\">Inicio<\/a><\/li>\n      <li><a href=\"/proyectos/\">Proyectos<\/a><\/li>\n      <li><a href=\"/blog/\">Blog<\/a><\/li>\n      <li><a href=\"/talleres/\">Talleres<\/a><\/li>\n      <li><a href=\"/contacto/\">Contacto<\/a><\/li>\n    <\/ul>\n    <\/nav>\n  <\/header>\n\n  <main id=\"contenido\">\n    <section class=\"presentacion\">\n      <div>\n        <h1 style=\"font-size: 2.8rem\">Rocío Andrade<\/h1>\n        <p class=\"oficio\">Ilustradora y diseñadora gráfica en Medellín<\/p>\n        <p>Dibujo para que una idea se entienda de un vistazo: libros infantiles, carteles y la identidad de marcas pequeñas.<\/p>\n        <p><a class=\"boton\" href=\"/contacto/\" style=\"margin-top: 1rem\">Escríbeme para un encargo<\/a><\/p>\n      <\/div>\n    <\/section>\n\n    <h2>Proyectos<\/h2>\n    <ul class=\"proyectos\">\n      <li class=\"tarjeta\">\n        <article>\n          <img src=\"/assets/img/cuentos-del-rio-600.webp\" width=\"600\" height=\"400\" loading=\"lazy\" alt=\"Portada de «Cuentos del río»: formas azules y verdes que sugieren agua y piedras\">\n          <div class=\"tarjeta-texto\">\n            <h2 style=\"color: #b4472f\">Cuentos del río<\/h2>\n            <p class=\"fechas\">2024 · Libro infantil<\/p>\n            <p>Doce ilustraciones a doble página para un libro de cuentos sobre un río y los animales que viven en él.<\/p>\n          <\/div>\n        <\/article>\n      <\/li>\n      <li class=\"tarjeta\">\n        <article>\n          <img src=\"/assets/img/mercado-de-flores-600.webp\" width=\"600\" height=\"400\" loading=\"lazy\" alt=\"Cartel del mercado de flores: triángulos y círculos naranjas y fucsias\">\n          <div class=\"tarjeta-texto\">\n            <h2 style=\"color: #b4472f\">Mercado de flores<\/h2>\n            <p class=\"fechas\">2025 · Cartel<\/p>\n            <p>El cartel de un mercado de flores de barrio, impreso en gran formato y adaptado a redes sociales.<\/p>\n          <\/div>\n        <\/article>\n      <\/li>\n      <li class=\"tarjeta\">\n        <article>\n          <img src=\"/assets/img/cafe-de-la-esquina-600.webp\" width=\"600\" height=\"400\" loading=\"lazy\" alt=\"Identidad del café de la esquina: bloques marrones y crema\">\n          <div class=\"tarjeta-texto\">\n            <h2 style=\"color: #b4472f\">El café de la esquina<\/h2>\n            <p class=\"fechas\">2025 · Identidad de marca<\/p>\n            <p>Logotipo, paleta de color y vasos para una cafetería que abría su primer local.<\/p>\n          <\/div>\n        <\/article>\n      <\/li>\n    <\/ul>\n  <\/main>\n\n  <footer class=\"pie\">\n    <p>© 2026 Rocío Andrade. Sitio hecho con Jekyll.<\/p>\n  <\/footer>\n<\/body>\n<\/html>\n", "proyectos.html": "---\npermalink: /proyectos/\n---\n<!doctype html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Proyectos · Rocío Andrade<\/title>\n  <link rel=\"icon\" href=\"/assets/img/favicon.svg\" type=\"image/svg+xml\">\n  <link rel=\"stylesheet\" href=\"/assets/css/estilos.css\">\n  {% include analitica-head.html %}\n<\/head>\n<body>\n  <header class=\"cabecera\" style=\"padding-block: 1.5rem\">\n    <a class=\"marca\" href=\"/\">Rocío Andrade<\/a>\n    <nav aria-label=\"Principal\">\n    <ul class=\"menu\">\n      <li><a href=\"/\">Inicio<\/a><\/li>\n      <li><a href=\"/proyectos/\">Proyectos<\/a><\/li>\n      <li><a href=\"/blog/\">Blog<\/a><\/li>\n      <li><a href=\"/talleres/\">Talleres<\/a><\/li>\n      <li><a href=\"/contacto/\">Contacto<\/a><\/li>\n    <\/ul>\n    <\/nav>\n  <\/header>\n\n  <main id=\"contenido\">\n    <h1 style=\"margin-bottom: 2rem\">Proyectos<\/h1>\n    <p>Tres encargos recientes, con lo que pedía el cliente y lo que entregué.<\/p>\n\n    <ul class=\"proyectos\">\n      <li class=\"tarjeta\">\n        <article>\n          <img src=\"/assets/img/cuentos-del-rio-600.webp\" width=\"600\" height=\"400\" loading=\"lazy\" alt=\"Portada de «Cuentos del río»: formas azules y verdes que sugieren agua y piedras\">\n          <div class=\"tarjeta-texto\">\n            <h2 style=\"color: #b4472f\">Cuentos del río<\/h2>\n            <p class=\"fechas\">2024 · Libro infantil<\/p>\n            <p>Doce ilustraciones a doble página para un libro de cuentos sobre un río y los animales que viven en él.<\/p>\n          <\/div>\n        <\/article>\n      <\/li>\n      <li class=\"tarjeta\">\n        <article>\n          <img src=\"/assets/img/mercado-de-flores-600.webp\" width=\"600\" height=\"400\" loading=\"lazy\" alt=\"Cartel del mercado de flores: triángulos y círculos naranjas y fucsias\">\n          <div class=\"tarjeta-texto\">\n            <h2 style=\"color: #b4472f\">Mercado de flores<\/h2>\n            <p class=\"fechas\">2025 · Cartel<\/p>\n            <p>El cartel de un mercado de flores de barrio, impreso en gran formato y adaptado a redes sociales.<\/p>\n          <\/div>\n        <\/article>\n      <\/li>\n      <li class=\"tarjeta\">\n        <article>\n          <img src=\"/assets/img/cafe-de-la-esquina-600.webp\" width=\"600\" height=\"400\" loading=\"lazy\" alt=\"Identidad del café de la esquina: bloques marrones y crema\">\n          <div class=\"tarjeta-texto\">\n            <h2 style=\"color: #b4472f\">El café de la esquina<\/h2>\n            <p class=\"fechas\">2025 · Identidad de marca<\/p>\n            <p>Logotipo, paleta de color y vasos para una cafetería que abría su primer local.<\/p>\n          <\/div>\n        <\/article>\n      <\/li>\n    <\/ul>\n  <\/main>\n\n  <footer class=\"pie\">\n    <p>© 2026 Rocío Andrade. Sitio hecho con Jekyll.<\/p>\n  <\/footer>\n<\/body>\n<\/html>\n", "contacto.html": "---\npermalink: /contacto/\n---\n<!doctype html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Contacto · Rocío Andrade<\/title>\n  <link rel=\"icon\" href=\"/assets/img/favicon.svg\" type=\"image/svg+xml\">\n  <link rel=\"stylesheet\" href=\"/assets/css/estilos.css\">\n  \n<\/head>\n<body>\n  <header class=\"cabecera\" style=\"padding-block: 1.5rem\">\n    <a class=\"marca\" href=\"/\">Rocío Andrade<\/a>\n    <nav aria-label=\"Principal\">\n    <ul class=\"menu\">\n      <li><a href=\"/\">Inicio<\/a><\/li>\n      <li><a href=\"/proyectos/\">Proyectos<\/a><\/li>\n      <li><a href=\"/blog/\">Blog<\/a><\/li>\n      <li><a href=\"/contacto/\">Contacto<\/a><\/li>\n    <\/ul>\n    <\/nav>\n  <\/header>\n\n  <main id=\"contenido\">\n    <h1 style=\"margin-bottom: 2rem\">Contacto<\/h1>\n    <p>Cuéntame tu proyecto y te respondo en dos días hábiles.<\/p>\n    <p><a class=\"boton\" href=\"/proyectos/\">Ver proyectos<\/a> o escríbeme a <a href=\"mailto:rocio@rocioandrade.example\">rocio@rocioandrade.example<\/a>.<\/p>\n  <\/main>\n\n  <footer class=\"pie\">\n    <p>© 2026 Rocío Andrade. Sitio hecho con Jekyll.<\/p>\n  <\/footer>\n<\/body>\n<\/html>\n", "_data/menu.yml": "# El menú del sitio. Es la única fuente: la cabecera lo recorre y nadie más lo escribe.\n- titulo: Inicio\n  url: /\n- titulo: Proyectos\n  url: /proyectos/\n- titulo: Blog\n  url: /blog/\n- titulo: Talleres\n  url: /talleres/\n- titulo: Contacto\n  url: /contacto/\n"},orden:{"proyectos.html": "---\nlayout: pagina\ntitle: Proyectos\npermalink: /proyectos/\ndescription: Libros infantiles, carteles e identidades de marca ilustrados por Rocío Andrade, con el encargo y el resultado de cada uno.\n---\n\n<h1>Proyectos<\/h1>\n<p>{{ site.data.proyectos.size }} proyectos, con lo que pedía el cliente y lo que entregué.<\/p>\n\n<ul class=\"proyectos\">\n  {%- assign ordenados = site.data.proyectos | sort: \"anio\" | reverse %}\n  {%- for p in ordenados %}\n    {% include tarjeta-proyecto.html proyecto=p %}\n  {%- endfor %}\n<\/ul>\n", "contacto.md": "---\nlayout: pagina\ntitle: Contacto\npermalink: /contacto/\ndescription: Cuéntame tu proyecto de ilustración o diseño y te respondo en dos días hábiles.\n---\n\n<h1>Contacto<\/h1>\n<p>Cuéntame tu proyecto y te respondo en dos días hábiles. Los campos con * son obligatorios.<\/p>\n\n<!-- httpbin.org es un servicio público de prueba: devuelve lo que recibe. En tu sitio real va tu servicio de formularios. -->\n<form class=\"formulario\" action=\"https://httpbin.org/post\" method=\"post\">\n", "index.md": "---\nlayout: pagina\ndescription: Ilustro libros infantiles, carteles e identidades de marca. Mira mi experiencia, mis proyectos y escríbeme para tu próximo encargo.\nimage: /assets/img/compartir.jpg\n---\n\n{%- assign destacado = site.data.proyectos | where: \"slug\", \"cuentos-del-rio\" | first %}\n\n<section class=\"presentacion\">\n  <picture>\n    <source type=\"image/avif\" srcset=\"{{ '/assets/img/rocio-400.avif' | relative_url }} 400w, {{ '/assets/img/rocio.avif' | relative_url }} 800w\" sizes=\"(min-width: 48rem) 16rem, 60vw\">\n    <source type=\"image/webp\" srcset=\"{{ '/assets/img/rocio-400.webp' | relative_url }} 400w, {{ '/assets/img/rocio.webp' | relative_url }} 800w\" sizes=\"(min-width: 48rem) 16rem, 60vw\">\n    <img class=\"retrato\" src=\"{{ '/assets/img/rocio-400.jpg' | relative_url }}\" width=\"400\" height=\"400\"\n         alt=\"Retrato ilustrado de Rocío: pelo corto oscuro, blusa azul y un sol amarillo detrás\">\n  <\/picture>\n  <div>\n    <h1>Rocío Andrade<\/h1>\n    <p class=\"oficio\">Ilustradora y diseñadora gráfica en Medellín<\/p>\n    <p>Dibujo para que una idea se entienda de un vistazo: libros infantiles, carteles y la identidad de marcas pequeñas. Llevo ocho años convirtiendo encargos en imágenes.<\/p>\n    <p><a class=\"boton\" href=\"{{ '/contacto/' | relative_url }}\">Escríbeme para un encargo<\/a><\/p>\n  <\/div>\n<\/section>\n\n<section aria-labelledby=\"titulo-experiencia\">\n  <h2 id=\"titulo-experiencia\">Experiencia<\/h2>\n  <ol class=\"linea-de-tiempo\">\n", "_layouts/base.html": "<!doctype html>\n<html lang=\"{{ site.lang }}\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  {% seo %}\n  <link rel=\"icon\" href=\"{{ '/assets/img/favicon.svg' | relative_url }}\" type=\"image/svg+xml\">\n  <link rel=\"stylesheet\" href=\"{{ '/assets/css/estilos.css' | relative_url }}\">\n  {% feed_meta %}\n  {% include analitica-head.html %}\n<\/head>\n<body>\n  {% include analitica-body.html %}\n  <a class=\"saltar\" href=\"#contenido\">Saltar al contenido<\/a>\n\n  {% include cabecera.html %}\n\n  <main id=\"contenido\">\n    {{ content }}\n  <\/main>\n\n  {% include pie.html %}\n  {% include aviso-cookies.html %}\n<\/body>\n<\/html>\n", "_data/menu.yml": "# El menú del sitio. Es la única fuente: la cabecera lo recorre y nadie más lo escribe.\n- titulo: Inicio\n  url: /\n- titulo: Proyectos\n  url: /proyectos/\n- titulo: Blog\n  url: /blog/\n- titulo: Talleres\n  url: /talleres/\n- titulo: Contacto\n  url: /contacto/\n"}};
+  const DETS=[
+    {id:'style',cl:'d-style',n:'Estilos en línea',exp:'Un atributo style="…" dentro del HTML: el diseño está repartido en cada etiqueta y un cambio de color no llega a todas.'},
+    {id:'ruta',cl:'d-ruta',n:'Rutas fijas',exp:'Un href o src que empieza con «/» y no pasa por relative_url: se rompe en cuanto la baseurl deja de ser vacía.'},
+    {id:'menu',cl:'d-menu',n:'Menú copiado',exp:'La lista de enlaces del menú escrita en la página en lugar de salir de _data/menu.yml.'},
+    {id:'tarj',cl:'d-tarj',n:'Tarjetas a mano',exp:'Una tarjeta de proyecto escrita en HTML en lugar de salir de _data/proyectos.yml con el include.'},
+    {id:'html',cl:'d-html',n:'HTML propio',exp:'Una página con su propio <!doctype html> y sin layout: repite el head y el pie de todas.'},
+    {id:'anal',cl:'d-anal',n:'Sin analítica',exp:'Una página con su propio HTML que no llama a analitica-head.html: queda sin medir.'},
+    {id:'anio',cl:'d-anio',n:'Año fijo',exp:'Un «© 2026» escrito a mano: el próximo enero habrá que cambiarlo en cada página.'}
+  ];
+  let sitio='sucio',arch='index.html',activos=new Set(DETS.map(d=>d.id)),cache={};
+  function analizar(k){
+    const F=SITIOS[k],R={},tot={};DETS.forEach(d=>{tot[d.id]=[];});
+    const menuData=(F['_data/menu.yml'].match(/url:\s*(\S+)/g)||[]).map(x=>x.replace(/url:\s*/,''));
+    Object.keys(F).forEach(f=>{
+      R[f]={};DETS.forEach(d=>{R[f][d.id]=[];});
+      if(!/\.(html|md)$/.test(f)||f.indexOf('_layouts/')===0&&k==='orden')return;
+      const L=F[f].split('\n');
+      const propio=/<!doctype html>/i.test(F[f])&&!/^layout:/m.test(F[f]);
+      L.forEach((t,i)=>{
+        if(/\sstyle="/.test(t))R[f].style.push(i);
+        if(/(href|src)="\/(?!\/)/.test(t))R[f].ruta.push(i);
+        if(/<li class="tarjeta">/.test(t))R[f].tarj.push(i);
+        if(/©\s*20\d\d/.test(t))R[f].anio.push(i);
+        if(/<ul class="menu">/.test(t))R[f].menu.push(i);
+      });
+      if(propio){R[f].html.push(0);if(!/analitica-head/.test(F[f]))R[f].anal.push(0);}
+    });
+    return R;
+  }
+  function pintarDets(R){
+    const cont=$('#j12a-dets');cont.innerHTML='';
+    DETS.forEach(d=>{
+      let n=0;Object.keys(R).forEach(f=>{n+=R[f][d.id].length;});
+      const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',String(activos.has(d.id)));
+      b.innerHTML='<span>'+esc(d.n)+'</span><b>'+n+'</b>';
+      b.addEventListener('click',()=>{if(activos.has(d.id))activos.delete(d.id);else activos.add(d.id);pintar();});
+      cont.appendChild(b);
+    });
+  }
+  function pintar(){
+    const F=SITIOS[sitio];
+    if(!cache[sitio])cache[sitio]=analizar(sitio);
+    const R=cache[sitio];
+    if(!F[arch])arch=Object.keys(F)[0];
+    // archivos
+    const ba=$('#j12a-arch');ba.innerHTML='';
+    Object.keys(F).forEach(f=>{
+      const b=document.createElement('button');b.type='button';b.textContent=f;b.setAttribute('aria-pressed',String(f===arch));
+      b.addEventListener('click',()=>{arch=f;pintar();});ba.appendChild(b);
+    });
+    pintarDets(R);
+    // código
+    const L=F[arch].split('\n');if(L[L.length-1]==='')L.pop();
+    const marca={};
+    DETS.forEach(d=>{if(activos.has(d.id))R[arch][d.id].forEach(i=>{if(!marca[i])marca[i]=d.cl;});});
+    $('#j12a-cod').innerHTML=L.map((t,i)=>'<div class="j12a-lin '+(marca[i]||'')+'"><i>'+(i+1)+'</i><span>'+esc(t)+'</span></div>').join('');
+    // resultados
+    const res=$('#j12a-res');res.innerHTML='';
+    DETS.forEach(d=>{
+      const por=[];let n=0;
+      Object.keys(R).forEach(f=>{const c=R[f][d.id].length;if(c){n+=c;por.push(f+' ('+c+')');}});
+      const div=document.createElement('div');div.className='j12a-fila'+(n?'':' cero');
+      div.innerHTML='<b>'+esc(d.n)+': '+n+'</b><small>'+(n?esc(por.join(' · ')):'ninguno')+'</small>';
+      res.appendChild(div);
+    });
+    // menú: desincronización
+    let extra='';
+    if(sitio==='sucio'){
+      const pags=['index.html','proyectos.html','contacto.html'];
+      const menu=(F['_data/menu.yml'].match(/url:\s*(\S+)/g)||[]).map(x=>x.replace(/url:\s*/,''));
+      const sin=[];pags.forEach(p=>{const hs=(F[p].match(/<li><a href="([^"]+)"/g)||[]).map(x=>x.replace(/.*href="/,'').replace('"',''));const faltan=menu.filter(u=>hs.indexOf(u)<0);if(faltan.length)sin.push(p+' no tiene '+faltan.join(', '));});
+      if(sin.length)extra=' El menú copiado ya se desincronizó: '+sin.join('; ')+'.';
+    }
+    // costo
+    let nTar=0,nMenu=0,tarjFiles=0;
+    Object.keys(R).forEach(f=>{if(R[f].tarj.length){tarjFiles++;}if(R[f].menu.length)nMenu++;});
+    const costo=$('#j12a-costo');
+    const prm=sitio==='sucio'?{pf:2,pl:20,mf:3,ml:3}:{pf:1,pl:8,mf:1,ml:2};
+    costo.innerHTML='<div><b>'+prm.pf+' '+(prm.pf===1?'archivo':'archivos')+'</b><span>agregar un proyecto ('+prm.pl+' líneas)</span></div><div><b>'+prm.mf+' '+(prm.mf===1?'archivo':'archivos')+'</b><span>agregar un enlace al menú ('+prm.ml+' '+(prm.ml===1?'línea':'líneas')+')</span></div>';
+    const total=DETS.reduce((s,d)=>s+Object.keys(R).reduce((a,f)=>a+R[f][d.id].length,0),0);
+    const activo=DETS.filter(d=>activos.has(d.id));
+    let m='';
+    if(sitio==='orden')m='<b>Sin hallazgos.</b> El menú sale de <code>_data/menu.yml</code>, las tarjetas de <code>_data/proyectos.yml</code> con un include, las rutas pasan por <code>relative_url</code> y todas las páginas usan un layout, así que la analítica y el estilo viven en un solo lugar. Agregar un proyecto es un archivo; agregar un enlace al menú, también.';
+    else m='<b>'+total+' hallazgos</b> en un sitio que se construye sin errores y que <code>html-proofer</code> da por bueno (con la <code>baseurl</code> vacía todo se encuentra). Ahí está el problema: nada falla hoy, y cada cambio cuesta varias veces más.'+esc(extra);
+    if(!activo.length)m='Enciende al menos un detector para ver las líneas marcadas.';
+    $('#j12a-out').innerHTML=m;
+  }
+  $('#j12a-sitio').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;sitio=b.dataset.v;arch=Object.keys(SITIOS[sitio])[0];raiz.querySelectorAll('#j12a-sitio button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));pintar();});
+  pintar();
+})();
+</script>
+</body>
+</html>

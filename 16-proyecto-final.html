@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Proyecto final · Sitios con Jekyll y GitHub Pages · Sitios con Jekyll y GitHub Pages</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Cómo se hace un sitio estático con Jekyll, cómo se publica gratis en GitHub Pages y qué pedirle a un asistente de IA para que genere páginas con una estructura que se pueda mantener.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="proyecto-final">
+<header class="topbar"><a class="brand" href="index.html">Sitios con <b>Jekyll</b></a><span class="eyebrow">Curso visual e interactivo · Desarrollo de software</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 16 DE 16</span><h1>Proyecto final: tu sitio de punta a punta</h1><p class="lede">El curso termina donde empezó, con un portafolio, pero ahora completo: blog, catálogo que sale de un archivo de datos, talleres, dominio propio, revisiones automáticas, instrucciones para un asistente de IA y una biblioteca de prompts. Este capítulo reúne todo en una lista de verificación, propone construirlo pedido por pedido con un asistente, lo publica y lo mide, y termina con la prueba que decide si el sitio es mantenible: agregar la página cincuenta, que en el sitio de Rocío es un proyecto nuevo, con una entrada de datos y una imagen, sin tocar ninguna plantilla.</p><p class="descargas"><a href="16-proyecto-final.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><h2>La lista de lo que debe tener el sitio</h2><div class="prose"><p>Quince capítulos y un solo proyecto: el portafolio de Rocío Andrade. En la carpeta <code>cap16_proyecto_final/</code> de <a href="https://aaramirez.github.io/jekyll/portafolio.zip" target="_blank" rel="noopener">portafolio.zip</a> está el sitio terminado, y junto a él un archivo, <code>LISTA.md</code>, con lo que debe cumplir antes de publicar. Esa lista es el proyecto: no pide un sitio bonito (eso depende de ti), sino un sitio <b>mantenible</b>, y cada punto se comprueba con un comando o mirando una página.</p></div><div class="analogia"><b>Imagínalo así</b><p>Antes de entregar una casa, el constructor recorre cada cuarto con una lista: que la llave de cada puerta abra, que el agua salga de cada grifo, que cada interruptor encienda su luz. No mira si los colores gustan. La lista no hace mejor la casa; hace que nadie se lleve una sorpresa el primer día. <code>LISTA.md</code> es la de este sitio.</p></div><div class="prose"><p>Los puntos se reparten en seis grupos, y cada grupo es un tramo del curso:</p></div><figure class="fig fig-arquitectura" id="16-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 480" style="min-width:765px" role="img" aria-label="De la lista de verificación a los archivos del sitio terminado. Seis grupos, cada uno con los archivos donde se cumple. Estructura: _layouts/base.html, _data/menu.yml, _data/proyectos.yml, _includes. Contenido: _posts, _talleres, blog/index.html, proyectos.html. Publicación: _config.yml, CNAME, .github/workflows/pages.yml. Revisiones y mantenimiento: la revisión html-proofer dentro de pages.yml, .github/workflows/lighthouse.yml, lighthouserc.json y .github/dependabot.yml. Analítica y privacidad: _includes/analitica-head.html, analitica-body.html, aviso-cookies.html y privacidad.md. Instrucciones y prompts: AGENTS.md, CLAUDE.md y prompts/. El archivo LISTA.md reúne todos los puntos.">
+<defs><marker id="f16d1-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f16d1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f16d1-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f16d1-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<rect x="20" y="14" width="420" height="140" rx="8" class="c-apl"/>
+<text x="36" y="40" class="t t-b k-apl">Estructura</text>
+<text x="36" y="68" class="t t-xs t-mono">_layouts/base.html (+ pagina, articulo, taller)</text>
+<text x="36" y="94" class="t t-xs t-mono">_data/menu.yml · proyectos.yml · redes.yml</text>
+<text x="36" y="120" class="t t-xs t-mono">_includes/ · _sass/</text>
+<rect x="460" y="14" width="420" height="140" rx="8" class="c-tra"/>
+<text x="476" y="40" class="t t-b k-tra">Contenido</text>
+<text x="476" y="68" class="t t-xs t-mono">_posts/ (3) · _drafts/ (1) · _talleres/ (2)</text>
+<text x="476" y="94" class="t t-xs t-mono">blog/index.html (pagina de a dos)</text>
+<text x="476" y="120" class="t t-xs t-mono">proyectos.html · talleres.html · contacto.md</text>
+<rect x="20" y="168" width="420" height="140" rx="8" class="c-red"/>
+<text x="36" y="194" class="t t-b k-red">Publicación</text>
+<text x="36" y="222" class="t t-xs t-mono">_config.yml: url, baseurl, plugins</text>
+<text x="36" y="248" class="t t-xs t-mono">CNAME</text>
+<text x="36" y="274" class="t t-xs t-mono">.github/workflows/pages.yml</text>
+<rect x="460" y="168" width="420" height="140" rx="8" class="c-enl"/>
+<text x="476" y="194" class="t t-b k-enl">Revisiones y mantenimiento</text>
+<text x="476" y="222" class="t t-xs t-mono">html-proofer: un paso de pages.yml</text>
+<text x="476" y="248" class="t t-xs t-mono">.github/workflows/lighthouse.yml · lighthouserc.json</text>
+<text x="476" y="274" class="t t-xs t-mono">.github/dependabot.yml</text>
+<rect x="20" y="322" width="420" height="140" rx="8" class="c-fis"/>
+<text x="36" y="348" class="t t-b k-fis">Analítica y privacidad</text>
+<text x="36" y="376" class="t t-xs t-mono">_includes/analitica-head.html · analitica-body.html</text>
+<text x="36" y="402" class="t t-xs t-mono">_includes/aviso-cookies.html</text>
+<text x="36" y="428" class="t t-xs t-mono">privacidad.md (enlazada desde el pie)</text>
+<rect x="460" y="322" width="420" height="140" rx="8" class="d-casa"/>
+<text x="476" y="348" class="t t-b k-casa">Instrucciones y prompts</text>
+<text x="476" y="376" class="t t-xs t-mono">AGENTS.md · CLAUDE.md (@AGENTS.md)</text>
+<text x="476" y="402" class="t t-xs t-mono">prompts/ con README y diez pedidos</text>
+<text x="476" y="428" class="t t-xs t-mono">LISTA.md: esta lista</text>
+<text x="450" y="474" class="t t-s t-m" text-anchor="middle">Cada punto de LISTA.md se comprueba con un comando o mirando una página.</text>
+</svg></div><figcaption><b>De la lista de verificación a los archivos del sitio terminado.</b> Seis grupos con los archivos donde se cumple cada uno. Estructura: <code>_layouts/base.html</code> (y <code>pagina</code>, <code>articulo</code>, <code>taller</code>), <code>_data/</code> y <code>_includes/</code>. Contenido: <code>_posts/</code>, <code>_drafts/</code>, <code>_talleres/</code>, <code>blog/index.html</code>, <code>proyectos.html</code> y <code>contacto.md</code>. Publicación: <code>_config.yml</code> (<code>url</code>, <code>baseurl</code>, plugins), <code>CNAME</code> y <code>.github/workflows/pages.yml</code>. Revisiones y mantenimiento: <code>htmlproofer</code> como paso de <code>pages.yml</code>, <code>lighthouse.yml</code> con su <code>lighthouserc.json</code> y <code>dependabot.yml</code>. Analítica y privacidad: los includes de analítica, <code>aviso-cookies.html</code> y <code>privacidad.md</code>. Instrucciones y prompts: <code>AGENTS.md</code>, <code>CLAUDE.md</code> y la carpeta <code>prompts/</code>.</figcaption></figure><div class="prose"><ul><li><b>Estructura</b> (capítulos 3 a 8 y 12): <code>jekyll build</code> sin errores ni advertencias; un solo <code>_layouts/base.html</code> del que heredan los demás; el menú solo en <code>_data/menu.yml</code>; los proyectos solo en <code>_data/proyectos.yml</code>; ni estilos en línea ni rutas escritas a pelo.</li><li><b>Contenido</b> (capítulos 6 y 7): al menos tres artículos y un blog que pagina de a dos; los talleres con su página; «Aves del páramo» con la insignia «En curso».</li><li><b>Publicación</b> (capítulos 9 y 10): <code>url</code>, <code>baseurl</code> y <code>CNAME</code> que coinciden con la dirección final; <code>pages.yml</code> que construye, revisa y publica; la fuente de Pages en «GitHub Actions»; <code>sitemap.xml</code> y <code>feed.xml</code> en el resultado.</li><li><b>Revisiones y mantenimiento</b> (capítulo 11): <code>htmlproofer</code> que pasa, Lighthouse CI en cada pull request y Dependabot vigilando <code>bundler</code> y <code>github-actions</code>.</li><li><b>Analítica y privacidad</b> (capítulo 10): sin <code>JEKYLL_ENV=production</code> no hay ningún script; con él, aparece en todas las páginas con el marcador <code>GTM-XXXXXXX</code>; la página <code>/privacidad/</code> existe y está enlazada desde el pie.</li><li><b>Instrucciones y prompts</b> (capítulos 13 a 15): <code>AGENTS.md</code> completo, <code>CLAUDE.md</code> que lo importa y <code>prompts/README.md</code> con la lista de los pedidos.</li></ul><p>Solo hay un punto que no es un archivo: <b>agregar la página cincuenta no obligó a tocar ninguna plantilla</b>. Es el último de la sección de Contenido y es el que prueba todos los demás.</p></div><div class="lab" id="16-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Lista de verificación interactiva: marca cada punto y mira lo que falta para publicar</h3></div><p class="hint">Marca los 23 puntos de <code>LISTA.md</code> y mira cuántos faltan para publicar y cuántos para mantener el sitio, con el comando que comprueba cada uno. Tres atajos cargan estados de ejemplo: empezar de cero, el sitio desordenado del capítulo 12 y la carpeta terminada. Es una lista de ayuda: no mira tu sitio, solo cuenta lo que marques.</p><style>
+[id="16-lab-1"] .j16a-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;align-items:start}
+[id="16-lab-1"] .j16a-grupo{border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0}
+[id="16-lab-1"] .j16a-grupo h4{margin:0 0 6px;font:700 .8rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+[id="16-lab-1"] .j16a-it{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;padding:4px 0;border-top:1px solid var(--line);font:500 .85rem/1.35 var(--f-body)}
+[id="16-lab-1"] .j16a-it:first-of-type{border-top:0}
+[id="16-lab-1"] .j16a-it input{margin-top:3px}
+[id="16-lab-1"] .j16a-it code{font-size:.74rem;grid-column:2;color:var(--muted);overflow-wrap:anywhere}
+[id="16-lab-1"] .j16a-it .j16a-b{font:700 .66rem var(--f-display);letter-spacing:.04em;text-transform:uppercase;color:var(--warm);border:1px solid var(--warm);border-radius:999px;padding:0 6px;margin-left:6px}
+[id="16-lab-1"] .j16a-it.j16a-falta span.j16a-t{color:var(--warm)}
+[id="16-lab-1"] .j16a-barra{height:14px;border-radius:999px;background:var(--paper);border:1px solid var(--line);overflow:hidden;margin:10px 0 4px}
+[id="16-lab-1"] .j16a-barra i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+[id="16-lab-1"] .j16a-estado{margin-top:10px;padding:8px 12px;border-radius:8px;font:700 .95rem var(--f-display)}
+[id="16-lab-1"] .j16a-estado.j16a-si{background:var(--good-soft);color:var(--good)}
+[id="16-lab-1"] .j16a-estado.j16a-no{background:var(--warm-soft);color:var(--warm)}
+[id="16-lab-1"] .readout.texto{display:block;line-height:1.55}
+</style>
+<p class="hint">Los puntos son los de <code>LISTA.md</code> de la carpeta <code>cap16_proyecto_final/</code>. «Para publicar» marca los que conviene tener antes de la primera publicación; «Para mantener», los que mantienen el sitio sano después. Es una lista de ayuda: el laboratorio no mira tu sitio, solo cuenta lo que marques. Los atajos cargan un estado aproximado de dos carpetas del curso (el de la 12 es una estimación).</p>
+<div class="btns" id="j16a-pre" role="group" aria-label="Estados de ejemplo">
+  <button type="button" data-v="vacio" aria-pressed="false">Empezar de cero</button>
+  <button type="button" data-v="desorden" aria-pressed="false">Como la carpeta 12 (sitio desordenado)</button>
+  <button type="button" data-v="final" aria-pressed="false">Como la carpeta 16 (terminada)</button>
+</div>
+<div class="j16a-barra" aria-hidden="true"><i id="j16a-bar"></i></div>
+<div id="j16a-n" class="hint"></div>
+<div class="j16a-grid" id="j16a-grid" style="margin-top:10px"></div>
+<div class="j16a-estado" id="j16a-estado" role="status"></div>
+<div class="readout texto" id="j16a-out" aria-live="polite"></div></div></section>
+<section><h2>Construirlo con el asistente, pedido por pedido</h2><div class="prose"><p>La regla de oro del tramo final del curso cabe en una línea: <b>un pedido, un diff, una revisión</b>. No le pidas al asistente «hazme el portafolio». Pídele el primer paso, mira el <code>git diff</code>, corre las comprobaciones y haz un commit. Después, el siguiente. Si algo sale mal, el commit anterior es donde vuelves, y el error tiene un solo pedido como sospechoso.</p><p>El orden que sigue este curso tiene tres etapas: crear, ordenar y revisar.</p></div><figure class="fig fig-flujo" id="16-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 440" style="min-width:765px" role="img" aria-label="Construir el sitio pedido por pedido. Una línea de tiempo con diez pasos y el prompt de cada uno. Uno: AGENTS.md y CLAUDE.md, a mano o con ayuda. Dos: esqueleto-sitio. Tres: pagina-nueva, para Sobre mí o Contacto. Cuatro: include-con-parametros, para botones y tarjetas. Cinco: seccion-desde-datos, para el catálogo de proyectos. Seis: coleccion-nueva, para los talleres. Siete: pasar-a-datos, para sacar lo repetido. Ocho: quitar-duplicados. Nueve: auditar, solo lectura. Diez: revisar-cambio antes de cada commit. Tres bandas: crear, ordenar y revisar. Después de cada paso: build, htmlproofer y git diff.">
+<defs><marker id="f16d2-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f16d2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f16d2-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f16d2-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<text x="20" y="24" class="t t-b k-apl">Crear</text>
+<text x="20" y="214" class="t t-b k-tra">Ordenar</text>
+<text x="480" y="214" class="t t-b k-enl">Revisar</text>
+<rect x="20" y="34" width="134" height="150" rx="8" class="c-apl"/>
+<text x="32" y="64" class="t t-b k-apl" style="font-size:20px">0</text>
+<text x="32" y="92" class="t t-xs t-mono t-b">AGENTS.md</text>
+<text x="32" y="116" class="t t-xs t-m">las reglas primero</text>
+<text x="32" y="168" class="t t-xs t-m">build·htmlproofer·diff</text>
+<rect x="166" y="34" width="134" height="150" rx="8" class="c-apl"/>
+<text x="178" y="64" class="t t-b k-apl" style="font-size:20px">1</text>
+<text x="178" y="92" class="t t-xs t-mono t-b">esqueleto-sitio</text>
+<text x="178" y="116" class="t t-xs t-m">base, cabecera, pie, menú</text>
+<text x="178" y="168" class="t t-xs t-m">build·htmlproofer·diff</text>
+<rect x="312" y="34" width="134" height="150" rx="8" class="c-apl"/>
+<text x="324" y="64" class="t t-b k-apl" style="font-size:20px">2</text>
+<text x="324" y="92" class="t t-xs t-mono t-b">pagina-nueva</text>
+<text x="324" y="116" class="t t-xs t-m">Sobre mí, Contacto</text>
+<text x="324" y="168" class="t t-xs t-m">build·htmlproofer·diff</text>
+<rect x="458" y="34" width="134" height="150" rx="8" class="c-apl"/>
+<text x="470" y="64" class="t t-b k-apl" style="font-size:20px">3</text>
+<text x="470" y="92" class="t t-xs t-mono t-b">include-con-parametros</text>
+<text x="470" y="116" class="t t-xs t-m">botón, tarjeta</text>
+<text x="470" y="168" class="t t-xs t-m">build·htmlproofer·diff</text>
+<rect x="604" y="34" width="134" height="150" rx="8" class="c-apl"/>
+<text x="616" y="64" class="t t-b k-apl" style="font-size:20px">4</text>
+<text x="616" y="92" class="t t-xs t-mono t-b">seccion-desde-datos</text>
+<text x="616" y="116" class="t t-xs t-m">catálogo de proyectos</text>
+<text x="616" y="168" class="t t-xs t-m">build·htmlproofer·diff</text>
+<rect x="750" y="34" width="134" height="150" rx="8" class="c-apl"/>
+<text x="762" y="64" class="t t-b k-apl" style="font-size:20px">5</text>
+<text x="762" y="92" class="t t-xs t-mono t-b">coleccion-nueva</text>
+<text x="762" y="116" class="t t-xs t-m">talleres</text>
+<text x="762" y="168" class="t t-xs t-m">build·htmlproofer·diff</text>
+<rect x="20" y="224" width="134" height="150" rx="8" class="c-tra"/>
+<text x="32" y="254" class="t t-b k-tra" style="font-size:20px">6</text>
+<text x="32" y="282" class="t t-xs t-mono t-b">pasar-a-datos</text>
+<text x="32" y="306" class="t t-xs t-m">lo repetido, a _data/</text>
+<text x="32" y="358" class="t t-xs t-m">build·htmlproofer·diff</text>
+<rect x="186" y="224" width="134" height="150" rx="8" class="c-tra"/>
+<text x="198" y="254" class="t t-b k-tra" style="font-size:20px">7</text>
+<text x="198" y="282" class="t t-xs t-mono t-b">quitar-duplicados</text>
+<text x="198" y="306" class="t t-xs t-m">copias de HTML</text>
+<text x="198" y="358" class="t t-xs t-m">build·htmlproofer·diff</text>
+<rect x="480" y="224" width="134" height="150" rx="8" class="c-enl"/>
+<text x="492" y="254" class="t t-b k-enl" style="font-size:20px">8</text>
+<text x="492" y="282" class="t t-xs t-mono t-b">auditar</text>
+<text x="492" y="306" class="t t-xs t-m">solo lectura</text>
+<text x="492" y="358" class="t t-xs t-m">build·htmlproofer·diff</text>
+<rect x="646" y="224" width="134" height="150" rx="8" class="c-enl"/>
+<text x="658" y="254" class="t t-b k-enl" style="font-size:20px">9</text>
+<text x="658" y="282" class="t t-xs t-mono t-b">revisar-cambio</text>
+<text x="658" y="306" class="t t-xs t-m">antes de cada commit</text>
+<text x="658" y="358" class="t t-xs t-m">build·htmlproofer·diff</text>
+<text x="450" y="420" class="t t-s t-m" text-anchor="middle">Un pedido, un diff, una revisión: cada paso termina en verde antes de empezar el siguiente.</text>
+</svg></div><figcaption><b>Construir el sitio pedido por pedido.</b> Diez pasos en tres bandas. Crear: 0, <code>AGENTS.md</code> (las reglas primero); 1, <code>esqueleto-sitio</code> (base, cabecera, pie y menú); 2, <code>pagina-nueva</code> («Sobre mí», «Contacto»); 3, <code>include-con-parametros</code> (botón, tarjeta); 4, <code>seccion-desde-datos</code> (el catálogo de proyectos); 5, <code>coleccion-nueva</code> (los talleres). Ordenar: 6, <code>pasar-a-datos</code> (lo repetido, a <code>_data/</code>); 7, <code>quitar-duplicados</code> (copias de HTML). Revisar: 8, <code>auditar</code> (solo lectura); 9, <code>revisar-cambio</code> (antes de cada commit). Cada paso termina con <code>build</code>, <code>htmlproofer</code> y un vistazo al diff.</figcaption></figure><div class="prose"><ol class="steps"><li><span><b>Primero las reglas</b> (paso 0). Antes de pedir una sola página, deja listos <code>AGENTS.md</code> y <code>CLAUDE.md</code> (capítulo 13). Es el único paso que haces tú, o con ayuda y mucho cuidado, porque todo lo demás depende de él. Comprueba que <code>CLAUDE.md</code> importa <code>AGENTS.md</code> y que ambos están en <code>exclude</code>.</span></li><li><span><b>El esqueleto</b> (paso 1). El prompt <code>esqueleto-sitio.md</code>. Verifica que agregar una entrada en <code>_data/menu.yml</code> basta para que aparezca en todas las páginas. Si no, no sigas.</span></li><li><span><b>Las páginas y las piezas</b> (pasos 2 y 3). <code>pagina-nueva.md</code> para «Sobre mí» y «Contacto»; <code>include-con-parametros.md</code> para los botones. En cada diff mira solo los archivos del apartado «Dónde va» del prompt.</span></li><li><span><b>El catálogo y los talleres</b> (pasos 4 y 5). <code>seccion-desde-datos.md</code> para el catálogo de proyectos y <code>coleccion-nueva.md</code> para los talleres. La prueba es la del capítulo 14: un dato nuevo, una tarjeta nueva, ningún otro archivo.</span></li><li><span><b>Ordenar</b> (pasos 6 y 7). Cuando el sitio ya existe, <code>pasar-a-datos.md</code> y <code>quitar-duplicados.md</code> pasan lo repetido a datos e includes. Aquí el <code>diff</code> de <code>_site</code> antes y después es la prueba.</span></li><li><span><b>Revisar</b> (pasos 8 y 9). Antes de publicar, <code>auditar.md</code> da el estado del sitio sin tocarlo, y <code>revisar-cambio.md</code> se usa antes de cada commit para una segunda lectura.</span></li></ol><p>Dos consejos para el trabajo con el asistente. <b>Cada pedido en un <i>commit</b></i> (una versión guardada con su mensaje): así <code>git log</code> (el comando que lista los commits) cuenta la historia del sitio y cada cambio se puede revertir solo. Y <b>cuando el asistente se equivoca de una manera nueva, arregla el prompt o <code>AGENTS.md</code></b>, no solo el sitio. Eso es lo que enseñan los capítulos 13 y 15: cada error se corrige una vez.</p><p>Un asistente de IA puede acelerar cada paso, pero no decide nada de lo que hace valioso al sitio: qué proyectos mostrar, cómo contarlos, qué dice «Sobre mí». Esa parte es tuya, y entra al sitio igual que todo lo demás: como un dato, un artículo o una página.</p></div></section>
+<section><h2>Publicarlo, verificarlo y medirlo</h2><div class="prose"><p>La publicación no necesita nada nuevo: ya la tienes desde los capítulos 9 a 11. El sitio vive en un repositorio de GitHub (para publicar necesitas una <b>cuenta gratuita</b>, y en un plan gratuito el repositorio es público) y cada <code>git push</code> (subir tus commits a GitHub) a <code>main</code> dispara el flujo de <code>pages.yml</code>. El mismo archivo corre también en cada pull request a <code>main</code>: construye y pasa html-proofer, pero no publica. En la carpeta del proyecto son dos trabajos:</p></div><figure class="fig fig-flujo" id="16-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 440" style="min-width:765px" role="img" aria-label="Del push a la página en línea, con las revisiones en el camino. Cuatro participantes: tu computador, GitHub Actions, GitHub Pages y quien visita el sitio. Uno: git push a main. Dos: el trabajo construir instala Ruby, construye con JEKYLL_ENV production y revisa con html-proofer; si falla, no se publica nada. Tres: el trabajo publicar sube el sitio a GitHub Pages. Cuatro: quien visita el dominio rocioandrade.example recibe la versión nueva. Aparte, en un pull request: pages.yml también corre, construye y pasa html-proofer, y el trabajo publicar se salta; el flujo Lighthouse construye y mide accesibilidad, SEO y rendimiento. Nota: el sitio de Rocío y las direcciones son de ejemplo.">
+<defs><marker id="f16d3-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f16d3-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f16d3-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f16d3-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<rect x="20" y="14" width="190" height="48" rx="8" class="d-casa"/>
+<text x="115" y="36" class="t t-b k-casa" text-anchor="middle">Tu computador</text>
+<text x="115" y="52" class="t t-xs t-m" text-anchor="middle">git push</text>
+<path d="M115 62V420" class="ln"/>
+<rect x="230" y="14" width="190" height="48" rx="8" class="c-apl"/>
+<text x="325" y="36" class="t t-b k-apl" text-anchor="middle">GitHub Actions</text>
+<text x="325" y="52" class="t t-xs t-m" text-anchor="middle">pages.yml</text>
+<path d="M325 62V420" class="ln"/>
+<rect x="440" y="14" width="190" height="48" rx="8" class="c-tra"/>
+<text x="535" y="36" class="t t-b k-tra" text-anchor="middle">GitHub Pages</text>
+<text x="535" y="52" class="t t-xs t-m" text-anchor="middle">los servidores</text>
+<path d="M535 62V420" class="ln"/>
+<rect x="650" y="14" width="190" height="48" rx="8" class="caja"/>
+<text x="745" y="36" class="t t-b " text-anchor="middle">Quien visita</text>
+<text x="745" y="52" class="t t-xs t-m" text-anchor="middle">rocioandrade.example</text>
+<path d="M745 62V420" class="ln"/>
+<path d="M115 100H321" class="ln" style="stroke:var(--accent)" marker-end="url(#f16d3-a)"/>
+<text x="220.0" y="92" class="t t-s" text-anchor="middle">① push a main</text>
+<rect x="240" y="112" width="170" height="94" rx="6" class="caja" style="stroke:var(--accent)"/>
+<text x="325" y="132" class="t t-s t-b" text-anchor="middle">construir</text>
+<text x="325" y="150" class="t t-xs t-m" text-anchor="middle">jekyll build (production)</text>
+<text x="325" y="166" class="t t-xs t-m" text-anchor="middle">htmlproofer</text>
+<text x="325" y="182" class="t t-xs t-m" text-anchor="middle">si falla: se detiene</text>
+<text x="419" y="162" class="t t-xs">② construir y revisar</text>
+<path d="M325 250H531" class="ln" style="stroke:var(--accent)" marker-end="url(#f16d3-a)"/>
+<text x="430.0" y="242" class="t t-s" text-anchor="middle">③ publicar</text>
+<path d="M745 300H539" class="ln" marker-end="url(#f16d3-m)"/>
+<text x="640.0" y="292" class="t t-s" text-anchor="middle">④ visita la dirección</text>
+<path d="M535 326H741" class="ln" style="stroke:var(--good)" marker-end="url(#f16d3-g)"/>
+<text x="640.0" y="344" class="t t-s" text-anchor="middle" style="fill:var(--good)">la versión nueva</text>
+<rect x="20" y="358" width="380" height="72" rx="8" class="caja" style="stroke-dasharray:5 4"/>
+<text x="32" y="378" class="t t-xs t-b">Aparte, en un pull request:</text>
+<text x="32" y="396" class="t t-xs t-m">pages.yml construye y pasa html-proofer, sin publicar</text>
+<text x="32" y="414" class="t t-xs t-m">lighthouse.yml mide accesibilidad, SEO y rendimiento</text>
+</svg></div><figcaption><b>Del push a la página en línea, con las revisiones en el camino.</b> Cuatro participantes: tu computador, GitHub Actions, GitHub Pages y quien visita el sitio. Uno: <code>git push</code> a <code>main</code>. Dos: el trabajo «construir» instala Ruby, construye con <code>JEKYLL_ENV=production</code> y revisa con html-proofer; si falla, no se publica nada. Tres: el trabajo «publicar» sube el sitio a GitHub Pages. Cuatro: quien visita <code>rocioandrade.example</code> recibe la versión nueva. Aparte, en un pull request, <code>pages.yml</code> también corre: construye y pasa html-proofer, pero el trabajo «publicar» se salta; y el flujo <code>lighthouse.yml</code> construye y mide accesibilidad, SEO y rendimiento.</figcaption></figure><div class="prose"><ul><li><b><code>construir</code></b>: descarga el código, instala Ruby 3.3 y las gemas, configura Pages, construye con <code>JEKYLL_ENV=production</code>, revisa con <code>htmlproofer</code> y sube el resultado. Si cualquier paso falla, el trabajo termina en rojo y <b>no se publica nada</b>: la página en línea sigue siendo la anterior.</li><li><b><code>publicar</code></b>: solo corre si <code>construir</code> terminó bien y no en un pull request (<code>if: github.event_name != 'pull_request'</code>). Usa <code>actions/deploy-pages</code> y deja el sitio en su dirección.</li></ul><p>Una razón para usar Actions y no la construcción clásica: la versión de Jekyll. La publicación clásica de GitHub Pages usa la versión que fija en su página de versiones, <a href="https://pages.github.com/versions.json" target="_blank" rel="noopener">pages.github.com/versions.json</a>. Cuando la consulté para este capítulo (12 de diciembre de 2026), la última modificación era del 13 de agosto de 2025 y decía Jekyll 3.10.0 y Ruby 3.3.4. Este curso usa Jekyll 4.4.1 (la resuelta en el <code>Gemfile.lock</code> del proyecto, y la que corre en la acción) y varios complementos más nuevos. Con Actions, la versión es la tuya.</p><p>Para <b>medirlo</b> quedan dos cosas, y ambas ya están en el proyecto. La primera es <code>lighthouse.yml</code>, que en cada pull request mide cuatro páginas (inicio, proyectos, contacto y blog) con los umbrales de <code>lighthouserc.json</code>: accesibilidad y SEO mínimos de 0,9 como error; prácticas recomendadas de 0,9 y rendimiento de 0,8 como aviso. La segunda es lo que puedes medir en local. El sitio terminado, construido en esta máquina con Jekyll 4.4.1, genera 13 páginas HTML y Jekyll informa «done in» entre medio segundo y dos segundos, según la pasada, más <code>sitemap.xml</code>, <code>feed.xml</code> y <code>robots.txt</code>. Es un sitio chico: no esperes que tarde lo mismo con mil artículos.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Recorre la lista de verificación con comandos</h3></div><p>Vas a comprobar con comandos varios de los puntos de <code>LISTA.md</code> sobre <code>cap16_proyecto_final/</code>. Necesitas Ruby y Jekyll como en el capítulo 2, y el proyecto de ejemplo, que descargas de <a href="https://aaramirez.github.io/jekyll/portafolio.zip" target="_blank" rel="noopener">portafolio.zip</a>. Los comandos corren dentro de esa carpeta.</p><ol class="steps"><li><span>Construye en modo normal (desarrollo) y cuenta en cuántas páginas aparece el marcador de analítica. Debe ser cero.</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>cd cap16_proyecto_final</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>bundle exec jekyll build</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>(Select-String -Path (Get-ChildItem _site -Recurse -Filter *.html).FullName -Pattern 'GTM-XXXXXXX' -List).Count</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd cap16_proyecto_final</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>bundle exec jekyll build</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>grep -rl "GTM-XXXXXXX" --include=*.html _site | wc -l</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Construye en modo producción y repite la cuenta, y compara con el número de páginas HTML.</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>$env:JEKYLL_ENV = "production"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>bundle exec jekyll build</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>(Select-String -Path (Get-ChildItem _site -Recurse -Filter *.html).FullName -Pattern 'GTM-XXXXXXX' -List).Count</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>(Get-ChildItem _site -Recurse -Filter *.html).Count</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Remove-Item Env:JEKYLL_ENV</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>JEKYLL_ENV=production bundle exec jekyll build</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>grep -rl "GTM-XXXXXXX" --include=*.html _site | wc -l</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>find _site -name '*.html' | wc -l</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps" start="3" style="counter-reset:st 2"><li><span>Comprueba que existen el mapa del sitio, el feed y la segunda página del blog.</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>Test-Path _site/sitemap.xml</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Test-Path _site/feed.xml</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Test-Path _site/blog/pagina2/index.html</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>ls _site/sitemap.xml _site/feed.xml _site/blog/pagina2/index.html</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps" start="4" style="counter-reset:st 3"><li><span>Revisa el resultado con <code>html-proofer</code>. En macOS y Linux funciona tal cual; en Windows necesita la biblioteca libcurl, que no viene instalada, y sin ella el comando falla con «Could not open library 'libcurl'». Si te pasa, déjalo a la acción de GitHub (capítulo 11) o usa WSL (<i>Windows Subsystem for Linux</i>, un Linux dentro de Windows).</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">bundle exec htmlproofer ./_site --disable-external=true</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><b>Qué observar:</b> medido en esta máquina, el paso 1 da 0 y el paso 2 da 13 de 13 páginas con el marcador: sin <code>production</code> el sitio no lleva analítica, y con ella la lleva toda página. El paso 3 da tres veces <code>True</code> (o las tres rutas en <code>ls</code>). Si tu paso 4 pasa, habrás comprobado a la vez los puntos de estructura, enlaces y recursos. Lo que <b>no</b> comprobó ningún comando es lo que dice «El menú vive solo en <code>_data/menu.yml</code>» o «sin tarjetas a mano»: eso se mira en el diff, como en el capítulo 15.</p></div></section>
+<section><h2>Agregar la página cincuenta: la prueba de que es mantenible</h2><div class="prose"><p>Hay una prueba que dice si un sitio es mantenible, y es una sola: <b>¿puedes agregar la página cincuenta sin tocar las otras cuarenta y nueve ni las plantillas?</b> Un sitio de cincuenta páginas con el menú copiado en cada una necesita cincuenta ediciones por cada cambio. Uno bien hecho necesita agregar contenido y nada más.</p><p>En el portafolio, «la página cincuenta» es un proyecto nuevo de Rocío: «Aves del páramo», una serie de ilustraciones de 2026 que todavía está en curso. Para agregarlo hay que hacer exactamente dos cosas: una entrada en <code>_data/proyectos.yml</code> y una imagen en <code>assets/img/</code>. La entrada es esta:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">- titulo: "Aves del páramo"</span>
+<span class="ln">  slug: aves-del-paramo</span>
+<span class="ln">  tipo: "Serie de ilustraciones"</span>
+<span class="ln">  anio: 2026</span>
+<span class="ln">  estado: en-curso</span>
+<span class="ln">  imagen: aves-del-paramo-600.webp</span>
+<span class="ln">  alt: "Formas verdes y doradas que sugieren aves entre la vegetación del páramo"</span>
+<span class="ln">  resumen: "Una serie de ilustraciones de aves que viven por encima de los tres mil metros, en acuarela y tinta."</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Fíjate en que la entrada tiene <b>ocho líneas</b> y dice <code>estado: en-curso</code>: es la palabra que la tarjeta del catálogo (<code>_includes/tarjeta-proyecto.html</code>) usa para mostrar la insignia «En curso». No hay que tocar la tarjeta ni la página de proyectos: la página los recorre con un <code>for</code>, ordenados por año, y la nueva aparece primero porque es de 2026.</p></div><figure class="fig fig-comparacion" id="16-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 420" style="min-width:765px" role="img" aria-label="La prueba de la página cincuenta. A la izquierda, lo que cambia al agregar el proyecto Aves del páramo: una entrada nueva en _data/proyectos.yml, con ocho líneas, y la imagen aves-del-paramo-600.webp. Además, LISTA.md y una línea de exclude en _config.yml, que no son plantillas. En el centro, lo que no cambia: layouts, includes, estilos, el menú y las páginas. A la derecha, el resultado: en la página de proyectos aparece una tarjeta nueva con la insignia En curso. Conclusión: agregar contenido no obligó a tocar ninguna plantilla.">
+<defs><marker id="f16d4-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f16d4-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f16d4-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f16d4-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<rect x="20" y="14" width="270" height="300" rx="10" class="c-red"/>
+<text x="155" y="38" class="t t-b k-red" text-anchor="middle">Lo que cambia</text>
+<rect x="36" y="52" width="238" height="80" rx="8" class="caja"/>
+<text x="48" y="72" class="t t-s t-mono t-b">_data/proyectos.yml</text>
+<text x="48" y="92" class="t t-xs">+ 8 líneas: «Aves del páramo»</text>
+<text x="48" y="110" class="t t-xs t-mono t-m">estado: en-curso</text>
+<rect x="36" y="142" width="238" height="50" rx="8" class="caja"/>
+<text x="48" y="162" class="t t-s t-mono t-b">aves-del-paramo-600.webp</text>
+<text x="48" y="180" class="t t-xs t-m">la imagen nueva</text>
+<rect x="36" y="202" width="238" height="50" rx="8" class="caja" style="stroke-dasharray:4 3"/>
+<text x="48" y="222" class="t t-xs t-mono">LISTA.md · _config.yml (exclude)</text>
+<text x="48" y="240" class="t t-xs t-m">del capítulo, no del contenido</text>
+<text x="155" y="284" class="t t-s t-m" text-anchor="middle">5 archivos en total</text>
+<path d="M290 160H340" class="ln" style="stroke:var(--accent)" marker-end="url(#f16d4-a)"/>
+<rect x="340" y="14" width="270" height="300" rx="10" class="c-fis"/>
+<text x="475" y="38" class="t t-b k-fis" text-anchor="middle">Lo que no cambia</text>
+<text x="360" y="70" class="t t-xs t-mono">_layouts/base · pagina · articulo</text>
+<text x="360" y="98" class="t t-xs t-mono">_includes/tarjeta-proyecto.html</text>
+<text x="360" y="126" class="t t-xs t-mono">_sass/ y assets/css/</text>
+<text x="360" y="154" class="t t-xs t-mono">_data/menu.yml</text>
+<text x="360" y="182" class="t t-xs t-mono">index.md · proyectos.html</text>
+<text x="360" y="210" class="t t-xs t-mono">.github/workflows/</text>
+<path d="M610 160H660" class="ln" style="stroke:var(--good)" marker-end="url(#f16d4-g)"/>
+<rect x="660" y="14" width="220" height="300" rx="10" class="caja"/>
+<text x="770" y="38" class="t t-b t-mono" text-anchor="middle">/proyectos/</text>
+<rect x="676" y="52" width="188" height="72" rx="6" class="c-enl"/>
+<text x="688" y="76" class="t t-s t-b">Aves del páramo</text>
+<text x="688" y="96" class="t t-xs t-m">2026 · en curso</text>
+<text x="688" y="114" class="t t-xs t-b" style="fill:var(--warm)">EN CURSO</text>
+<rect x="676" y="136" width="188" height="72" rx="6" class="caja"/>
+<text x="688" y="160" class="t t-s t-b">Mercado de flores</text>
+<text x="688" y="180" class="t t-xs t-m">2025</text>
+<rect x="676" y="220" width="188" height="72" rx="6" class="caja"/>
+<text x="688" y="244" class="t t-s t-b">El café de la esquina</text>
+<text x="688" y="264" class="t t-xs t-m">2025</text>
+<text x="770" y="306" class="t t-xs t-m" text-anchor="middle">y «Cuentos del río» debajo</text>
+<rect x="20" y="340" width="860" height="60" rx="10" class="caja" style="fill:var(--good-soft);stroke:var(--good)"/>
+<text x="450" y="364" class="t t-b" text-anchor="middle" style="fill:var(--good)">Agregar la página cincuenta no obligó a tocar ninguna plantilla.</text>
+<text x="450" y="384" class="t t-s t-m" text-anchor="middle">Ese es el examen: un dato y una imagen, y el catálogo se arma solo.</text>
+</svg></div><figcaption><b>La prueba de la página cincuenta.</b> A la izquierda, lo que cambia al agregar «Aves del páramo»: una entrada de ocho líneas en <code>_data/proyectos.yml</code> y la imagen <code>aves-del-paramo-600.webp</code>; además, <code>LISTA.md</code> y una línea de <code>exclude</code> en <code>_config.yml</code>, que son del capítulo y no del contenido (cinco archivos en total). En el centro, lo que no cambia: los layouts, los includes, los estilos, el menú, las páginas y los flujos de GitHub. A la derecha, el resultado en <code>/proyectos/</code>: aparece una tarjeta nueva con la insignia «En curso», y las otras tres siguen debajo. Agregar la página cincuenta no obligó a tocar ninguna plantilla.</figcaption></figure><div class="prose"><p>Si te toca editar una plantilla para agregar contenido, hay un olor en el sitio. Vuelve al detector de olores del capítulo 12 y al archivo de instrucciones: probablemente el contenido está en el lugar equivocado (HTML escrito a mano en lugar de un dato), o la plantilla no tiene el parámetro que le falta.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>La prueba de la página cincuenta con <code>git diff</code></h3></div><p>Vas a comparar las carpetas del capítulo 15 y del 16 para ver que lo único que cambia son un dato y una imagen, y a construir el sitio para ver la tarjeta nueva. Necesitas Git (basta para comparar dos carpetas, aunque no sean un repositorio) y el proyecto de ejemplo, que descargas de <a href="https://aaramirez.github.io/jekyll/portafolio.zip" target="_blank" rel="noopener">portafolio.zip</a>. <b>Haz la comparación antes de construir</b>: si ya construiste alguna de las dos carpetas, borra su <code>_site</code> y su <code>.jekyll-cache</code>, o el diff los contará como archivos nuevos. Los comandos corren en la carpeta <code>portafolio</code>.</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>git diff --no-index --stat cap15_prompts_para_cambiar cap16_proyecto_final</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>git diff --no-index cap15_prompts_para_cambiar/_data/proyectos.yml cap16_proyecto_final/_data/proyectos.yml</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Después construye la carpeta 16 y busca la insignia:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>cd cap16_proyecto_final</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>bundle exec jekyll build</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Select-String -Path _site/proyectos/index.html -Pattern 'En curso'</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd cap16_proyecto_final</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>bundle exec jekyll build</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>grep -n 'En curso' _site/proyectos/index.html</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> el primer comando lista <b>5 archivos</b> (57 inserciones y 4 eliminaciones, medido aquí): <code>LISTA.md</code>, <code>README.md</code>, <code>_config.yml</code> (una línea, <code>LISTA.md</code> en <code>exclude</code>), <code>_data/proyectos.yml</code> (8 líneas) y la imagen <code>aves-del-paramo-600.webp</code>. Ninguno es un layout, un include o un estilo. El segundo muestra las ocho líneas de la entrada nueva. Al construir, <code>_site/proyectos/index.html</code> tiene cuatro tarjetas, y una línea con «En curso». <code>git diff --no-index</code> termina con código 1 cuando hay diferencias: no es un error.</p></div><div class="ml"><b>En la práctica</b><p>El sitio donde está este curso pasa la prueba cada vez que agrega un curso a su índice: el commit toca un solo archivo, <code>_data/catalogo.yml</code>, con unas pocas líneas, y ninguna plantilla. Sale de la misma idea del proyecto final: los contenidos que se repiten son datos, y los datos entran por un solo lugar. Es la diferencia entre un sitio que cada mes pide una tarde de trabajo y uno que, al cabo de años, sigue pidiendo un minuto por cambio. Este sitio lo hace desde 2015 con la construcción clásica de GitHub Pages; el tuyo, con Actions, lo hará igual.</p></div></section>
+<section><h2>Lo que te llevas</h2><div class="prose"><p><b>Un sitio que crece sin que crezca el trabajo de mantenerlo.</b> El proyecto final junta todo el curso en una lista que se puede comprobar: estructura sin copias, contenido en datos y colecciones, publicación con revisiones antes de publicar, analítica solo en producción, instrucciones y prompts versionados. Se construye pedido por pedido (un pedido, un diff, una revisión) y se publica con Actions, que construye, revisa y despliega. La prueba de que funciona es agregar la página cincuenta: una entrada de datos y una imagen, y el sitio la muestra sin tocar ninguna plantilla. Si hace falta editar plantillas para agregar contenido, algo está mal organizado y se corrige.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué dice la prueba de la página cincuenta?</summary><p>Que agregar una página nueva (contenido) no debe obligar a tocar ninguna plantilla ni las páginas existentes. En el portafolio, «Aves del páramo» se agregó con una entrada en <code>_data/proyectos.yml</code> y una imagen.</p></details><details><summary>Un cambio a <code>pages.yml</code> falla en el paso de <code>htmlproofer</code>. ¿Qué pasa con el sitio en línea?</summary><p>Nada: el trabajo <code>construir</code> termina en rojo, <code>publicar</code> no corre y la página sigue siendo la versión anterior.</p></details><details><summary>¿Por qué se usa GitHub Actions y no la construcción clásica de Pages en este proyecto?</summary><p>Porque la clásica usa la versión de Jekyll que fija GitHub (3.10.0 cuando se consultó <code>pages.github.com/versions.json</code>), y el proyecto usa Jekyll 4.4. Con Actions la versión es la que pones en el <code>Gemfile</code>.</p></details><details><summary>¿Qué dos comandos separados comprueban la regla de la analítica?</summary><p>Construir sin <code>JEKYLL_ENV=production</code> y buscar el marcador, que no debe aparecer en ninguna página; y construir con él y buscarlo, que debe aparecer en todas.</p></details><details><summary>¿Por qué se construye con el asistente «pedido por pedido» y no con un único pedido grande?</summary><p>Porque cada pedido deja un diff pequeño que se puede revisar, comprobar y revertir solo; si algo sale mal, el error tiene un único pedido como sospechoso.</p></details><details><summary>Para agregar un proyecto tienes que editar <code>proyectos.html</code>. ¿Qué indica?</summary><p>Un olor: el contenido está donde no debe (HTML a mano en lugar de un dato) o a la plantilla le falta un parámetro. Se corrige antes de seguir, con el detector del capítulo 12.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es un entorno de despliegue (<i>environment</i>) de GitHub y para qué sirve la línea <code>environment: github-pages</code> de <code>pages.yml</code>?<small>Pista: busca «GitHub Actions environments deployment protection rules».</small></li><li>¿Qué es un <i>pull request</i> de Dependabot y cómo se decide si aceptarlo?<small>Pista: busca «Dependabot version updates pull request review».</small></li><li>¿Qué cambia en un sitio cuando pasa de cincuenta páginas a cinco mil, y qué otras herramientas (Hugo, Eleventy) se diseñaron pensando en eso?<small>Pista: busca «static site generator build time large sites».</small></li><li>¿Qué es la caché de la red de distribución de contenido (CDN) que usa GitHub Pages y por qué un cambio puede tardar unos minutos en verse?<small>Pista: busca «GitHub Pages CDN cache max-age».</small></li><li>¿Qué licencia pondrías al código y al contenido de tu portafolio, y en qué se diferencian?<small>Pista: busca «Creative Commons vs MIT license content code».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://docs.github.com/en/pages" target="_blank" rel="noopener">GitHub Pages: documentación <small>publicar con una rama o con Actions, dominio propio y HTTPS, en inglés</small></a><a class="vid" href="https://pages.github.com/versions.json" target="_blank" rel="noopener">Versiones de las dependencias de GitHub Pages <small>qué versión de Jekyll y de cada complemento usa la construcción clásica</small></a><a class="vid" href="https://jekyllrb.com/docs/" target="_blank" rel="noopener">Jekyll: documentación <small>la referencia oficial, en inglés</small></a><a class="vid" href="https://github.com/gjtorikian/html-proofer" target="_blank" rel="noopener">html-proofer <small>el revisor de enlaces y HTML, en inglés</small></a><a class="vid" href="https://github.com/GoogleChrome/lighthouse-ci" target="_blank" rel="noopener">Lighthouse CI <small>medir accesibilidad, SEO y rendimiento en cada pull request, en inglés</small></a><a class="vid" href="https://aaramirez.github.io/aplicaciones-web/temario.html" target="_blank" rel="noopener">Aplicaciones web: cuándo un sitio estático no alcanza <small>el siguiente paso si necesitas cuentas de usuario, pagos o datos que cambian a cada rato</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="16-lab-1"]');
+  if(!raiz)return;
+  const $=s=>raiz.querySelector(s);
+  // [id, grupo, texto, comando o dónde se mira, bloquea]
+  const L=[
+    ['e1','Estructura','<code>jekyll build</code> termina sin errores ni advertencias','bundle exec jekyll build',1],
+    ['e2','Estructura','Un solo <code>_layouts/base.html</code>; los demás heredan de él','grep -rn "layout: base" _layouts',1],
+    ['e3','Estructura','El menú vive solo en <code>_data/menu.yml</code>','mirar cabecera.html y el diff',1],
+    ['e4','Estructura','Los proyectos salen de <code>_data/proyectos.yml</code>','grep -rn \'class="tarjeta"\' --include=*.html .',1],
+    ['e5','Estructura','Sin estilos en línea ni <code>&lt;style&gt;</code>','grep -rn \'style="\' --include=*.html .',1],
+    ['e6','Estructura','Todo enlace y recurso interno usa <code>relative_url</code>','grep -rn \'href="/\' --include=*.html .',1],
+    ['c1','Contenido','Al menos tres artículos y <code>/blog/pagina2/</code> existe','ls _site/blog/pagina2',0],
+    ['c2','Contenido','Los talleres tienen su página en <code>/talleres/&lt;nombre&gt;/</code>','ls _site/talleres',0],
+    ['c3','Contenido','«Aves del páramo» sale con la insignia «En curso»','abrir /proyectos/',0],
+    ['c4','Contenido','Agregar la página cincuenta no obligó a tocar plantillas','git diff --stat',0],
+    ['p1','Publicación','<code>url</code>, <code>baseurl</code> y <code>CNAME</code> coinciden con la dirección final','mirar _config.yml y CNAME',1],
+    ['p2','Publicación','<code>pages.yml</code> construye, revisa con html-proofer y publica','abrir .github/workflows/pages.yml',1],
+    ['p3','Publicación','En Settings, Pages, la fuente es «GitHub Actions»','mirar en GitHub',1],
+    ['p4','Publicación','Hay <code>sitemap.xml</code> y <code>feed.xml</code> en <code>_site</code>','ls _site',1],
+    ['r1','Revisiones','<code>htmlproofer</code> pasa','bundle exec htmlproofer ./_site --disable-external=true',1],
+    ['r2','Revisiones','Lighthouse CI corre en cada pull request','abrir .github/workflows/lighthouse.yml',0],
+    ['r3','Revisiones','Dependabot vigila <code>bundler</code> y <code>github-actions</code>','abrir .github/dependabot.yml',0],
+    ['a1','Analítica y privacidad','Sin <code>JEKYLL_ENV=production</code> no hay ningún script de analítica','grep -rl "GTM-" _site',1],
+    ['a2','Analítica y privacidad','Con producción aparece en todas las páginas (marcador <code>GTM-XXXXXXX</code>)','JEKYLL_ENV=production jekyll build + grep',1],
+    ['a3','Analítica y privacidad','<code>/privacidad/</code> existe y está enlazada desde el pie','abrir /privacidad/',1],
+    ['i1','Instrucciones y prompts','<code>AGENTS.md</code> con estructura, convenciones, comandos y reglas','abrir AGENTS.md',0],
+    ['i2','Instrucciones y prompts','<code>CLAUDE.md</code> importa <code>AGENTS.md</code>','cat CLAUDE.md',0],
+    ['i3','Instrucciones y prompts','<code>prompts/README.md</code> lista los pedidos del sitio','abrir prompts/README.md',0]
+  ];
+  const PRE={
+    vacio:[],
+    final:L.map(x=>x[0]),
+    desorden:['e1','c1','c2','p1','p2','p3','p4','r1','r2','r3','a1','a3']
+  };
+  const marcado={};L.forEach(x=>marcado[x[0]]=false);
+  const grupos=[];L.forEach(x=>{if(!grupos.includes(x[1]))grupos.push(x[1]);});
+  const grid=$('#j16a-grid');
+  grupos.forEach(g=>{
+    const d=document.createElement('div');d.className='j16a-grupo';
+    d.innerHTML='<h4><span>'+g+'</span><span data-cuenta></span></h4>'+L.filter(x=>x[1]===g).map(x=>'<label class="j16a-it" data-id="'+x[0]+'"><input type="checkbox" data-id="'+x[0]+'"><span class="j16a-t">'+x[2]+(x[4]?'<span class="j16a-b">para publicar</span>':'')+'</span><code>'+x[3].replace(/</g,'&lt;')+'</code></label>').join('');
+    d.dataset.g=g;grid.appendChild(d);
+  });
+  function pintar(){
+    const total=L.length,hechos=L.filter(x=>marcado[x[0]]).length;
+    $('#j16a-bar').style.width=(100*hechos/total)+'%';
+    $('#j16a-n').textContent=hechos+' de '+total+' puntos marcados';
+    grupos.forEach(g=>{
+      const it=L.filter(x=>x[1]===g);
+      grid.querySelector('[data-g="'+g+'"] [data-cuenta]').textContent=it.filter(x=>marcado[x[0]]).length+'/'+it.length;
+    });
+    L.forEach(x=>{
+      const l=grid.querySelector('label[data-id="'+x[0]+'"]');
+      l.querySelector('input').checked=marcado[x[0]];
+      l.classList.toggle('j16a-falta',!marcado[x[0]]&&x[4]===1);
+    });
+    const faltaPub=L.filter(x=>x[4]&&!marcado[x[0]]),faltaMan=L.filter(x=>!x[4]&&!marcado[x[0]]);
+    const est=$('#j16a-estado');
+    if(!faltaPub.length){est.className='j16a-estado j16a-si';est.textContent=faltaMan.length?'Listo para publicar. Faltan '+faltaMan.length+' puntos para mantenerlo sano.':'Listo para publicar y para mantener.';}
+    else{est.className='j16a-estado j16a-no';est.textContent='Todavía no: faltan '+faltaPub.length+' puntos para publicar.';}
+    let m='';
+    if(faltaPub.length){
+      m+='<b>Falta para publicar</b>: '+faltaPub.slice(0,4).map(x=>x[2]).join('; ')+(faltaPub.length>4?'; y '+(faltaPub.length-4)+' más':'')+'. ';
+      m+='Empieza por el primero: '+'<code>'+faltaPub[0][3].replace(/</g,'&lt;')+'</code>. ';
+    }
+    if(faltaMan.length)m+='<b>Para mantener</b> faltan '+faltaMan.length+' ('+[...new Set(faltaMan.map(x=>x[1]))].join(', ')+'). ';
+    if(!faltaPub.length&&!faltaMan.length)m+='El sitio crece sin que crezca el trabajo de mantenerlo: cada punto tiene su comando o su página. ';
+    $('#j16a-out').innerHTML=m;
+  }
+  grid.addEventListener('change',ev=>{const c=ev.target;if(!c.matches('input'))return;marcado[c.dataset.id]=c.checked;raiz.querySelectorAll('#j16a-pre button').forEach(b=>b.setAttribute('aria-pressed','false'));pintar();});
+  $('#j16a-pre').addEventListener('click',ev=>{
+    const b=ev.target.closest('button');if(!b)return;const ids=PRE[b.dataset.v];
+    L.forEach(x=>marcado[x[0]]=ids.includes(x[0]));
+    raiz.querySelectorAll('#j16a-pre button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));pintar();
+  });
+  pintar();
+})();
+</script>
+</body>
+</html>

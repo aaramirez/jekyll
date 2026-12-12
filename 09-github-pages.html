@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GitHub Pages · Sitios con Jekyll y GitHub Pages · Sitios con Jekyll y GitHub Pages</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Cómo se hace un sitio estático con Jekyll, cómo se publica gratis en GitHub Pages y qué pedirle a un asistente de IA para que genere páginas con una estructura que se pueda mantener.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="github-pages">
+<header class="topbar"><a class="brand" href="index.html">Sitios con <b>Jekyll</b></a><span class="eyebrow">Curso visual e interactivo · Desarrollo de software</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 09 DE 16</span><h1>Publicar en GitHub Pages</h1><p class="lede">Tu portafolio ya se ve bien en localhost:4000, pero nadie más lo puede abrir. Este capítulo lo publica gratis y hace que cada push al repositorio lo vuelva a publicar. Primero, las dos clases de sitio de GitHub Pages: de usuario y de proyecto. Después, las dos formas de construirlo: la clásica, que lo hace GitHub con sus propias versiones, y la de GitHub Actions, que lo hace un flujo tuyo con cualquier versión. Al final, el error que más se repite, las rutas que se rompen cuando el sitio vive en una subcarpeta, y el archivo vacío que apaga Jekyll.</p><p class="descargas"><a href="09-github-pages.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><div class="prose"><p>Hasta aquí, el sitio de Rocío vive en una carpeta de su computador. Con <code>bundle exec jekyll serve</code> lo ve ella, en <code>http://localhost:4000</code>, y nadie más. (<b>Bundler</b>, el gestor de las gemas de Ruby, es quien arranca Jekyll con las versiones que dice el <code>Gemfile</code>.) Publicar es dejar que otro computador, siempre encendido, construya el sitio y lo entregue a quien lo pida. Y lo ideal es que cada <b>push</b> (<i>push</i>, «empujar»: enviar a GitHub los cambios que guardaste con Git) lo publique de nuevo.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en la imprenta de un barrio. Tú llevas el original (tu texto, tus plantillas, tus datos); la imprenta lo convierte en folletos (el HTML) y los pone en el mostrador. Hay dos formas de trabajar con ella. En la primera, dejas el original y la imprenta usa su máquina de siempre, la que tiene, con las tintas que tiene: es barata y no preguntas nada, pero no puedes pedirle una tinta especial. En la segunda, le dejas tus propias instrucciones escritas («usa esta máquina, esta tinta, esta revisión») y ella las sigue. GitHub Pages es esa imprenta, y las dos formas son las dos construcciones de este capítulo.</p></div><div class="prose"><p>La carpeta de este capítulo es <code>cap09_github_pages/</code>. Respecto de <code>cap08_estilos/</code>, agrega tres cosas: un <code>Gemfile</code> con Jekyll 4.4 y los complementos que usará el sitio, un flujo en <code>.github/workflows/pages.yml</code> que construye y publica, y la <code>url</code> final de github.io en <code>_config.yml</code>.</p><p><b>Publicar exige una cuenta gratuita de GitHub.</b> Con ella, GitHub Pages publica los repositorios públicos sin costo. Todo lo que está en el repositorio, incluido el código fuente, lo puede leer cualquiera: nunca subas nada privado. Las prácticas de este capítulo que no necesitan cuenta (leer las versiones de GitHub, construir con otra <code>baseurl</code>, mirar el historial de un repositorio ajeno) están marcadas; la publicación en sí, sí la necesita.</p></div></section>
+<section><h2>Sitio de usuario (<code>usuario.github.io</code>) y sitio de proyecto (<code>/proyecto/</code>)</h2><div class="prose"><p><b>GitHub Pages</b> es el servicio de GitHub que publica como sitio web los archivos de un repositorio. Hay dos clases de sitio, y la diferencia importa más de lo que parece, porque decide en qué dirección vive el tuyo.</p><p>Un <b>sitio de usuario</b> (<i>user site</i>) es el sitio principal de una cuenta. Su repositorio se llama exactamente <code>&lt;usuario&gt;.github.io</code>, y vive en <code>https://&lt;usuario&gt;.github.io/</code>: sin subcarpeta, en la raíz del dominio. Cada cuenta tiene uno solo. El de Rocío sería el repositorio <code>rocio-andrade-ejemplo.github.io</code> y la dirección <code>https://rocio-andrade-ejemplo.github.io/</code>. (Ese usuario de GitHub no existe: es el ejemplo del curso.)</p><p>Un <b>sitio de proyecto</b> (<i>project site</i>) es el de un repositorio cualquiera, con el nombre que quieras. Vive en una subcarpeta con el nombre del repositorio: <code>https://&lt;usuario&gt;.github.io/&lt;repositorio&gt;/</code>. Cada repositorio puede tener uno. Si Rocío guarda un segundo sitio en un repositorio llamado <code>portafolio</code>, queda en <code>https://rocio-andrade-ejemplo.github.io/portafolio/</code>.</p><div class="tbl"><table><thead><tr><th></th><th>Sitio de usuario</th><th>Sitio de proyecto</th></tr></thead><tbody><tr><td>Nombre del repositorio</td><td><code>rocio-andrade-ejemplo.github.io</code></td><td>el que quieras, por ejemplo <code>portafolio</code></td></tr><tr><td>Dirección</td><td><code>https://rocio-andrade-ejemplo.github.io/</code></td><td><code>https://rocio-andrade-ejemplo.github.io/portafolio/</code></td></tr><tr><td><code>baseurl</code> en <code>_config.yml</code></td><td><code>""</code> (vacío)</td><td><code>"/portafolio"</code></td></tr><tr><td>Cuántos por cuenta</td><td>uno</td><td>uno por repositorio</td></tr></tbody></table></div><p>La última fila de la tabla es la que va a dar problemas más adelante. Por ahora, quédate con esto: <b>en un sitio de proyecto, todas las direcciones del sitio empiezan con el nombre del repositorio</b>.</p></div><figure class="fig fig-comparacion" id="09-diagrama-1"><div class="lienzo"><svg viewBox="0 0 860 400" style="min-width:720px" role="img" aria-label="Usuario o proyecto: dos formas de dirección. A la izquierda, el sitio de usuario: el repositorio rocio-andrade-ejemplo.github.io se publica en https://rocio-andrade-ejemplo.github.io/ con baseurl vacía y la ruta de plantilla sale como /assets/css/estilos.css. A la derecha, el sitio de proyecto: el repositorio portafolio se publica en https://rocio-andrade-ejemplo.github.io/portafolio/ con baseurl /portafolio y la ruta sale como /portafolio/assets/css/estilos.css. Los dos comparten el dominio rocio-andrade-ejemplo.github.io.">
+<defs>
+<marker id="f09d1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="f09d1-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker>
+<marker id="f09d1-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker>
+<marker id="f09d1-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker>
+</defs>
+<rect x="20" y="14" width="400" height="36" rx="8" class="c-apl"/>
+<text x="220" y="38" class="t t-b k-apl" text-anchor="middle">Sitio de usuario</text>
+<text x="30" y="76" class="t t-xs t-m">REPOSITORIO</text>
+<rect x="30" y="82" width="380" height="34" rx="8" class="caja"/>
+<text x="220.0" y="103.0" class="t t-s t-mono" text-anchor="middle">rocio-andrade-ejemplo.github.io</text>
+<path d="M220 118V148" class="ln" marker-end="url(#f09d1-a)"/>
+<text x="30" y="166" class="t t-xs t-m">DIRECCIÓN QUE VE LA PERSONA</text>
+<rect x="30" y="172" width="380" height="34" rx="8" class="caja"/>
+<text x="220.0" y="193.0" class="t t-s t-mono" text-anchor="middle">https://rocio-andrade-ejemplo.github.io/</text>
+<text x="30" y="224" class="t t-xs t-m">EN _config.yml</text>
+<rect x="30" y="230" width="380" height="34" rx="8" class="caja"/>
+<text x="220.0" y="251.0" class="t t-s t-mono" text-anchor="middle">baseurl: ""</text>
+<text x="30" y="282" class="t t-xs t-m">LO QUE ESCRIBE relative_url PARA estilos.css</text>
+<rect x="30" y="288" width="380" height="34" rx="8" class="caja" style="stroke:var(--good);fill:var(--good-soft)"/>
+<text x="220.0" y="309.0" class="t t-s t-mono" text-anchor="middle">/assets/css/estilos.css</text>
+<rect x="440" y="14" width="400" height="36" rx="8" class="c-tra"/>
+<text x="640" y="38" class="t t-b k-tra" text-anchor="middle">Sitio de proyecto</text>
+<text x="450" y="76" class="t t-xs t-m">REPOSITORIO</text>
+<rect x="450" y="82" width="380" height="34" rx="8" class="caja"/>
+<text x="640.0" y="103.0" class="t t-s t-mono" text-anchor="middle">portafolio</text>
+<path d="M640 118V148" class="ln" marker-end="url(#f09d1-a)"/>
+<text x="450" y="166" class="t t-xs t-m">DIRECCIÓN QUE VE LA PERSONA</text>
+<rect x="450" y="172" width="380" height="34" rx="8" class="caja"/>
+<text x="640.0" y="193.0" class="t t-s t-mono" text-anchor="middle">https://rocio-andrade-ejemplo.github.io/portafolio/</text>
+<text x="450" y="224" class="t t-xs t-m">EN _config.yml</text>
+<rect x="450" y="230" width="380" height="34" rx="8" class="caja"/>
+<text x="640.0" y="251.0" class="t t-s t-mono" text-anchor="middle">baseurl: "/portafolio"</text>
+<text x="450" y="282" class="t t-xs t-m">LO QUE ESCRIBE relative_url PARA estilos.css</text>
+<rect x="450" y="288" width="380" height="34" rx="8" class="caja" style="stroke:var(--good);fill:var(--good-soft)"/>
+<text x="640.0" y="309.0" class="t t-s t-mono" text-anchor="middle">/portafolio/assets/css/estilos.css</text>
+<rect x="20" y="342" width="820" height="44" rx="8" class="caja" style="stroke-dasharray:4 4"/>
+<text x="430" y="369" class="t t-s" text-anchor="middle">Los dos cuelgan del mismo dominio: el de proyecto vive dentro de la dirección del de usuario.</text>
+</svg></div><figcaption><b>Usuario o proyecto: dos formas de dirección.</b> Dos columnas. A la izquierda, el sitio de usuario: el repositorio <code>rocio-andrade-ejemplo.github.io</code> se publica en la raíz, <code>https://rocio-andrade-ejemplo.github.io/</code>, y su <code>baseurl</code> es vacía. A la derecha, el sitio de proyecto: el repositorio <code>portafolio</code> se publica en una subcarpeta, <code>https://rocio-andrade-ejemplo.github.io/portafolio/</code>, y su <code>baseurl</code> es <code>/portafolio</code>. Una franja inferior muestra que los dos comparten el mismo dominio <code>rocio-andrade-ejemplo.github.io</code>: el de proyecto «cuelga» del de usuario.</figcaption></figure></section>
+<section><h2>La construcción clásica: rama, carpeta y los complementos permitidos</h2><div class="prose"><p>En la <b>construcción clásica</b> (<i>classic build</i>, o publicar «desde una rama»), tú solo subes el código fuente del sitio, tal como está en tu carpeta, y GitHub ejecuta Jekyll por ti. Se activa en el repositorio, en «Settings», en la barra lateral «Pages», en «Build and deployment», en «Source»: eliges <b>Deploy from a branch</b>, escoges la rama (por ejemplo <code>main</code>) y la carpeta (<code>/ (root)</code> o <code>/docs</code>), y pulsas «Save». Desde ese momento, cada push a esa rama construye y publica.</p><p>Es lo más corto que hay: no escribes ningún flujo. Pero la construcción clásica tiene una condición que conviene entender: <b>GitHub usa sus propias versiones</b>, no las tuyas.</p><p>GitHub publica la lista de lo que usa en <code>https://pages.github.com/versions.json</code>. El 12 de diciembre de 2026 decía, entre otras cosas, que la construcción clásica usa Jekyll 3.10.0, kramdown 2.4.0, Liquid 4.0.4 y Ruby 3.3.4 (<i>Ruby</i>, el lenguaje de programación en el que está escrito Jekyll), y que el convertidor de <b>Sass</b> (<i>Syntactically Awesome Style Sheets</i>, el lenguaje de estilos que se convierte en CSS, del capítulo 8) es <code>jekyll-sass-converter</code> 1.5.2. Compara con lo que usa este curso en tu computador: Jekyll 4.4.1, con <code>jekyll-sass-converter</code> 3.0.0. Son versiones distintas de Jekyll, y un sitio hecho con Jekyll 4 puede construirse bien en tu computador y fallar (o verse distinto) en la construcción clásica. Un ejemplo concreto es el Sass del capítulo 8: los parciales de Rocío se cargan con <code>@use</code>, y el convertidor de la construcción clásica usa Sass 3.7.4 (la entrada <code>sass</code> de <code>versions.json</code>), una versión anterior a <code>@use</code>. Ese sitio, tal cual, no se podría construir con la forma clásica sin reescribir sus estilos. Lo que pongas en tu <code>Gemfile</code> no cambia esas versiones: en esta construcción, GitHub no lee tu <code>Gemfile</code> para elegirlas. (Para reproducir la construcción clásica en local, el capítulo 2 explicó la gema <code>github-pages</code>, que fija las mismas versiones que GitHub.)</p><p>Con los <b>complementos</b> (<i>plugins</i>) pasa lo mismo. Jekyll puede extenderse con complementos, pero la construcción clásica se ejecuta en modo seguro (<code>safe: true</code>, un ajuste que no puedes cambiar) y solo carga una lista cerrada:</p><ul><li><b>Siempre activos</b>, que no puedes apagar: <code>jekyll-coffeescript</code>, <code>jekyll-default-layout</code>, <code>jekyll-gist</code>, <code>jekyll-github-metadata</code>, <code>jekyll-optional-front-matter</code>, <code>jekyll-paginate</code>, <code>jekyll-readme-index</code>, <code>jekyll-titles-from-headings</code> y <code>jekyll-relative-links</code>.</li><li><b>Permitidos, pero hay que activarlos</b> en el <code>plugins:</code> de <code>_config.yml</code>: los demás de <code>versions.json</code>, como <code>jekyll-feed</code>, <code>jekyll-seo-tag</code>, <code>jekyll-sitemap</code>, <code>jekyll-redirect-from</code> y <code>jekyll-remote-theme</code>.</li><li><b>Todo lo demás no existe</b>: ni un complemento de otra persona ni uno que escribas tú en <code>_plugins/</code>. La documentación de GitHub lo dice sin rodeos: GitHub Pages no puede construir sitios con complementos que no están en la lista.</li></ul><p>Mira lo que eso significa para Rocío. Su sitio usa <code>jekyll-paginate</code> (siempre activo), y desde el capítulo 10 usará <code>jekyll-feed</code>, <code>jekyll-seo-tag</code> y <code>jekyll-sitemap</code> (permitidos). Todo cabe en la construcción clásica. Pero si algún día quiere archivos por categoría con <code>jekyll-archives</code>, que no está en la lista, tendrá que cambiar de construcción.</p><p>Una cosa más, que se ve en el caso real del final del capítulo: aunque no escribas ningún flujo, una construcción clásica <b>también corre en GitHub Actions</b>. En la pestaña «Actions» de un repositorio que publica desde una rama aparece una ejecución llamada «pages build and deployment» por cada push. Tú no la configuras; GitHub la pone.</p></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Las versiones que usa GitHub, contra las tuyas</h3></div><p>Vas a leer la lista oficial de lo que usa la construcción clásica y a compararla con lo que tienes instalado. No necesitas cuenta.</p><ol class="steps"><li><span>Abre <code>https://pages.github.com/versions.json</code>. Es un archivo de datos: los nombres a la izquierda, las versiones a la derecha.</span></li><li><span>Busca <code>jekyll</code>, <code>kramdown</code>, <code>ruby</code>, <code>jekyll-sass-converter</code>, <code>sass</code> y <code>jekyll-seo-tag</code>, y anota cada versión.</span></li><li><span>Busca los complementos que empiezan con <code>jekyll-</code> y mira si están <code>jekyll-feed</code>, <code>jekyll-sitemap</code> y <code>jekyll-paginate</code>. Busca <code>jekyll-archives</code> y <code>jekyll-toc</code>.</span></li><li><span>Este último paso no es del navegador: abre una terminal, entra en <code>cap09_github_pages/</code>, corre <code>bundle exec jekyll -v</code> y <code>bundle list</code> y compara.</span></li></ol><p><b>Qué observar:</b> el 12 de diciembre de 2026, <code>versions.json</code> decía <code>jekyll</code> 3.10.0, <code>sass</code> 3.7.4 y <code>jekyll-seo-tag</code> 2.8.0; en esta máquina, el sitio de ejemplo se construyó con Jekyll 4.4.1 y <code>jekyll-seo-tag</code> 2.9.1. <code>jekyll-archives</code> y <code>jekyll-toc</code> no aparecen: un sitio que los use no se puede construir con la forma clásica. La lista cambia con el tiempo (el archivo trae la fecha de su última modificación): si hoy ves otras versiones, eso también es un resultado.</p></div></section>
+<section><h2>Construir con GitHub Actions: cualquier versión y cualquier complemento</h2><div class="prose"><p>La otra forma de publicar es <b>construir con GitHub Actions</b>. <b>GitHub Actions</b> es el servicio de GitHub que ejecuta, en un computador alquilado por unos minutos, las instrucciones de un archivo que tú escribes en el repositorio. Para publicar un sitio, esas instrucciones son: baja el código, instala Ruby, construye con Jekyll y entrega el resultado a GitHub Pages. Como el computador es nuevo en cada ejecución y las instrucciones son tuyas, puedes usar la versión de Jekyll que quieras y los complementos que quieras. (La integración continua, que es este mismo mecanismo aplicado a revisar código, se explica en <a href="https://aaramirez.github.io/devops/03-integracion-continua.html" target="_blank" rel="noopener">«DevOps»</a>.)</p><p>Se activa en «Settings → Pages → Build and deployment → Source», eligiendo <b>GitHub Actions</b> en lugar de «Deploy from a branch». Después, un archivo <code>.github/workflows/pages.yml</code> en el repositorio dice qué hacer. Este es el de Rocío, <code>cap09_github_pages/.github/workflows/pages.yml</code>, en dos partes. La primera dice cuándo corre y con qué permisos:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">name: Publicar el sitio</span>
+<span class="ln"></span>
+<span class="ln">on:</span>
+<span class="ln">  push:</span>
+<span class="ln">    branches: [main]</span>
+<span class="ln">  workflow_dispatch:</span>
+<span class="ln"></span>
+<span class="ln">permissions:</span>
+<span class="ln">  contents: read</span>
+<span class="ln">  pages: write</span>
+<span class="ln">  id-token: write</span>
+<span class="ln"></span>
+<span class="ln">concurrency:</span>
+<span class="ln">  group: pages</span>
+<span class="ln">  cancel-in-progress: false</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><ul><li><code>on</code> es el disparador: cada push a <code>main</code>, y también el botón «Run workflow» de la pestaña Actions (<code>workflow_dispatch</code>).</li><li><code>permissions</code> es lo que el flujo puede hacer: leer el código, escribir en Pages y pedir un permiso de identidad (<code>id-token</code>) que <code>deploy-pages</code> usa para demostrar que el despliegue viene de este repositorio.</li><li><code>concurrency</code> evita que dos publicaciones corran a la vez. Con <code>cancel-in-progress: false</code>, GitHub deja terminar la ejecución que está en curso y conserva <b>una sola</b> pendiente por grupo: si llegan varios pushes seguidos, las pendientes más viejas se cancelan y solo espera la más reciente. Así una publicación a medias nunca se interrumpe.</li></ul><p>La segunda parte son los dos <b>trabajos</b> (<i>jobs</i>): <code>construir</code>, que arma el sitio, y <code>publicar</code>, que lo entrega. Cada trabajo es una lista de <b>pasos</b> (<i>steps</i>), y cada paso usa una <b>acción</b> (<i>action</i>), una pieza reutilizable que alguien ya escribió, o corre un comando:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">jobs:</span>
+<span class="ln">  construir:</span>
+<span class="ln">    runs-on: ubuntu-latest</span>
+<span class="ln">    steps:</span>
+<span class="ln">      - name: Descargar el código</span>
+<span class="ln">        uses: actions/checkout@v7</span>
+<span class="ln"></span>
+<span class="ln">      - name: Instalar Ruby y las gemas</span>
+<span class="ln">        uses: ruby/setup-ruby@v1</span>
+<span class="ln">        with:</span>
+<span class="ln">          ruby-version: "3.3"</span>
+<span class="ln">          bundler-cache: true</span>
+<span class="ln"></span>
+<span class="ln">      - name: Configurar Pages</span>
+<span class="ln">        id: pages</span>
+<span class="ln">        uses: actions/configure-pages@v6</span>
+<span class="ln"></span>
+<span class="ln">      - name: Construir con Jekyll</span>
+<span class="ln">        run: bundle exec jekyll build --baseurl "${{ steps.pages.outputs.base_path }}"</span>
+<span class="ln">        env:</span>
+<span class="ln">          JEKYLL_ENV: production</span>
+<span class="ln"></span>
+<span class="ln">      - name: Subir el sitio construido</span>
+<span class="ln">        uses: actions/upload-pages-artifact@v5</span>
+<span class="ln"></span>
+<span class="ln">  publicar:</span>
+<span class="ln">    needs: construir</span>
+<span class="ln">    runs-on: ubuntu-latest</span>
+<span class="ln">    environment:</span>
+<span class="ln">      name: github-pages</span>
+<span class="ln">      url: ${{ steps.despliegue.outputs.page_url }}</span>
+<span class="ln">    steps:</span>
+<span class="ln">      - name: Publicar en GitHub Pages</span>
+<span class="ln">        id: despliegue</span>
+<span class="ln">        uses: actions/deploy-pages@v5</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 35 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Lee los pasos de <code>construir</code> como una receta:</p><ol class="steps"><li><span><b><code>actions/checkout</code></b> baja el código del repositorio al computador de la ejecución.</span></li><li><span><b><code>ruby/setup-ruby</code></b> instala Ruby 3.3 y, con <code>bundler-cache: true</code>, instala las gemas del <code>Gemfile.lock</code> y las guarda para la próxima vez: por eso la segunda ejecución es más rápida.</span></li><li><span><b><code>actions/configure-pages</code></b> le pregunta a GitHub dónde vivirá el sitio y entrega, entre otros datos, <code>base_path</code>: vacío en un sitio de usuario, <code>/portafolio</code> en uno de proyecto.</span></li><li><span><b><code>bundle exec jekyll build</code></b> construye el sitio, con dos detalles. Pasa <code>--baseurl</code> con ese <code>base_path</code>, para que el mismo flujo sirva sin tocar <code>_config.yml</code> en un sitio de usuario o de proyecto. Y fija <code>JEKYLL_ENV=production</code>, la variable que enciende la analítica del capítulo 10 (en tu computador no se carga).</span></li><li><span><b><code>actions/upload-pages-artifact</code></b> empaqueta la carpeta <code>_site/</code> como un <b>artefacto</b> (<i>artifact</i>): un archivo comprimido que el siguiente trabajo recibe.</span></li></ol><p>Y <code>publicar</code> tiene un solo paso: <b><code>actions/deploy-pages</code></b> toma el artefacto y lo entrega a GitHub Pages. <code>needs: construir</code> obliga a que no empiece si <code>construir</code> falló, así que <b>un sitio que no construye nunca se publica</b>. Esa idea, que un paso previo pueda detener la publicación, es la que el capítulo 11 aprovecha para revisar enlaces antes de entregar.</p></div><figure class="fig fig-comparacion" id="09-diagrama-2"><div class="lienzo"><svg viewBox="0 0 860 560" style="min-width:720px" role="img" aria-label="Dos formas de construir. Desde una rama (clásica): tu push llega a la rama, GitHub construye con sus versiones fijas, Jekyll 3.10.0 el 12 de diciembre de 2026, y solo con complementos de su lista; sale la página. Con GitHub Actions: tu push llega a la rama, el flujo pages.yml instala Ruby con tu Gemfile, Jekyll 4.4.1, construye y revisa, sube el artefacto de la carpeta _site y lo despliega; sale la página. Debajo, una comparación: las versiones las fija GitHub o las eliges tú, los complementos son una lista cerrada o cualquiera, la clásica no pide archivos extra y Actions pide pages.yml y un Gemfile.lock con plataforma Linux, y solo con Actions se pueden agregar revisiones antes de publicar.">
+<defs>
+<marker id="f09d2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="f09d2-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker>
+<marker id="f09d2-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker>
+<marker id="f09d2-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker>
+</defs>
+<rect x="20" y="14" width="400" height="36" rx="8" class="c-apl"/>
+<text x="220" y="38" class="t t-b k-apl" text-anchor="middle">Desde una rama (clásica)</text>
+<rect x="440" y="14" width="400" height="36" rx="8" class="c-tra"/>
+<text x="640" y="38" class="t t-b k-tra" text-anchor="middle">Con GitHub Actions</text>
+<rect x="90" y="70" width="260" height="40" rx="8" class="caja"/>
+<text x="220.0" y="94.0" class="t t-s" text-anchor="middle">git push a la rama</text>
+<path d="M220 110V144" class="ln" marker-end="url(#f09d2-a)"/>
+<rect x="90" y="146" width="260" height="50" rx="8" class="caja"/>
+<text x="220.0" y="167.5" class="t t-s" text-anchor="middle">GitHub construye con Jekyll 3.10.0</text>
+<text x="220.0" y="182.5" class="t t-s" text-anchor="middle">(12/12/2026, sus versiones)</text>
+<path d="M220 196V230" class="ln" marker-end="url(#f09d2-a)"/>
+<rect x="90" y="232" width="260" height="50" rx="8" class="caja"/>
+<text x="220.0" y="253.5" class="t t-s" text-anchor="middle">Solo con complementos</text>
+<text x="220.0" y="268.5" class="t t-s" text-anchor="middle">de la lista de GitHub</text>
+<path d="M220 282V316" class="ln" marker-end="url(#f09d2-a)"/>
+<rect x="90" y="318" width="260" height="40" rx="8" class="caja" style="stroke:var(--good);fill:var(--good-soft)"/>
+<text x="220.0" y="342.0" class="t t-s" text-anchor="middle">Página en línea</text>
+<rect x="510" y="70" width="260" height="34" rx="8" class="caja"/>
+<text x="640.0" y="91.0" class="t t-s" text-anchor="middle">git push a la rama</text>
+<path d="M640 104V120" class="ln" marker-end="url(#f09d2-a)"/>
+<rect x="510" y="122" width="260" height="34" rx="8" class="caja"/>
+<text x="640.0" y="143.0" class="t t-s" text-anchor="middle">pages.yml se ejecuta</text>
+<path d="M640 156V172" class="ln" marker-end="url(#f09d2-a)"/>
+<rect x="510" y="174" width="260" height="34" rx="8" class="caja"/>
+<text x="640.0" y="195.0" class="t t-s" text-anchor="middle">Ruby y tu Gemfile (Jekyll 4.4.1)</text>
+<path d="M640 208V224" class="ln" marker-end="url(#f09d2-a)"/>
+<rect x="510" y="226" width="260" height="34" rx="8" class="caja"/>
+<text x="640.0" y="247.0" class="t t-s" text-anchor="middle">jekyll build y revisiones</text>
+<path d="M640 260V276" class="ln" marker-end="url(#f09d2-a)"/>
+<rect x="510" y="278" width="260" height="34" rx="8" class="caja"/>
+<text x="640.0" y="299.0" class="t t-s" text-anchor="middle">Sube _site/ y lo despliega</text>
+<path d="M640 312V328" class="ln" marker-end="url(#f09d2-a)"/>
+<rect x="510" y="330" width="260" height="34" rx="8" class="caja" style="stroke:var(--good);fill:var(--good-soft)"/>
+<text x="640.0" y="351.0" class="t t-s" text-anchor="middle">Página en línea</text>
+<path d="M430 60V380" class="ln" style="stroke:var(--line);stroke-dasharray:3 5"/>
+<path d="M14 386H846" class="ln" style="stroke:var(--line)"/>
+<text x="20" y="407" class="t t-s t-b">Versiones</text>
+<text x="220" y="407" class="t t-s">las fija GitHub</text>
+<text x="540" y="407" class="t t-s">las eliges tú</text>
+<path d="M14 422H846" class="ln" style="stroke:var(--line)"/>
+<text x="20" y="443" class="t t-s t-b">Complementos</text>
+<text x="220" y="443" class="t t-s">solo la lista de GitHub</text>
+<text x="540" y="443" class="t t-s">los que quieras</text>
+<path d="M14 458H846" class="ln" style="stroke:var(--line)"/>
+<text x="20" y="479" class="t t-s t-b">Archivos extra</text>
+<text x="220" y="479" class="t t-s">ninguno</text>
+<text x="540" y="479" class="t t-s">pages.yml y Gemfile.lock con Linux</text>
+<path d="M14 494H846" class="ln" style="stroke:var(--line)"/>
+<text x="20" y="515" class="t t-s t-b">Revisiones</text>
+<text x="220" y="515" class="t t-s">no se pueden agregar</text>
+<text x="540" y="515" class="t t-s">se agregan como pasos</text>
+</svg></div><figcaption><b>Dos formas de construir.</b> Dos columnas, de izquierda a derecha, una por forma. «Desde una rama (clásica)»: tu push llega a la rama; GitHub construye con sus versiones fijas (Jekyll 3.10.0 el 12/12/2026) y solo los complementos de su lista; sale la página. A la derecha, «Con GitHub Actions»: tu push llega a la rama; un flujo <code>pages.yml</code> tuyo instala Ruby, usa tu <code>Gemfile</code> (Jekyll 4.4.1), construye con cualquier complemento, sube el artefacto y lo despliega; sale la página. Debajo, filas de comparación: quién elige las versiones (GitHub / tú), complementos (lista cerrada / cualquiera), archivos extra (ninguno / <code>pages.yml</code> y <code>Gemfile.lock</code> con plataforma Linux), pasos extra como revisar enlaces (no se pueden / se agregan al flujo).</figcaption></figure><div class="prose"><p>Dos detalles para que el flujo funcione a la primera. El <code>Gemfile.lock</code>, que registra las versiones exactas de cada gema, se genera en tu computador, y en Windows solo anota gemas para Windows. El computador de la ejecución es Linux, así que hay que agregar esa plataforma una sola vez y guardar el cambio:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>bundle lock --add-platform x86_64-linux</code><button type="button" class="copiar">Copiar</button></div></div></div><p>En <code>cap09_github_pages/Gemfile.lock</code> ya está hecho: las últimas líneas del archivo, bajo <code>PLATFORMS</code>, listan la plataforma <code>x86_64-linux</code>. Si lo olvidas, la ejecución falla en el paso de Ruby, y el capítulo 11 enseña a leer ese error. El segundo detalle: no necesitas Docker ni nada en tu máquina para que el flujo corra. Todo ocurre en el computador de GitHub.</p><p>¿Cuál conviene? Para Rocío, y para casi cualquier sitio nuevo, <b>GitHub Actions</b>: la guía «About GitHub Pages and Jekyll» de GitHub la llama el enfoque recomendado (aunque la página sobre la fuente de publicación sugiere la rama cuando no necesitas controlar la construcción), te deja usar Jekyll 4 igual que en local (así lo que ves en <code>localhost</code> es lo que se publica) y te deja agregar pasos de revisión. La construcción clásica sirve para un sitio pequeño que solo usa Jekyll y complementos de la lista, y no quiere un archivo más. Hay otra diferencia útil: la construcción clásica tiene un límite flexible de 10 construcciones por hora; el de Actions no lo tiene.</p></div><figure class="fig fig-flujo" id="09-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 470" style="min-width:780px" role="img" aria-label="El viaje de un push hasta la página en línea. Cinco participantes: tu computador, el repositorio en GitHub, el trabajo construir, el trabajo publicar y la persona que visita. Uno: git push envía el cambio a la rama main. Dos: el repositorio dispara el flujo pages.yml. Tres: construir descarga el código, instala Ruby y las gemas, pregunta base_path, construye con JEKYLL_ENV production y sube la carpeta _site como artefacto. Cuatro: publicar, solo si construir terminó bien, despliega el artefacto en Pages. Cinco: la persona abre la dirección y recibe la página nueva. Si el paso tres falla, no hay cuatro ni cinco y sigue en línea la página anterior.">
+<defs>
+<marker id="f09d3-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="f09d3-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker>
+<marker id="f09d3-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker>
+<marker id="f09d3-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker>
+</defs>
+<rect x="5" y="14" width="140" height="44" rx="8" class="d-casa"/>
+<text x="75" y="33" class="t t-s t-b k-casa" text-anchor="middle">tu computador</text>
+<text x="75" y="49" class="t t-xs t-m" text-anchor="middle">MI SITIO/</text>
+<path d="M75 58V455" class="vida"/>
+<rect x="190" y="14" width="140" height="44" rx="8" class="c-apl"/>
+<text x="260" y="33" class="t t-s t-b k-apl" text-anchor="middle">repositorio</text>
+<text x="260" y="49" class="t t-xs t-m" text-anchor="middle">EN GITHUB</text>
+<path d="M260 58V455" class="vida"/>
+<rect x="380" y="14" width="140" height="44" rx="8" class="c-tra"/>
+<text x="450" y="33" class="t t-s t-b k-tra" text-anchor="middle">trabajo «construir»</text>
+<text x="450" y="49" class="t t-xs t-m" text-anchor="middle">UBUNTU · RUBY</text>
+<path d="M450 58V455" class="vida"/>
+<rect x="570" y="14" width="140" height="44" rx="8" class="c-red"/>
+<text x="640" y="33" class="t t-s t-b k-red" text-anchor="middle">trabajo «publicar»</text>
+<text x="640" y="49" class="t t-xs t-m" text-anchor="middle">deploy-pages</text>
+<path d="M640 58V455" class="vida"/>
+<rect x="755" y="14" width="140" height="44" rx="8" class="caja"/>
+<text x="825" y="33" class="t t-s t-b " text-anchor="middle">una persona</text>
+<text x="825" y="49" class="t t-xs t-m" text-anchor="middle">VISITANTE</text>
+<path d="M825 58V455" class="vida"/>
+<path d="M75 100H255" class="ln" style="stroke:var(--accent)" marker-end="url(#f09d3-c)"/>
+<text x="84" y="92" class="t t-s t-b">① git push (rama main)</text>
+<path d="M260 140H445" class="ln" marker-end="url(#f09d3-a)"/>
+<text x="270" y="132" class="t t-s">② dispara pages.yml</text>
+<rect x="443" y="160" width="14" height="110" rx="4" class="c-tra"/>
+<text x="436" y="176" class="t t-s t-b" text-anchor="end">③ descarga el código</text>
+<text x="436" y="196" class="t t-s" text-anchor="end">instala Ruby y las gemas</text>
+<text x="436" y="216" class="t t-s" text-anchor="end">pregunta base_path</text>
+<text x="436" y="236" class="t t-s" text-anchor="end">jekyll build (production)</text>
+<text x="436" y="256" class="t t-s" text-anchor="end">sube _site/ como artefacto</text>
+<path d="M450 300H635" class="ln" style="stroke:var(--accent)" marker-end="url(#f09d3-c)"/>
+<text x="460" y="292" class="t t-s t-b">④ artefacto (needs: construir)</text>
+<rect x="633" y="312" width="14" height="40" rx="4" class="c-red"/>
+<text x="656" y="336" class="t t-s t-mono">deploy-pages</text>
+<path d="M825 392H647" class="ln" marker-end="url(#f09d3-a)"/>
+<text x="656" y="384" class="t t-s">⑤ GET de la dirección</text>
+<path d="M640 424H821" class="ln" style="stroke:var(--good)" marker-end="url(#f09d3-g)"/>
+<text x="650" y="416" class="t t-s t-b" style="fill:var(--good)">200 · la página nueva</text>
+<rect x="20" y="340" width="360" height="76" rx="8" class="caja" style="stroke-dasharray:4 4"/>
+<text x="32" y="362" class="t t-s t-b" style="fill:var(--warm)">Si ③ falla, no hay ④ ni ⑤:</text>
+<text x="32" y="380" class="t t-s">la página anterior sigue en línea.</text>
+<text x="32" y="398" class="t t-s t-m">Todo el tramo ③–④ dura minutos, no horas.</text>
+</svg></div><figcaption><b>El viaje de un push hasta la página en línea.</b> Cinco participantes con sus líneas de vida: tu computador, el repositorio en GitHub, el trabajo «construir», el trabajo «publicar» y la persona que visita. ① <code>git push</code> envía el cambio a la rama <code>main</code>. ② El repositorio dispara el flujo <code>pages.yml</code>. ③ «construir» descarga el código, instala Ruby y las gemas, pregunta <code>base_path</code>, construye con <code>JEKYLL_ENV=production</code> y sube <code>_site/</code> como artefacto. ④ «publicar» (solo si construir terminó bien) despliega el artefacto en Pages. ⑤ La persona abre la dirección y recibe la página nueva. Una barra lateral indica que todo el tramo ③–④ tarda de uno a unos pocos minutos, y que un fallo en ③ detiene el viaje: no hay ④.</figcaption></figure><div class="lab" id="09-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El viaje de un cambio: haz un commit y sigue la construcción hasta la página en línea</h3></div><p class="hint">Elige cómo publica el repositorio (rama o GitHub Actions) y qué cambias, escribe la nota del <b>commit</b> (<i>commit</i>, «confirmar»: un guardado de tus cambios, con una nota, en el historial de Git) y empuja. Avanza paso a paso por la ejecución: ves qué hace cada etapa, qué archivo se produce y por qué se detiene cuando algo falla. Los tiempos y los registros son de ejemplo (el laboratorio simula la ejecución; los comandos y las acciones son los de <code>pages.yml</code>).</p><style>
+[id="09-lab-1"] .j09a-ctls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px 16px}
+[id="09-lab-1"] .j09a-ctls label{display:grid;gap:4px;font:600 .82rem var(--f-display);color:var(--muted)}
+[id="09-lab-1"] .j09a-ctls select,[id="09-lab-1"] .j09a-ctls input{font:500 .9rem var(--f-body);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);width:100%;box-sizing:border-box}
+[id="09-lab-1"] .j09a-cadena{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:8px;margin-top:12px}
+[id="09-lab-1"] .j09a-et{border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:8px 9px;display:grid;gap:5px;align-content:start;min-width:0;opacity:.45}
+[id="09-lab-1"] .j09a-et.j09a-hecha{opacity:.9;border-color:var(--good)}
+[id="09-lab-1"] .j09a-et.j09a-aviso{opacity:1;border-color:var(--warm)}
+[id="09-lab-1"] .j09a-et.j09a-actual{opacity:1;box-shadow:0 0 0 2px var(--accent-soft);border-color:var(--accent)}
+[id="09-lab-1"] .j09a-et.j09a-mal{opacity:1;border-color:var(--warm);box-shadow:0 0 0 2px var(--warm-soft)}
+[id="09-lab-1"] .j09a-num{font:700 .66rem var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+[id="09-lab-1"] .j09a-tit{font:700 .86rem var(--f-display);color:var(--ink)}
+[id="09-lab-1"] .j09a-cmd{font:500 .72rem var(--f-mono);color:var(--accent);overflow-wrap:anywhere}
+[id="09-lab-1"] .j09a-est{font:700 .72rem var(--f-display)}
+[id="09-lab-1"] .j09a-est.ok{color:var(--good)}
+[id="09-lab-1"] .j09a-est.mal{color:var(--warm)}
+[id="09-lab-1"] .j09a-reg{margin:10px 0 0;padding:10px 12px;background:var(--paper);border:1px solid var(--line);border-radius:8px;font:500 .76rem/1.5 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere;min-height:3.2em}
+[id="09-lab-1"] .j09a-reg .mal{color:var(--warm);font-weight:700}
+[id="09-lab-1"] .j09a-reg .ok{color:var(--good)}
+[id="09-lab-1"] .j09a-reg .dim{color:var(--muted)}
+[id="09-lab-1"] .j09a-nav{margin-top:10px;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+[id="09-lab-1"] .j09a-barra{padding:6px 10px;background:var(--paper);border-bottom:1px solid var(--line);font:500 .78rem var(--f-mono);overflow-wrap:anywhere}
+[id="09-lab-1"] .j09a-vista{padding:10px 14px;font:500 .9rem var(--f-body)}
+[id="09-lab-1"] .j09a-vista ul{margin:6px 0 0;padding-left:1.1rem}
+[id="09-lab-1"] .j09a-vista .j09a-nuevo{color:var(--good);font-weight:700}
+[id="09-lab-1"] .readout.texto{display:block;line-height:1.55}
+</style>
+<p class="hint">Simulado. Los pasos, los comandos y los nombres de las acciones son los de <code>pages.yml</code> y los de la construcción clásica; los mensajes de error de Jekyll y de Bundler son los reales. La excepción es el aviso de <code>jekyll-archives</code> en la construcción clásica, que es una simulación (GitHub no documenta el mensaje exacto). Los tiempos y el identificador del commit son de ejemplo.</p>
+<div class="j09a-ctls">
+  <label>Cómo publica el repositorio
+    <select id="j09a-modo">
+      <option value="rama">Desde una rama (construcción clásica)</option>
+      <option value="actions" selected>Con GitHub Actions (pages.yml)</option>
+    </select>
+  </label>
+  <label>Qué cambias
+    <select id="j09a-cambio">
+      <option value="titulo">Corrijo el título de un artículo</option>
+      <option value="nuevo">Agrego el proyecto Aves del páramo</option>
+      <option value="plugin">Agrego el complemento jekyll-archives</option>
+      <option value="liquid">Dejo una etiqueta Liquid sin cerrar en el layout base</option>
+      <option value="lock">Mi Gemfile.lock solo tiene la plataforma de Windows</option>
+    </select>
+  </label>
+  <label>La nota del commit
+    <input id="j09a-nota" type="text" value="Corrijo el título de Cuentos del río" autocomplete="off">
+  </label>
+</div>
+<div class="btns" style="margin-top:10px">
+  <button type="button" id="j09a-sig" class="primary">Paso siguiente →</button>
+  <button type="button" id="j09a-todo">Hasta el final</button>
+  <button type="button" id="j09a-reini">Volver a empezar</button>
+</div>
+<div class="j09a-cadena" id="j09a-cadena"></div>
+<pre class="j09a-reg" id="j09a-reg" aria-live="polite"></pre>
+<div class="j09a-nav" aria-hidden="true">
+  <div class="j09a-barra" id="j09a-barra"></div>
+  <div class="j09a-vista" id="j09a-vista"></div>
+</div>
+<div class="readout texto" id="j09a-out" aria-live="polite"></div></div></section>
+<section><h2><code>baseurl</code> y <code>relative_url</code>: el error de las rutas que más se repite</h2><div class="prose"><p>Aquí está el problema que anunciaba la tabla. Imagina que la hoja de estilos de Rocío se llama <code>estilos.css</code> y vive en <code>assets/css/</code>. En su sitio de usuario, el navegador la pide en <code>/assets/css/estilos.css</code>, y el servidor la encuentra. Pero si el mismo sitio vive en el repositorio <code>portafolio</code>, el archivo está en <code>/portafolio/assets/css/estilos.css</code>. Una página que pida <code>/assets/css/estilos.css</code> no encuentra nada: el servidor busca en la raíz de <code>rocio-andrade-ejemplo.github.io</code>, donde ese archivo no existe. El resultado es un sitio sin estilos, con imágenes rotas y enlaces que llevan a páginas que no existen. Es el error de despliegue más común de los sitios de proyecto.</p><p>Jekyll lo resuelve con dos ajustes y un filtro:</p><ul><li><b><code>url</code></b> (en <code>_config.yml</code>) es el dominio: <code>https://rocio-andrade-ejemplo.github.io</code>, sin barra final.</li><li><b><code>baseurl</code></b> es la subcarpeta donde vive el sitio: <code>""</code> en un sitio de usuario y <code>"/portafolio"</code> en uno de proyecto, siempre con barra inicial y sin barra final.</li><li><b><code>relative_url</code></b> es el filtro de Liquid que pone la <code>baseurl</code> delante de una ruta. Lo viste en el <a href="04-liquid.html">capítulo 4</a>.</li></ul><p>Con el filtro, la plantilla no cambia entre un sitio y otro; cambia solo la <code>baseurl</code>. Esto es el <code>&lt;head&gt;</code> de <code>cap09_github_pages/_layouts/base.html</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">&lt;link rel="icon" href="{{ '/assets/img/favicon.svg' | relative_url }}" type="image/svg+xml"&gt;</span>
+<span class="ln">&lt;link rel="stylesheet" href="{{ '/assets/css/estilos.css' | relative_url }}"&gt;</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Y esto es lo que sale, según la <code>baseurl</code> con la que se construya:</p><div class="tbl"><table><thead><tr><th><code>baseurl</code></th><th>Lo que Jekyll escribe en <code>_site/index.html</code></th></tr></thead><tbody><tr><td><code>""</code> (sitio de usuario)</td><td><code>href="/assets/css/estilos.css"</code></td></tr><tr><td><code>"/portafolio"</code> (sitio de proyecto)</td><td><code>href="/portafolio/assets/css/estilos.css"</code></td></tr></tbody></table></div><p>Cada ruta del sitio pasa por <code>relative_url</code>: la hoja de estilos, las imágenes, los enlaces del menú y hasta el enlace del logotipo. Una sola ruta escrita a mano, como <code>href="/proyectos/"</code>, queda sin la <code>baseurl</code> y se rompe en el sitio de proyecto. Hay un segundo filtro, <b><code>absolute_url</code></b>, que pone delante <code>url</code> y <code>baseurl</code> (<code>https://rocio-andrade-ejemplo.github.io/portafolio/…</code>). Se usa donde hace falta una dirección completa, como la etiqueta <code>canonical</code> del capítulo 10. Más adelante verás que <code>jekyll-seo-tag</code> y <code>jekyll-sitemap</code> ya lo hacen por ti.</p><p>Hay dos formas de fijar la <code>baseurl</code>. En un sitio que solo vive en un lugar, la escribes en <code>_config.yml</code>. En un flujo como el de arriba, la pasas en la línea de comandos con <code>--baseurl</code>, tomando <code>base_path</code> de <code>configure-pages</code>: así el mismo código sirve para un sitio de usuario y uno de proyecto. Y en tu computador, <code>jekyll serve</code> con una <code>baseurl</code> sirve el sitio bajo esa subcarpeta: con <code>baseurl: "/portafolio"</code>, lo abres en <code>http://localhost:4000/portafolio/</code>. Es la forma de probar antes de publicar.</p></div><figure class="fig fig-esquema" id="09-diagrama-4"><div class="lienzo"><svg viewBox="0 0 860 420" style="min-width:720px" role="img" aria-label="Una ruta, dos sitios. Arriba, la ruta que escribe la plantilla: llave llave barra assets barra css barra estilos.css con el filtro relative_url. Una flecha baja a dos casillas. A la izquierda, sitio de usuario con baseurl vacía: sale /assets/css/estilos.css, que el servidor encuentra en la raíz de rocio-andrade-ejemplo.github.io. A la derecha, sitio de proyecto con baseurl /portafolio: sale /portafolio/assets/css/estilos.css, que el servidor encuentra dentro de la subcarpeta del repositorio. Abajo, el caso que falla: la ruta escrita a mano /assets/css/estilos.css en el sitio de proyecto, que el servidor busca en la raíz y no encuentra: error 404 y página sin estilos.">
+<defs>
+<marker id="f09d4-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="f09d4-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker>
+<marker id="f09d4-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker>
+<marker id="f09d4-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker>
+</defs>
+<rect x="230" y="14" width="400" height="40" rx="8" class="caja"/>
+<text x="430.0" y="38.0" class="t t-s t-mono" text-anchor="middle">{{ '/assets/css/estilos.css' | relative_url }}</text>
+<path d="M330 54L215 100" class="ln" marker-end="url(#f09d4-a)"/>
+<path d="M530 54L645 100" class="ln" marker-end="url(#f09d4-a)"/>
+<rect x="20" y="100" width="400" height="120" rx="8" class="c-apl"/>
+<text x="220" y="124" class="t t-s t-b k-apl" text-anchor="middle">Sitio de usuario · baseurl vacía</text>
+<rect x="40" y="138" width="360" height="32" rx="8" class="caja"/>
+<text x="220.0" y="158.0" class="t t-s t-mono" text-anchor="middle">/assets/css/estilos.css</text>
+<text x="220" y="196" class="t t-s" text-anchor="middle">el servidor lo busca en la raíz: existe</text>
+<text x="400" y="212" class="t t-b" text-anchor="end" style="fill:var(--good)">✓</text>
+<rect x="440" y="100" width="400" height="120" rx="8" class="c-tra"/>
+<text x="640" y="124" class="t t-s t-b k-tra" text-anchor="middle">Sitio de proyecto · baseurl /portafolio</text>
+<rect x="460" y="138" width="360" height="32" rx="8" class="caja"/>
+<text x="640.0" y="158.0" class="t t-s t-mono" text-anchor="middle">/portafolio/assets/css/estilos.css</text>
+<text x="640" y="196" class="t t-s" text-anchor="middle">lo busca dentro del repositorio: existe</text>
+<text x="820" y="212" class="t t-b" text-anchor="end" style="fill:var(--good)">✓</text>
+<rect x="20" y="250" width="820" height="150" rx="8" class="caja" style="stroke:var(--warm);fill:var(--warm-soft)"/>
+<text x="36" y="274" class="t t-s t-b" style="fill:var(--warm)">El caso que falla: la ruta escrita a mano en un sitio de proyecto</text>
+<text x="40" y="306" class="t t-xs t-m">RUTA SIN relative_url</text>
+<rect x="40" y="314" width="270" height="34" rx="8" class="caja"/>
+<text x="175.0" y="335.0" class="t t-s t-mono" text-anchor="middle">href="/assets/css/estilos.css"</text>
+<path d="M310 331H370" class="ln" style="stroke:var(--warm)" marker-end="url(#f09d4-w)"/>
+<text x="380" y="306" class="t t-xs t-m">EL SERVIDOR BUSCA</text>
+<rect x="380" y="314" width="240" height="34" rx="8" class="caja"/>
+<text x="500.0" y="335.0" class="t t-s" text-anchor="middle">en la raíz del dominio</text>
+<path d="M620 331H670" class="ln" style="stroke:var(--warm)" marker-end="url(#f09d4-w)"/>
+<rect x="680" y="314" width="140" height="34" rx="8" class="caja" style="stroke:var(--warm)"/>
+<text x="750.0" y="335.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--warm)">404 · sin estilos</text>
+<text x="40" y="376" class="t t-s t-m">El archivo sí existe, pero en /portafolio/assets/css/. Pasa también con imágenes y enlaces del menú.</text>
+</svg></div><figcaption><b>Una ruta, dos sitios.</b> Arriba, la ruta que escribe la plantilla: <code>{{ '/assets/css/estilos.css' | relative_url }}</code>. Una flecha baja a dos casillas. A la izquierda, sitio de usuario, <code>baseurl</code> vacía: sale <code>/assets/css/estilos.css</code>, que el servidor encuentra en la raíz de <code>rocio-andrade-ejemplo.github.io</code> (marca verde). A la derecha, sitio de proyecto, <code>baseurl</code> <code>/portafolio</code>: sale <code>/portafolio/assets/css/estilos.css</code>, que el servidor encuentra dentro de la subcarpeta del repositorio (marca verde). Abajo, el caso que falla: la ruta escrita a mano <code>/assets/css/estilos.css</code> en el sitio de proyecto, que el servidor busca en la raíz y no encuentra (marca roja, «404»).</figcaption></figure><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Construye con otra <code>baseurl</code> y mira qué pasa con las rutas</h3></div><p>Vas a construir dos veces el mismo sitio como si viviera en el repositorio <code>portafolio</code>: primero la carpeta que usa <code>relative_url</code>, y después la copia desordenada del capítulo 12, que escribe las rutas a mano. No necesitas cuenta.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>cd cap09_github_pages</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>$env:JEKYLL_ENV = "production"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>bundle exec jekyll build --baseurl "/portafolio"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Select-String -Path _site\index.html -Pattern 'href=|src=' | Select-Object -First 4</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd ..\cap12_sitio_desordenado</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>bundle exec jekyll build --baseurl "/portafolio"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Select-String -Path _site\proyectos\index.html -Pattern 'href="/|src="/' | Select-Object -First 4</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Remove-Item Env:JEKYLL_ENV</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd cap09_github_pages</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>JEKYLL_ENV=production bundle exec jekyll build --baseurl "/portafolio"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>grep -E 'href=|src=' _site/index.html | head -4</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd ../cap12_sitio_desordenado</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>JEKYLL_ENV=production bundle exec jekyll build --baseurl "/portafolio"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>grep -E 'href="/|src="/' _site/proyectos/index.html | head -4</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>En la salida de la primera carpeta, mira cómo empieza cada <code>href</code> y cada <code>src</code>.</span></li><li><span>En la salida de la segunda, haz lo mismo.</span></li><li><span>Borra <code>_site/</code> de las dos carpetas cuando termines (<code>bundle exec jekyll clean</code>). En PowerShell, la variable <code>JEKYLL_ENV</code> dura toda la sesión: el comando <code>Remove-Item Env:JEKYLL_ENV</code> del final la quita, para que tus próximas construcciones no salgan en modo producción.</span></li></ol><p><b>Qué observar:</b> en esta máquina, la primera carpeta escribió <code>href="/portafolio/assets/img/favicon.svg"</code> y <code>href="/portafolio/assets/css/estilos.css"</code>: la <code>baseurl</code> se agregó sola, en todas las rutas. La segunda dejó <code>href="/assets/img/favicon.svg"</code> y <code>href="/assets/css/estilos.css"</code> tal cual: con la <code>baseurl</code> de proyecto, esa página pediría sus estilos a la raíz y los perdería. Si usas Git Bash en Windows, no escribas <code>--baseurl "/portafolio"</code> allí: Git Bash convierte el texto que empieza con <code>/</code> en una ruta de Windows, y en esta máquina el resultado fue <code>/C:/Program%20Files/Git/portafolio/assets/css/estilos.css</code>. En PowerShell no pasa. Si estás en Git Bash, antepón <code>MSYS_NO_PATHCONV=1</code> al comando de Jekyll.</p></div><div class="prose"><p>Esa copia desordenada es el tema del capítulo 12. Por ahora, la regla: <b>toda ruta que empieza con <code>/</code> pasa por <code>relative_url</code></b>.</p></div><div class="lab" id="09-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Rutas rotas: cambia <code>baseurl</code> y mira qué enlaces e imágenes se pierden</h3></div><p class="hint">Elige el tipo de sitio donde se publica (de usuario o de proyecto), escribe la <code>baseurl</code> y alterna entre una plantilla que usa <code>relative_url</code> y una que escribe las rutas a mano. Una tabla muestra la dirección que pide cada enlace, imagen y hoja de estilos, y si el servidor la encuentra. Debajo, la página tal como se vería, con y sin estilos. El laboratorio simula el servidor con una regla simple: el sitio existe solo bajo su carpeta.</p><style>
+[id="09-lab-2"] .j09b-ctls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px 16px}
+[id="09-lab-2"] .j09b-ctls label{display:grid;gap:4px;font:600 .82rem var(--f-display);color:var(--muted)}
+[id="09-lab-2"] .j09b-ctls select,[id="09-lab-2"] .j09b-ctls input{font:500 .9rem var(--f-mono);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);width:100%;box-sizing:border-box}
+[id="09-lab-2"] .j09b-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px;margin-top:12px;align-items:start}
+[id="09-lab-2"] .j09b-tbl{width:100%;border-collapse:collapse;font:500 .78rem var(--f-body)}
+[id="09-lab-2"] .j09b-tbl th{font:700 .68rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}
+[id="09-lab-2"] .j09b-tbl td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+[id="09-lab-2"] .j09b-tbl code{font:500 .72rem var(--f-mono);overflow-wrap:anywhere;word-break:break-all}
+[id="09-lab-2"] .j09b-si{color:var(--good);font-weight:700;white-space:nowrap}
+[id="09-lab-2"] .j09b-no{color:var(--warm);font-weight:700;white-space:nowrap}
+[id="09-lab-2"] .j09b-tblw{overflow-x:auto}
+[id="09-lab-2"] .j09b-marco{border:1.5px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+[id="09-lab-2"] .j09b-barra{padding:6px 10px;background:var(--paper);border-bottom:1px solid var(--line);font:500 .74rem var(--f-mono);overflow-wrap:anywhere}
+[id="09-lab-2"] iframe{display:block;width:100%;height:290px;border:0;background:#fff}
+[id="09-lab-2"] .readout.texto{display:block;line-height:1.55}
+</style>
+<p class="hint">Simulado. El «servidor» del laboratorio sigue una sola regla: el sitio existe bajo su carpeta (la raíz en un sitio de usuario, <code>/portafolio/</code> en uno de proyecto) y no existe en ningún otro lado. Jekyll 4.4.1 normaliza la <code>baseurl</code> (medido: <code>portafolio</code>, <code>/portafolio/</code> y <code>/portafolio</code> dan lo mismo), pero escríbela siempre con barra inicial y sin barra final.</p>
+<div class="j09b-ctls">
+  <label>Dónde se publica
+    <select id="j09b-tipo">
+      <option value="usuario">Sitio de usuario: rocio-andrade-ejemplo.github.io/</option>
+      <option value="proyecto" selected>Sitio de proyecto: rocio-andrade-ejemplo.github.io/portafolio/</option>
+    </select>
+  </label>
+  <label>baseurl en _config.yml
+    <input id="j09b-base" type="text" value="/portafolio" autocomplete="off" spellcheck="false">
+  </label>
+  <label>Cómo escribe las rutas la plantilla
+    <select id="j09b-plantilla">
+      <option value="rel">Con relative_url (como cap09_github_pages)</option>
+      <option value="mano">Rutas escritas a mano (como cap12_sitio_desordenado)</option>
+    </select>
+  </label>
+</div>
+<div class="j09b-grid">
+  <div class="j09b-tblw"><table class="j09b-tbl" id="j09b-tbl"><thead><tr><th>Qué es</th><th>Lo que pide la página</th><th>¿Existe?</th></tr></thead><tbody></tbody></table></div>
+  <div class="j09b-marco">
+    <div class="j09b-barra" id="j09b-barra"></div>
+    <iframe id="j09b-vista" title="La página de Rocío tal como la vería quien la abre" sandbox></iframe>
+  </div>
+</div>
+<div class="readout texto" id="j09b-out" aria-live="polite"></div></div></section>
+<section><h2><code>.nojekyll</code>: publicar HTML ya generado sin que Jekyll lo toque</h2><div class="prose"><p>Hay sitios que no necesitan Jekyll: ya son HTML terminado. Se generan con otra herramienta (Hugo, Eleventy, Astro, un programa tuyo) y se suben tal cual. Si publicas ese HTML desde una rama, la construcción clásica lo procesa igual con Jekyll, y Jekyll tiene reglas que pueden estropearlo: ignora los archivos y carpetas que empiezan con <code>_</code>, <code>.</code> o <code>#</code>, y lee como plantilla cualquier archivo que empiece con el <b>front matter</b> (<i>front matter</i>, la ficha entre rayas <code>---</code> que abre un archivo y guarda sus datos, como el título).</p><p>La solución es un archivo <b>vacío</b>, llamado <code>.nojekyll</code>, en la raíz de la rama que se publica. La documentación de GitHub lo dice así: crea un archivo vacío con ese nombre y GitHub Pages no corre Jekyll; publica la rama tal cual. No necesita contenido: lo que cuenta es que exista.</p><p>Con la construcción de GitHub Actions no hace falta. Ahí tú decides qué se sube: el artefacto es la carpeta que armaste, y no pasa por Jekyll a menos que tu flujo lo ejecute. <code>.nojekyll</code> es para el que publica una carpeta de HTML ya hecho desde una rama.</p><p>Este es un caso real, y el que estás usando mientras lees: los cursos de esta biblioteca, incluido este, no se construyen con Jekyll. Cada curso es un repositorio con HTML ya generado por un programa en Python, y tiene un archivo <code>.nojekyll</code>. Más abajo se cuenta completo.</p></div><figure class="fig fig-esquema" id="09-diagrama-5"><div class="lienzo"><svg viewBox="0 0 860 440" style="min-width:720px" role="img" aria-label="Con y sin .nojekyll. Arriba, una rama con index.md, includes, assets y plantillas con guion bajo, sin .nojekyll: la construcción clásica corre Jekyll, que convierte el Markdown, ignora lo que empieza con guion bajo y produce la carpeta _site. Abajo, una rama con HTML ya generado, index.html, curso.css y una carpeta _next, y un archivo .nojekyll vacío: GitHub Pages lo publica tal cual, sin Jekyll, incluidas las carpetas con guion bajo. Una nota dice que con GitHub Actions no hace falta .nojekyll porque tú subes la carpeta que quieres.">
+<defs>
+<marker id="f09d5-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="f09d5-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker>
+<marker id="f09d5-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker>
+<marker id="f09d5-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker>
+</defs>
+<rect x="20" y="14" width="820" height="190" rx="8" class="c-apl"/>
+<text x="36" y="38" class="t t-s t-b k-apl">Sin .nojekyll: la rama pasa por Jekyll</text>
+<rect x="40" y="54" width="230" height="130" rx="8" class="caja"/>
+<text x="56" y="80" class="t t-s t-mono">index.md</text>
+<text x="56" y="104" class="t t-s t-mono">assets/</text>
+<text x="56" y="128" class="t t-s t-mono">_includes/</text>
+<text x="56" y="152" class="t t-s t-mono">_plantillas/</text>
+<path d="M270 119H330" class="ln" marker-end="url(#f09d5-a)"/>
+<rect x="335" y="94" width="150" height="50" rx="8" class="caja"/>
+<text x="410.0" y="123.0" class="t t-s t-b" text-anchor="middle">Jekyll</text>
+<path d="M485 119H545" class="ln" marker-end="url(#f09d5-a)"/>
+<rect x="550" y="54" width="270" height="130" rx="8" class="caja"/>
+<text x="564" y="86" class="t t-s">convierte el Markdown</text>
+<text x="564" y="114" class="t t-s">ignora lo que empieza con _</text>
+<text x="564" y="142" class="t t-s">sale _site/ con el sitio</text>
+<rect x="20" y="224" width="820" height="190" rx="8" class="c-tra"/>
+<text x="36" y="248" class="t t-s t-b k-tra">Con .nojekyll: la rama se publica tal cual</text>
+<rect x="40" y="264" width="230" height="130" rx="8" class="caja"/>
+<text x="56" y="290" class="t t-s t-mono">index.html</text>
+<text x="56" y="314" class="t t-s t-mono">curso.css</text>
+<text x="56" y="338" class="t t-s t-mono">_next/</text>
+<text x="56" y="362" class="t t-s t-mono" style="fill:var(--accent);font-weight:700">.nojekyll  (vacío)</text>
+<path d="M270 329H330" class="ln" marker-end="url(#f09d5-a)"/>
+<rect x="335" y="304" width="150" height="50" rx="8" class="caja"/>
+<text x="410.0" y="333.0" class="t t-s t-b" text-anchor="middle">GitHub Pages</text>
+<path d="M485 329H545" class="ln" marker-end="url(#f09d5-a)"/>
+<rect x="550" y="264" width="270" height="130" rx="8" class="caja"/>
+<text x="564" y="296" class="t t-s">sin Jekyll de por medio</text>
+<text x="564" y="324" class="t t-s">las carpetas con _ se publican</text>
+<text x="564" y="352" class="t t-s">el HTML sale igual que entró</text>
+<text x="430" y="430" class="t t-s t-m" text-anchor="middle">Con GitHub Actions no hace falta: tú subes la carpeta que quieres.</text>
+</svg></div><figcaption><b>Con y sin <code>.nojekyll</code>.</b> Dos carriles. Arriba, una rama con <code>_plantillas/</code>, <code>index.md</code> y <code>assets/</code>, sin <code>.nojekyll</code>: la construcción clásica corre Jekyll, que ignora lo que empieza con guion bajo y convierte el Markdown; sale un sitio con <code>_site/</code>. Abajo, una rama con HTML ya generado (<code>index.html</code>, <code>curso.css</code>, <code>_next/</code>) y un archivo <code>.nojekyll</code> vacío: GitHub Pages lo publica tal cual, incluidas las carpetas con guion bajo. Una nota dice «con GitHub Actions no hace falta: tú subes la carpeta que quieres».</figcaption></figure></section>
+<section><h2>Lo mínimo de Git para publicar (Git a fondo está en DevOps)</h2><div class="prose"><p>Publicar un sitio con Jekyll es publicar un repositorio. Ya viste en <a href="https://aaramirez.github.io/paginas-web/10-publicar.html" target="_blank" rel="noopener">«Páginas web»</a> los cinco comandos para subir una carpeta por primera vez (<code>git init</code>, <code>git add</code>, <code>git commit</code>, <code>git remote add</code> y <code>git push</code>) y cómo instalar Git y entrar a tu cuenta. Aquí solo se agrega lo propio de un sitio con Jekyll. Git a fondo (ramas, fusiones, volver atrás, trabajo en equipo) está en <a href="https://aaramirez.github.io/devops/02-git.html" target="_blank" rel="noopener">«DevOps»</a>.</p><p><b>Qué subir y qué no.</b> Jekyll crea carpetas que se regeneran y no deben viajar: <code>_site/</code> (el resultado), <code>.jekyll-cache/</code> (una caché), <code>vendor/</code> y <code>.bundle/</code> (las gemas instaladas). Se dejan fuera con un archivo <code>.gitignore</code>. El de <code>cap09_github_pages/</code> dice:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">_site</span>
+<span class="ln">.sass-cache</span>
+<span class="ln">.jekyll-cache</span>
+<span class="ln">.jekyll-metadata</span>
+<span class="ln">vendor</span>
+<span class="ln">.bundle</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Sí viaja el <code>Gemfile.lock</code>: así tu computador y la ejecución de GitHub instalan las mismas versiones.</p><p><b>El ciclo de cada cambio</b> son los mismos tres comandos de siempre. Con Actions, el <code>git push</code> dispara el flujo:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>git status</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>git add .</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>git commit -m "Agrego el proyecto Aves del páramo"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>git push</code><button type="button" class="copiar">Copiar</button></div></div></div><p>En este ejemplo, el cambio fue una entrada nueva al final de <code>_data/proyectos.yml</code>: el catálogo <code>/proyectos/</code> se genera de ese archivo, y el proyecto aparece solo.</p><p><code>git status</code> te dice qué cambió antes de guardar; es el hábito que más errores evita. Y la ejecución aparece en la pestaña «Actions» del repositorio, con una marca verde si salió bien y una roja si no. Dos cosas más de la práctica de publicar:</p><ul><li>Si GitHub agregó un commit al repositorio (por ejemplo, el archivo <code>CNAME</code> del capítulo 10, al guardar un dominio desde la configuración), <code>git push</code> puede ser rechazado. Se resuelve con <code>git pull --rebase</code>, que trae ese cambio antes de enviar el tuyo.</li><li>Con una construcción clásica, un <code>git push</code> también puede quedar «en cola» si ya hay una construcción en curso. Con Actions, <code>concurrency</code> decide ese orden.</li></ul></div></section>
+<section><h2>El caso real: este mismo sitio</h2><div class="prose"><p>El repositorio <code>aaramirez.github.io</code>, el del sitio donde lees este curso, es público, y tiene dos lecciones para este capítulo.</p><p><b>Es una construcción clásica, desde 2015.</b> El primer commit del repositorio es del 17 de octubre de 2015. No tiene carpeta <code>.github/workflows</code> ni <code>Gemfile</code>: GitHub lo construye con Jekyll desde la rama, con sus versiones y los complementos de su lista. En su pestaña «Actions» se ven las ejecuciones «pages build and deployment»: tres trabajos (<code>build</code>, <code>report-build-status</code> y <code>deploy</code>) y, dentro de <code>build</code>, el paso que descarga una imagen de contenedor propia de GitHub (<code>jekyll-build-pages</code>), que ejecuta Jekyll. Tú no tienes que instalar nada de eso.</p><p><b>El resto del sitio no es Jekyll.</b> Su <code>_config.yml</code> y sus plantillas arman la portada, las páginas y los artículos. Pero el índice de cursos sale de un archivo de datos, <code>_data/catalogo.yml</code>, que dice en su primera línea que lo genera un script de otro repositorio (privado) y que no se edita a mano; el índice lo recorre con el include <code>tarjeta-curso.html</code>. Y cada curso, como este, es un repositorio aparte, con HTML que ya generó un programa en Python y un archivo <code>.nojekyll</code> vacío en su raíz. GitHub Pages lo sirve como un sitio de proyecto bajo <code>aaramirez.github.io/&lt;curso&gt;/</code>. Es el caso de <code>.nojekyll</code> de la sección anterior: no hace falta Jekyll cuando el HTML ya está hecho. Y es una respuesta a «cuándo Jekyll no basta»: para páginas con una estructura propia que sale de un programa, Jekyll no ayuda.</p></div><div class="caso"><b>Un caso real</b><p>Un sitio personal y de cursos mantenido por una sola persona desde 2015. La portada, el CV y los artículos viven en un repositorio con Jekyll y construcción clásica: sin flujo propio, sin <code>Gemfile</code>, con un include para la analítica en el layout base y un archivo de datos que otro programa rellena. Cada curso es un repositorio aparte, con HTML generado por un programa en Python y un archivo <code>.nojekyll</code>, publicado como sitio de proyecto bajo el mismo dominio. Dos mecanismos de publicación conviven bajo una dirección, y ninguno necesitó un servidor propio. La práctica siguiente te deja verlo tú mismo.</p></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Lee el historial de publicaciones de un sitio real</h3></div><p>Vas a mirar las ejecuciones de la construcción clásica de un repositorio público. No necesitas cuenta para leerlas.</p><ol class="steps"><li><span>Abre <code>https://github.com/aaramirez/aaramirez.github.io/actions</code>. Verás una lista de ejecuciones llamadas «pages build and deployment».</span></li><li><span>Abre una ejecución reciente. Mira sus trabajos en el diagrama de arriba.</span></li><li><span>Abre el trabajo <code>build</code> y despliega el paso «Build with Jekyll». Lee la primera parte del registro: la versión de Jekyll y la carpeta de origen.</span></li><li><span>En la pestaña «Code» del mismo repositorio, busca la carpeta <code>.github</code>. Mira también si hay un archivo <code>Gemfile</code>. Abre <code>https://github.com/aaramirez/jekyll/</code> (el repositorio de este curso) y busca el archivo <code>.nojekyll</code>.</span></li></ol><p><b>Qué observar:</b> la ejecución de la construcción clásica tiene tres trabajos (<code>build</code>, <code>report-build-status</code> y <code>deploy</code>) y no hay ningún <code>pages.yml</code> en el repositorio: GitHub lo pone solo. El repositorio no tiene carpeta <code>.github/workflows</code> ni <code>Gemfile</code>. El repositorio de este curso, en cambio, tiene un <code>.nojekyll</code>. El resultado exacto puede variar si el repositorio cambia: lo que importa es identificar quién construye (GitHub) y con qué versiones (las suyas).</p></div></section>
+<section><h2>Lo que te llevas</h2><div class="prose"><p><b>Cada push publica: el repositorio es el sitio.</b> GitHub Pages publica gratis un repositorio público, como sitio de usuario (<code>&lt;usuario&gt;.github.io</code>, en la raíz) o de proyecto (<code>/&lt;repositorio&gt;/</code>, en una subcarpeta). Se puede construir de dos formas: desde una rama, donde GitHub usa sus versiones (Jekyll 3.10.0 el 12 de diciembre de 2026) y una lista cerrada de complementos, o con GitHub Actions, donde un <code>pages.yml</code> tuyo instala las versiones que elijas, construye con <code>JEKYLL_ENV=production</code>, sube <code>_site/</code> y lo despliega. Una construcción que falla nunca publica. En un sitio de proyecto, todas las rutas empiezan con la <code>baseurl</code>, y por eso toda ruta pasa por <code>relative_url</code>. Y un archivo vacío <code>.nojekyll</code> publica HTML ya generado sin que Jekyll lo toque. En el capítulo siguiente, el dominio propio, y que los buscadores y los visitantes encuentren el sitio.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué diferencia hay entre <code>https://rocio-andrade-ejemplo.github.io/</code> y <code>https://rocio-andrade-ejemplo.github.io/portafolio/</code>, y cómo se llama el repositorio de cada una?</summary><p>La primera es un sitio de usuario: su repositorio se llama <code>rocio-andrade-ejemplo.github.io</code> y vive en la raíz. La segunda es un sitio de proyecto: el repositorio se llama <code>portafolio</code> y vive en una subcarpeta con ese nombre.</p></details><details><summary>¿Qué <code>baseurl</code> lleva cada uno?</summary><p>El de usuario, vacía (<code>""</code>); el de proyecto, <code>"/portafolio"</code>, con barra inicial y sin barra final.</p></details><details><summary>Tu sitio usa <code>jekyll-archives</code>. ¿Puedes publicarlo con la construcción clásica?</summary><p>No: no está en la lista de complementos permitidos, y GitHub Pages no construye con complementos fuera de ella. Hay que construir con GitHub Actions, o construir en local y publicar el resultado.</p></details><details><summary>¿Por qué el trabajo <code>publicar</code> lleva <code>needs: construir</code>?</summary><p>Para que no empiece si <code>construir</code> falló: así un sitio que no se construye bien nunca llega a estar en línea.</p></details><details><summary>Un enlace de tu menú dice <code>href="/proyectos/"</code> escrito a mano. Funciona en tu computador, pero en el sitio de proyecto lleva a un error 404. ¿Por qué, y cómo se arregla?</summary><p>Porque en el sitio de proyecto la página no está en <code>/proyectos/</code> sino en <code>/portafolio/proyectos/</code>; la ruta escrita a mano no lleva la <code>baseurl</code>. Se arregla pasándola por el filtro: <code>{{ '/proyectos/' | relative_url }}</code>.</p></details><details><summary>¿Para qué sirve un archivo <code>.nojekyll</code> y cuándo no hace falta?</summary><p>Para que una publicación desde una rama no pase por Jekyll, y el HTML se publique tal cual. No hace falta si publicas con GitHub Actions, porque ahí tú decides qué carpeta se sube.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es un <b>contenedor</b> (<i>container</i>) y qué hace una imagen de contenedor como la que aparece en el registro de la construcción clásica?<small>Pista: busca «qué es un contenedor de software», sin necesidad de instalar nada.</small></li><li>¿Qué es una <b>rama</b> (<i>branch</i>) de Git y por qué casi todos los repositorios nuevos usan <code>main</code> y los antiguos, <code>master</code>?<small>Pista: busca «git default branch main master».</small></li><li>¿Qué es una <b>versión semántica</b> (<i>semantic versioning</i>) y qué quiere decir <code>~&gt; 4.4</code> en un <code>Gemfile</code>?<small>Pista: busca «pessimistic version constraint bundler».</small></li><li>¿Qué es un <b>entorno</b> de despliegue (<code>environment</code>) en GitHub y qué protege?<small>Pista: busca «GitHub Actions deployment environments».</small></li><li>¿Qué otros servicios publican sitios estáticos gratis (Netlify, Cloudflare Pages, GitLab Pages) y en qué se parecen y se diferencian de GitHub Pages?<small>Pista: busca sus páginas de precios y límites.</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://docs.github.com/es/pages/getting-started-with-github-pages/what-is-github-pages" target="_blank" rel="noopener">Qué es GitHub Pages <small>los tipos de sitio, la dirección de cada uno y las condiciones de uso, en español</small></a><a class="vid" href="https://docs.github.com/es/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site" target="_blank" rel="noopener">Configurar una fuente de publicación <small>publicar desde una rama o con un flujo de GitHub Actions, en español</small></a><a class="vid" href="https://docs.github.com/es/pages/getting-started-with-github-pages/github-pages-limits" target="_blank" rel="noopener">Límites de GitHub Pages <small>tamaño del sitio, ancho de banda y construcciones por hora, en español</small></a><a class="vid" href="https://pages.github.com/versions.json" target="_blank" rel="noopener">Versiones de las dependencias <small>la lista de versiones y complementos de la construcción clásica, en inglés</small></a><a class="vid" href="https://jekyllrb.com/docs/github-pages/" target="_blank" rel="noopener">Jekyll en GitHub Pages <small>la guía de Jekyll para publicar y la gema <code>github-pages</code>, en inglés</small></a><a class="vid" href="https://github.com/actions/starter-workflows/blob/main/pages/jekyll.yml" target="_blank" rel="noopener">El flujo de Jekyll de GitHub <small>la plantilla oficial de GitHub Actions para sitios con Jekyll, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="09-lab-1"]');
+  if(!raiz)return;
+  const $=s=>raiz.querySelector(s);
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const NOTAS={titulo:'Corrijo el título de Cuentos del río',nuevo:'Agrego el proyecto Aves del páramo',plugin:'Pruebo jekyll-archives para las categorías',liquid:'Cambio la estructura del layout base',lock:'Actualizo las gemas'};
+  const ARCH={titulo:['_posts/2025-03-14-como-ilustre-cuentos-del-rio.md'],nuevo:['_data/proyectos.yml'],plugin:['Gemfile','_config.yml'],liquid:['_layouts/base.html'],lock:['Gemfile.lock']};
+  const ERR_LIQUID="Liquid Exception: Liquid syntax error (line 26): 'if' tag was never closed in _layouts/base.html";
+  const ERR_LOCK='Your bundle only supports platforms ["x64-mingw32"] but your local platform is x86_64-linux. Add the current platform to the lockfile with\n`bundle lock --add-platform x86_64-linux` and try again.';
+  let pasos=[],idx=-1;
+  function armar(){
+    const modo=$('#j09a-modo').value,c=$('#j09a-cambio').value,nota=($('#j09a-nota').value||'Sin nota').trim();
+    const P=[];
+    P.push({n:'En tu computador',t:'git add · commit · push',cmd:'git add .\ngit commit -m "'+nota+'"\ngit push',reg:'[main a1b2c3d] '+esc(nota)+'\n '+ARCH[c].length+' file'+(ARCH[c].length>1?'s':'')+' changed\nTo github.com/rocio-andrade-ejemplo/rocio-andrade-ejemplo.github.io.git\n   main -> main',est:'ok'});
+    P.push({n:'GitHub recibe el push',t:'La rama main tiene un commit nuevo',reg:'Archivos que cambian: '+ARCH[c].join(', '),est:'ok'});
+    let fallo=false;
+    if(modo==='rama'){
+      let reg='Pull ghcr.io/actions/jekyll-build-pages (Jekyll 3.10.0)\nBuild with Jekyll\n  Generating...',est='ok';
+      if(c==='liquid'){reg+='\n  <span class="mal">'+esc(ERR_LIQUID)+'</span>';est='mal';fallo=true;}
+      else if(c==='plugin'){reg+='\n  <span class="dim">(simulado: GitHub no documenta el mensaje exacto de este caso)</span>\n  done.';est='aviso';}
+      else if(c==='lock'){reg+='\n  <span class="ok">done.</span>';}
+      else reg+='\n  <span class="ok">done in 1 seconds.</span>';
+      P.push({n:'Trabajo «build»',t:'pages build and deployment · Jekyll 3.10.0',reg,est});
+      if(fallo)P.push({n:'Trabajo «deploy»',t:'deploy',reg:'No se ejecuta: «build» falló.',est:'omitido'});
+      else P.push({n:'Trabajo «deploy»',t:'deploy',reg:'Deploy to GitHub Pages\n<span class="ok">Reported success</span>',est:'ok'});
+    }else{
+      P.push({n:'Se dispara pages.yml',t:'on: push a main',reg:'Run workflow «Publicar el sitio»\nconcurrency: group pages',est:'ok'});
+      let r3='Descargar el código (actions/checkout@v7)\nInstalar Ruby y las gemas (ruby/setup-ruby@v1, Ruby 3.3)',e3='ok';
+      if(c==='lock'){r3+='\n  <span class="mal">'+esc(ERR_LOCK)+'</span>';e3='mal';fallo=true;}
+      else if(c==='plugin')r3+='\n  <span class="ok">Bundle complete!</span> (jekyll-archives, del Gemfile, se instala)';
+      else r3+='\n  <span class="ok">Bundle complete!</span>';
+      if(!fallo)r3+='\nConfigurar Pages (actions/configure-pages@v6): base_path = ""';
+      P.push({n:'construir · preparar',t:'checkout, Ruby, gemas, configure-pages',reg:r3,est:e3});
+      if(fallo){P.push({n:'construir · jekyll build',t:'bundle exec jekyll build',reg:'No se ejecuta: el paso anterior falló.',est:'omitido'});}
+      else{
+        let r4='bundle exec jekyll build --baseurl ""\n  Generating...',e4='ok';
+        if(c==='liquid'){r4+='\n  <span class="mal">'+esc(ERR_LIQUID)+'</span>';e4='mal';fallo=true;}
+        else r4+='\n  <span class="ok">done in 1 seconds.</span>\nSubir el sitio construido (upload-pages-artifact@v5)';
+        P.push({n:'construir · jekyll build',t:'JEKYLL_ENV=production',reg:r4,est:e4});
+      }
+      if(fallo)P.push({n:'Trabajo «publicar»',t:'needs: construir',reg:'No se ejecuta: «construir» falló.',est:'omitido'});
+      else P.push({n:'Trabajo «publicar»',t:'actions/deploy-pages@v5',reg:'Publicar en GitHub Pages\n<span class="ok">Deployment succeeded</span>',est:'ok'});
+    }
+    const ok=!fallo;
+    P.push({n:'Página en línea',t:ok?'La persona ve el cambio':'Sigue la versión anterior',reg:ok?(c==='nuevo'?'https://rocio-andrade-ejemplo.github.io/proyectos/':'https://rocio-andrade-ejemplo.github.io/blog/'):'No hubo publicación: la dirección entrega lo de antes.',est:ok?'ok':'omitido'});
+    return {P,fallo,modo,c};
+  }
+  function pintar(){
+    const info=armar();pasos=info.P;
+    const cad=$('#j09a-cadena');
+    cad.innerHTML='';
+    pasos.forEach((p,i)=>{
+      const d=document.createElement('div');
+      let cl='j09a-et';
+      if(i<idx||(i===idx&&idx>=0)){
+        cl+=(p.est==='mal'?' j09a-mal':p.est==='aviso'?' j09a-aviso':p.est==='omitido'?'':' j09a-hecha');
+        if(i===idx&&p.est!=='mal'&&p.est!=='omitido'&&p.est!=='aviso')cl+=' j09a-actual';
+      }
+      d.className=cl;
+      const estTxt=i<=idx?(p.est==='ok'?'<span class="j09a-est ok">✓ bien</span>':p.est==='mal'?'<span class="j09a-est mal">✕ falla</span>':p.est==='aviso'?'<span class="j09a-est mal">! avisa</span>':'<span class="j09a-est">— no corre</span>'):'';
+      d.innerHTML='<span class="j09a-num">'+(i+1)+' · '+esc(p.n)+'</span><span class="j09a-tit">'+esc(p.t)+'</span>'+(p.cmd&&i<=idx?'<span class="j09a-cmd">'+esc(p.cmd).replace(/\n/g,'<br>')+'</span>':'')+estTxt;
+      cad.appendChild(d);
+    });
+    const reg=$('#j09a-reg');
+    reg.innerHTML=idx>=0?pasos[idx].reg:'Pulsa «Paso siguiente» para empezar. Cada paso muestra su registro aquí.';
+    const fin=idx===pasos.length-1;
+    const c=info.c,ok=!info.fallo,aviso=(info.modo==='rama'&&c==='plugin');
+    if(c==='nuevo'){
+      $('#j09a-barra').textContent='https://rocio-andrade-ejemplo.github.io/proyectos/';
+      let lp='<li>Cuentos del río</li><li>Mercado de flores</li><li>El café de la esquina</li>';
+      if(ok&&fin)lp+='<li class="j09a-nuevo">Aves del páramo (nuevo)</li>';
+      $('#j09a-vista').innerHTML='<b>Proyectos</b><ul>'+lp+'</ul>';
+    }else{
+      $('#j09a-barra').textContent='https://rocio-andrade-ejemplo.github.io/blog/';
+      const nuevoTit=(c==='titulo'&&ok&&fin)?'Cómo ilustré «Cuentos del río»':'Cómo ilustré Cuentos del río';
+      let li='<li>Una identidad para El café de la esquina</li><li>Bocetos para Mercado de flores</li>';
+      li+='<li'+(c==='titulo'&&ok&&fin?' class="j09a-nuevo"':'')+'>'+esc(nuevoTit)+'</li>';
+      $('#j09a-vista').innerHTML='<b>Blog</b><ul>'+li+'</ul>';
+    }
+    const out=$('#j09a-out');
+    if(idx<0){out.textContent='Elige cómo se publica y qué cambias, y avanza. El «Paso siguiente» muestra qué hace cada etapa y qué archivo o registro produce.';return;}
+    if(!fin&&!(pasos[idx].est==='mal')){out.innerHTML='<b>Paso '+(idx+1)+' de '+pasos.length+'.</b> '+esc(pasos[idx].n)+'.';return;}
+    if(pasos[idx].est==='mal'||(fin&&!ok)){
+      out.innerHTML='<b>La construcción falló y no se publicó nada.</b> La dirección sigue entregando la versión anterior. '+(info.modo==='actions'&&c==='lock'?'Con Actions, el error aparece en el paso de Ruby: la solución es <code>bundle lock --add-platform x86_64-linux</code> y volver a hacer push.':'El registro de la ejecución dice el archivo y la línea: se corrige, se hace push y se vuelve a intentar.');
+      if(idx<pasos.length-1)out.innerHTML+=' Sigue avanzando para ver que los pasos siguientes no corren.';
+      return;
+    }
+    if(fin){
+      if(aviso)out.innerHTML='<b>Se publicó, pero no como esperabas.</b> La construcción clásica solo carga los complementos de su lista, así que <code>jekyll-archives</code> no se cargó y las páginas de archivo no existen. Con GitHub Actions sí se habría instalado.';
+      else out.innerHTML='<b>Publicado.</b> '+(info.modo==='rama'&&c==='lock'?'El <code>Gemfile.lock</code> no cambió nada: GitHub usa sus propias versiones y no lo lee. ':'')+(info.modo==='actions'?'Con Actions el resultado salió de tu <code>Gemfile</code> (Jekyll 4.4.1) y la ejecución tuvo dos trabajos: construir y publicar.':'Con la construcción clásica el resultado salió de las versiones de GitHub (Jekyll 3.10.0) y tú no escribiste ningún flujo.');
+    }
+  }
+  function sig(){if(idx<pasos.length-1){idx++;
+      if(pasos[idx].est==='mal'||pasos[idx].est==='omitido'){} }
+    pintar();}
+  $('#j09a-sig').addEventListener('click',sig);
+  $('#j09a-todo').addEventListener('click',()=>{idx=pasos.length-1;pintar();});
+  $('#j09a-reini').addEventListener('click',()=>{idx=-1;pintar();});
+  $('#j09a-modo').addEventListener('change',()=>{idx=-1;pintar();});
+  $('#j09a-cambio').addEventListener('change',()=>{$('#j09a-nota').value=NOTAS[$('#j09a-cambio').value];idx=-1;pintar();});
+  $('#j09a-nota').addEventListener('input',()=>{if(idx>=0){pintar();}});
+  pintar();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="09-lab-2"]');
+  if(!raiz)return;
+  const $=s=>raiz.querySelector(s);
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const REFS=[
+    {q:'Hoja de estilos',r:'/assets/css/estilos.css',k:'css'},
+    {q:'Ícono de la pestaña',r:'/assets/img/favicon.svg',k:'ico'},
+    {q:'Enlace del logotipo',r:'/',k:'link',t:'Rocío Andrade'},
+    {q:'Menú: Proyectos',r:'/proyectos/',k:'link',t:'Proyectos'},
+    {q:'Menú: Blog',r:'/blog/',k:'link',t:'Blog'},
+    {q:'Menú: Contacto',r:'/contacto/',k:'link',t:'Contacto'},
+    {q:'Imagen del retrato',r:'/assets/img/rocio-400.jpg',k:'img',t:'Retrato ilustrado de Rocío'},
+    {q:'Imagen de Cuentos del río',r:'/assets/img/cuentos-del-rio-600.webp',k:'img',t:'Portada de «Cuentos del río»'}
+  ];
+  function norm(b){b=String(b).trim();b=b.replace(/\/+$/,'');if(b&&b[0]!=='/')b='/'+b;return b;}
+  function pintar(){
+    const tipo=$('#j09b-tipo').value,mano=$('#j09b-plantilla').value==='mano';
+    const baseTxt=$('#j09b-base').value,base=norm(baseTxt);
+    const real=tipo==='proyecto'?'/portafolio':'';
+    const existe=p=>{
+      if(real==='')return true;
+      return p===real||p.indexOf(real+'/')===0;
+    };
+    const filas=REFS.map(x=>{const pide=mano?x.r:(base+x.r);return Object.assign({},x,{pide,ok:existe(pide)});});
+    $('#j09b-tbl tbody').innerHTML=filas.map(f=>'<tr><td>'+esc(f.q)+'</td><td><code>'+esc(f.pide)+'</code></td><td class="'+(f.ok?'j09b-si':'j09b-no')+'">'+(f.ok?'✓ sí':'✕ 404')+'</td></tr>').join('');
+    $('#j09b-barra').textContent='https://rocio-andrade-ejemplo.github.io'+(real?real+'/':'/');
+    const css=filas.find(f=>f.k==='css').ok;
+    const estilo=css?'body{font:16px/1.5 Georgia,serif;background:#fffaf5;color:#2a2320;margin:0;padding:12px 16px}a{color:#b4472f}nav{display:flex;gap:12px;flex-wrap:wrap;border-bottom:2px solid #b4472f;padding-bottom:8px;margin-bottom:10px}h1{color:#b4472f;font-size:1.4rem;margin:.2rem 0}.im{background:#e9c9bd;height:44px;border-radius:6px;font:12px Arial;padding:4px 6px;margin:6px 0}':'';
+    const rota='display:inline-block;border:1px dashed #c00;color:#c00;font:12px Arial;padding:2px 6px;margin:6px 0';
+    const lk=f=>'<a href="#" title="'+esc(f.pide)+'">'+esc(f.t)+'</a>'+(f.ok?'':' <small style="color:#c00;font:11px Arial">404</small>');
+    const im=f=>f.ok?'<div class="im">'+esc(f.t)+'</div>':'<div style="'+rota+'">⊠ '+esc(f.t)+' (no carga)</div>';
+    const L=filas.filter(f=>f.k==='link');
+    const I=filas.filter(f=>f.k==='img');
+    const doc='<!doctype html><html lang="es"><head><meta charset="utf-8"><style>'+estilo+'</style></head><body><nav>'+L.map(lk).join('')+'</nav><h1>Ilustradora y diseñadora gráfica en Medellín</h1><p>Dibujo para que una idea se entienda de un vistazo.</p>'+I.map(im).join('')+'</body></html>';
+    $('#j09b-vista').srcdoc=doc;
+    const bien=filas.filter(f=>f.ok).length,mal=filas.length-bien;
+    let m='<b>'+bien+' de '+filas.length+' direcciones se encuentran'+(mal?'; '+mal+' dan 404':'')+'.</b> ';
+    if(!mal)m+=(mano?'Las rutas a mano funcionan solo porque el sitio vive en la raíz: si lo mueves a una subcarpeta, se romperán todas a la vez.':'Cada ruta pasa por <code>relative_url</code>, así que la misma plantilla sirve aquí y en cualquier otra subcarpeta.');
+    else if(mano)m+='Las rutas escritas a mano no llevan la <code>baseurl</code>: el servidor las busca en la raíz de <code>rocio-andrade-ejemplo.github.io</code>, donde no están. Sin la hoja de estilos, la página se ve sin diseño.';
+    else if(tipo==='usuario')m+='La <code>baseurl</code> no es la del lugar donde vive el sitio: un sitio de usuario va en la raíz, con <code>baseurl</code> vacía, y no existe nada bajo «'+esc(base)+'».';
+    else m+='La <code>baseurl</code> no coincide con el nombre del repositorio: un sitio de proyecto vive bajo <code>/portafolio/</code> y la <code>baseurl</code> debe ser exactamente <code>/portafolio</code>.';
+    $('#j09b-out').innerHTML=m;
+  }
+  $('#j09b-tipo').addEventListener('change',()=>{$('#j09b-base').value=$('#j09b-tipo').value==='proyecto'?'/portafolio':'';pintar();});
+  $('#j09b-base').addEventListener('input',pintar);
+  $('#j09b-plantilla').addEventListener('change',pintar);
+  pintar();
+})();
+</script>
+</body>
+</html>

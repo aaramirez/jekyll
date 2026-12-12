@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prompts para crear · Sitios con Jekyll y GitHub Pages · Sitios con Jekyll y GitHub Pages</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Cómo se hace un sitio estático con Jekyll, cómo se publica gratis en GitHub Pages y qué pedirle a un asistente de IA para que genere páginas con una estructura que se pueda mantener.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="prompts-para-crear">
+<header class="topbar"><a class="brand" href="index.html">Sitios con <b>Jekyll</b></a><span class="eyebrow">Curso visual e interactivo · Desarrollo de software</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 14 DE 16</span><h1>Prompts para crear: el sitio, una página, una sección</h1><p class="lede">«Hazme una página» produce una página, y casi nunca la que cabe en tu sitio. Este capítulo da cinco pedidos listos para usar (el esqueleto de un sitio nuevo, una página, una sección que sale de un archivo de datos, un componente con parámetros y una colección), todos con la misma forma: contexto, qué crear, dónde va, restricciones y cómo se comprueba. Están en la carpeta prompts del proyecto de ejemplo. Dos laboratorios simulados dejan armar un pedido pieza por pieza y comparar un pedido vago con uno completo.</p><p class="descargas"><a href="14-prompts-para-crear.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><h2>La anatomía de un buen pedido: contexto, resultado, restricciones y verificación</h2><div class="prose"><p>En el capítulo 13 dejaste escritas las reglas del sitio en <code>AGENTS.md</code>. Esas reglas valen para todos los pedidos. Falta lo que cambia en cada uno: qué quieres ahora, dónde y cómo vas a saber que quedó bien. Un <b>prompt</b> (<i>prompt</i>, el texto con que le pides algo a un asistente) para un sitio Jekyll tiene cinco partes, y cada una responde una pregunta distinta. El método general de pedir bien (contexto, objetivo, restricciones y criterio de terminado) está en <a href="https://aaramirez.github.io/desarrollo-de-aplicaciones/11-programar-con-ia.html" target="_blank" rel="noopener">«Ingeniería de software», capítulo 11</a>; aquí se aplica a un sitio, con una parte más.</p></div><div class="analogia"><b>Imagínalo así</b><p>Es como encargar una mudanza. «Muévanme las cosas» deja a los cargadores decidir todo: qué va primero, en qué cuarto, qué no se toca. Una buena orden dice: esta es la casa nueva y su plano (contexto), estas cajas van al segundo piso (qué), la cama al cuarto del fondo (dónde), la vitrina no se levanta sola y no se pinta nada (restricciones), y al final recorremos juntos cada cuarto con la lista (verificación). En un sitio Jekyll, el «plano» es <code>AGENTS.md</code>, y «dónde» pesa tanto que tiene su propio apartado.</p></div><div class="prose"><p>Estas son las cinco partes, con el texto real de <code>prompts/pagina-nueva.md</code>, el pedido de una página «Sobre mí»:</p></div><figure class="fig fig-esquema" id="14-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 450" style="min-width:765px" role="img" aria-label="La anatomía de un pedido para el sitio. Una tarjeta con cinco franjas, de arriba abajo, con el texto real de prompts/pagina-nueva.md. Contexto: este sitio es el portafolio de Rocío Andrade con Jekyll 4.4, lee AGENTS.md. Qué crear: una página Sobre mí con dos párrafos y una lista de tres herramientas. Dónde va: sobre-mi.md en la raíz con layout pagina, y una entrada en data menu.yml. Restricciones: usa el layout y los includes existentes, sin estilos en línea, enlaces con relative_url. Cómo se verifica: build sin errores, htmlproofer en verde y git diff con solo dos archivos. A la derecha, la pregunta que responde cada franja.">
+<defs><marker id="f14d1-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f14d1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f14d1-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f14d1-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<rect x="20" y="14" width="580" height="420" rx="10" class="caja"/>
+<text x="40" y="38" class="t t-b t-mono">prompts/pagina-nueva.md</text>
+<rect x="36" y="52" width="548" height="66" rx="6" class="c-apl"/>
+<text x="50" y="74" class="t t-b k-apl">Contexto</text>
+<text x="50" y="98" class="t t-s">Portafolio de Rocío Andrade, Jekyll 4.4. «Lee AGENTS.md.»</text>
+<path d="M586 85H640" class="ln" marker-end="url(#f14d1-m)"/>
+<text x="650" y="89" class="t t-b">¿Dónde trabaja el asistente y qué lee?</text>
+<rect x="36" y="128" width="548" height="66" rx="6" class="c-tra"/>
+<text x="50" y="150" class="t t-b k-tra">Qué crear</text>
+<text x="50" y="174" class="t t-s">Una página «Sobre mí»: dos párrafos y tres herramientas.</text>
+<path d="M586 161H640" class="ln" marker-end="url(#f14d1-m)"/>
+<text x="650" y="165" class="t t-b">¿Qué tiene que existir al final?</text>
+<rect x="36" y="204" width="548" height="66" rx="6" class="c-red"/>
+<text x="50" y="226" class="t t-b k-red">Dónde va</text>
+<text x="50" y="250" class="t t-s">sobre-mi.md en la raíz (layout pagina) y _data/menu.yml.</text>
+<path d="M586 237H640" class="ln" marker-end="url(#f14d1-m)"/>
+<text x="650" y="241" class="t t-b">¿En qué archivos?</text>
+<rect x="36" y="280" width="548" height="66" rx="6" class="c-enl"/>
+<text x="50" y="302" class="t t-b k-enl">Restricciones</text>
+<text x="50" y="326" class="t t-s">Usa el layout y los includes; sin estilos en línea; relative_url.</text>
+<path d="M586 313H640" class="ln" marker-end="url(#f14d1-m)"/>
+<text x="650" y="317" class="t t-b">¿Qué no puede hacer?</text>
+<rect x="36" y="356" width="548" height="66" rx="6" class="c-fis"/>
+<text x="50" y="378" class="t t-b k-fis">Cómo se verifica</text>
+<text x="50" y="402" class="t t-s">jekyll build limpio · htmlproofer · git diff con 2 archivos.</text>
+<path d="M586 389H640" class="ln" marker-end="url(#f14d1-m)"/>
+<text x="650" y="393" class="t t-b">¿Cómo sé que está bien?</text>
+</svg></div><figcaption><b>La anatomía de un pedido para el sitio.</b> Una tarjeta con cinco franjas, con el texto del prompt <code>pagina-nueva.md</code>. Contexto: portafolio de Rocío Andrade, Jekyll 4.4, «lee <code>AGENTS.md</code>». Qué crear: una página «Sobre mí» con dos párrafos y tres herramientas. Dónde va: <code>sobre-mi.md</code> en la raíz (layout <code>pagina</code>) y <code>_data/menu.yml</code>. Restricciones: usa el layout y los includes, sin estilos en línea, <code>relative_url</code>. Cómo se verifica: <code>jekyll build</code> limpio, <code>htmlproofer</code> y un <code>git diff</code> con dos archivos. A la derecha, la pregunta que responde cada franja.</figcaption></figure><div class="prose"><ul><li><b>Contexto</b> (<i>context</i>): qué sitio es, con qué versión de Jekyll y qué debe leer primero. Responde «¿dónde trabaja el asistente?». En un sitio con <code>AGENTS.md</code>, casi todo el contexto está en una línea: «lee <code>AGENTS.md</code>».</li><li><b>Qué crear o cambiar</b> (<i>what</i>): el resultado, con su contenido. No «una página sobre mí» sino «una página con un título, dos párrafos y una lista de tres herramientas». Responde «¿qué tiene que existir al final?».</li><li><b>Dónde va</b> (<i>where</i>): los archivos y las rutas. Es la parte que más se olvida en un sitio y la que más rinde, porque en Jekyll un archivo en una carpeta u otra cambia lo que es: <code>sobre-mi.md</code> en la raíz es una página, en <code>_posts/</code> sería un artículo y en <code>_data/</code> no se publicaría.</li><li><b>Restricciones</b> (<i>constraints</i>): lo que no puede hacer o cómo debe hacerlo. Aquí se repiten, solo las que importan para este pedido, las reglas del archivo de instrucciones.</li><li><b>Cómo se verifica</b> (<i>verification</i>): los comandos y lo que debe verse. Es lo que convierte «creo que está listo» en un resultado que se comprueba, y se lee mejor si dice qué archivos deben aparecer en el <code>git diff</code> (el comando de Git que muestra qué líneas cambiaron respecto de la última versión guardada).</li></ul></div><figure class="fig fig-flujo" id="14-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 470" style="min-width:765px" role="img" aria-label="El pedido en cinco tiempos. Dos participantes: tú y el asistente, con el repositorio de por medio. Uno: pegas el prompt, que empieza con lee AGENTS.md. Dos: el asistente responde con un plan corto, la lista de archivos que va a tocar. Tres: tú lo comparas con la sección Dónde va del prompt y das el visto bueno o lo corriges. Cuatro: el asistente hace los cambios y corre jekyll build y htmlproofer. Cinco: tú miras git diff y git status: solo deben estar los archivos del plan. A la derecha, una nota: el plan antes del código es una práctica general del capítulo 11 de Ingeniería de software.">
+<defs><marker id="f14d4-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f14d4-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f14d4-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f14d4-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<rect x="60" y="14" width="180" height="48" rx="8" class="d-casa"/>
+<text x="150" y="36" class="t t-b k-casa" text-anchor="middle">Tú</text>
+<text x="150" y="52" class="t t-xs t-m" text-anchor="middle">con el repositorio abierto</text>
+<rect x="360" y="14" width="180" height="48" rx="8" class="c-apl"/>
+<text x="450" y="36" class="t t-b k-apl" text-anchor="middle">El asistente</text>
+<text x="450" y="52" class="t t-xs t-m" text-anchor="middle">lee AGENTS.md primero</text>
+<path d="M150 62V450" class="ln"/>
+<path d="M450 62V450" class="ln"/>
+<path d="M152 100H448" class="ln" style="stroke:var(--accent)" marker-end="url(#f14d4-a)"/>
+<text x="300" y="92" class="t t-xs" text-anchor="middle">① pegas el prompt de cinco partes</text>
+<path d="M448 150H152" class="ln" marker-end="url(#f14d4-m)"/>
+<text x="300" y="142" class="t t-xs" text-anchor="middle">② plan: «tocaré sobre-mi.md y _data/menu.yml»</text>
+<path d="M152 200H448" class="ln" style="stroke:var(--good)" marker-end="url(#f14d4-g)"/>
+<text x="300" y="192" class="t t-xs" text-anchor="middle">③ visto bueno (o «no toques el menú, solo la página»)</text>
+<path d="M448 250H152" class="ln" marker-end="url(#f14d4-m)"/>
+<text x="300" y="242" class="t t-xs" text-anchor="middle">④ cambios hechos; build y htmlproofer corridos</text>
+<path d="M152 300H448" class="ln" style="stroke:var(--accent)" marker-end="url(#f14d4-a)"/>
+<text x="300" y="292" class="t t-xs" text-anchor="middle">⑤ tú: git diff --stat y git status</text>
+<rect x="490" y="330" width="400" height="80" rx="8" class="caja" style="stroke-dasharray:5 4"/>
+<text x="500" y="352" class="t t-s t-m">El plan antes del código es el método general</text>
+<text x="500" y="368" class="t t-s t-m">(Ingeniería de software, cap. 11). Aquí se compara con</text>
+<text x="500" y="384" class="t t-s t-m">la lista «Dónde va» del prompt.</text>
+<rect x="490" y="120" width="400" height="160" rx="8" class="c-enl"/>
+<text x="690" y="144" class="t t-b k-enl" text-anchor="middle">Qué comparar en el paso ③ y ⑤</text>
+<text x="504" y="168" class="t t-s">• ¿Los archivos del plan son los de «Dónde va»?</text>
+<text x="504" y="190" class="t t-s">• ¿Aparece algo de _layouts/ o de Gemfile.lock?</text>
+<text x="504" y="212" class="t t-s">• ¿Hay un archivo nuevo que nadie pidió?</text>
+<text x="504" y="234" class="t t-s">• ¿El diff final tiene los mismos archivos?</text>
+</svg></div><figcaption><b>El pedido en cinco tiempos.</b> Dos participantes, tú y el asistente, con el repositorio de por medio. ① Pegas el prompt, que empieza con «lee <code>AGENTS.md</code>». ② El asistente responde con un plan corto: la lista de archivos que va a tocar. ③ Tú lo comparas con la sección «Dónde va» del prompt y das el visto bueno o lo corriges. ④ El asistente hace los cambios y corre <code>jekyll build</code> y <code>htmlproofer</code>. ⑤ Tú miras <code>git diff</code> y <code>git status</code> (el estado de los archivos: cuáles cambiaron o son nuevos): solo deben estar los archivos del plan. A la derecha, una nota: pedir el plan antes del código es una práctica general del capítulo 11 de «Ingeniería de software».</figcaption></figure><div class="prose"><p>Los cinco prompts de este capítulo están en <code>cap14_prompts_para_crear/prompts/</code>, cada uno en su archivo Markdown, con estos cinco apartados (<code>## Contexto</code>, <code>## Qué crear o cambiar</code>, <code>## Dónde va</code>, <code>## Restricciones</code>, <code>## Cómo se verifica</code>). Un archivo por pedido tiene una ventaja: se versiona, se revisa y se mejora como cualquier archivo del sitio, algo que se ve en el capítulo 15.</p><p>Antes de ver cada uno, un laboratorio para sentir qué aporta cada parte.</p></div><div class="lab" id="14-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Arma tu prompt: elige las piezas del pedido y mira cómo cambia lo que genera el asistente</h3></div><p class="hint">Elige un pedido (una página, una sección desde datos o una colección) y enciende o apaga las piezas: contexto, qué crear, dónde va, cuatro restricciones y tres verificaciones. El laboratorio escribe el prompt, muestra los archivos que cambiarían y marca cuáles garantías tienes y cuáles quedaron a cargo del asistente. Simulado: las respuestas están precalculadas a partir de las piezas que eliges, no hay ningún modelo detrás.</p><style>
+[id="14-lab-1"] .j14a-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;align-items:start}
+[id="14-lab-1"] .j14a-pz{display:grid;gap:5px;min-width:0;border:0;padding:0;margin:0}
+[id="14-lab-1"] .j14a-pz legend{font:700 .7rem var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:6px 0 2px}
+[id="14-lab-1"] .j14a-pz label{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:start;font:500 .85rem/1.35 var(--f-body);padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+[id="14-lab-1"] .j14a-pz input{margin-top:3px}
+[id="14-lab-1"] .j14a-marco{border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:12px 14px;min-width:0}
+[id="14-lab-1"] .j14a-rot{font:700 .7rem var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 8px}
+[id="14-lab-1"] .j14a-pr{margin:0;font:500 .78rem/1.5 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere;background:var(--paper);border-radius:8px;padding:10px 12px}
+[id="14-lab-1"] .j14a-arbol{list-style:none;margin:0;padding:0;display:grid;gap:4px;font:500 .8rem var(--f-mono)}
+[id="14-lab-1"] .j14a-arbol li{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;padding:3px 6px;border-radius:6px;background:var(--paper);overflow-wrap:anywhere}
+[id="14-lab-1"] .j14a-arbol li.j14a-x{background:var(--warm-soft)}
+[id="14-lab-1"] .j14a-arbol b{color:var(--accent)}
+[id="14-lab-1"] .j14a-gar{list-style:none;margin:0;padding:0;display:grid;gap:4px;font:500 .84rem/1.35 var(--f-body)}
+[id="14-lab-1"] .j14a-gar li{padding:4px 8px;border-radius:8px;border:1px solid var(--line)}
+[id="14-lab-1"] .j14a-gar li.j14a-si{border-color:var(--good);background:var(--good-soft)}
+[id="14-lab-1"] .j14a-gar li.j14a-no{border-color:var(--warm);background:var(--warm-soft)}
+[id="14-lab-1"] .j14a-gar small{display:block;color:var(--muted);font-size:.76rem}
+[id="14-lab-1"] .readout.texto{display:block;line-height:1.55}
+</style>
+<p class="hint">Simulado: no se llama a ningún modelo. El prompt se arma con las piezas que elijas (el texto sale de los prompts de la carpeta <code>cap14_prompts_para_crear/prompts/</code>) y el resultado es una respuesta precalculada: qué archivos cambiarían y qué garantías tienes según lo que pediste. Un asistente real puede fallar de otra manera.</p>
+<div class="btns" id="j14a-ped" role="group" aria-label="Pedido">
+  <button type="button" data-v="pagina" aria-pressed="true">Una página «Sobre mí»</button>
+  <button type="button" data-v="datos" aria-pressed="false">Servicios desde un archivo de datos</button>
+  <button type="button" data-v="coleccion" aria-pressed="false">Una colección «bocetos»</button>
+</div>
+<div class="j14a-grid" style="margin-top:12px">
+  <div>
+    <fieldset class="j14a-pz"><legend>Contexto</legend>
+      <label><input type="checkbox" data-p="agents" checked><span>Lee <code>AGENTS.md</code> primero</span></label>
+      <label><input type="checkbox" data-p="sitio" checked><span>Dice qué sitio es (portafolio de Rocío, Jekyll 4.4)</span></label>
+    </fieldset>
+    <fieldset class="j14a-pz"><legend>Qué crear y dónde va</legend>
+      <label><input type="checkbox" data-p="que" checked><span>Qué crear, con su contenido</span></label>
+      <label><input type="checkbox" data-p="donde" checked><span>Dónde va: archivos y rutas exactas</span></label>
+    </fieldset>
+    <fieldset class="j14a-pz"><legend>Restricciones</legend>
+      <label><input type="checkbox" data-p="patron" checked><span>Usa lo que ya existe (layout, includes, patrón de <code>talleres</code>)</span></label>
+      <label><input type="checkbox" data-p="estilos" checked><span>Sin estilos en línea</span></label>
+      <label><input type="checkbox" data-p="rutas" checked><span>Enlaces e imágenes con <code>relative_url</code></span></label>
+      <label><input type="checkbox" data-p="alcance" checked><span>No cambies nada más</span></label>
+    </fieldset>
+    <fieldset class="j14a-pz"><legend>Cómo se verifica</legend>
+      <label><input type="checkbox" data-p="build" checked><span><code>jekyll build</code> sin errores ni advertencias</span></label>
+      <label><input type="checkbox" data-p="proofer" checked><span><code>htmlproofer</code> pasa</span></label>
+      <label><input type="checkbox" data-p="diff" checked><span>El <code>git diff</code> muestra solo los archivos esperados</span></label>
+    </fieldset>
+    <div class="btns" id="j14a-at" role="group" aria-label="Atajos" style="margin-top:8px">
+      <button type="button" data-v="vago" aria-pressed="false">Solo «hazme…»</button>
+      <button type="button" data-v="todo" aria-pressed="true">Pedido completo</button>
+    </div>
+  </div>
+  <div>
+    <div class="j14a-marco"><span class="j14a-rot">Tu prompt</span><pre class="j14a-pr" id="j14a-prompt"></pre></div>
+    <div class="j14a-marco" style="margin-top:10px"><span class="j14a-rot">Lo que cambiaría en el repositorio (simulado)</span><ul class="j14a-arbol" id="j14a-arbol"></ul></div>
+  </div>
+</div>
+<div class="j14a-marco" style="margin-top:12px"><span class="j14a-rot">Garantías que tienes</span><ul class="j14a-gar" id="j14a-gar"></ul></div>
+<div class="readout texto" id="j14a-out" aria-live="polite"></div></div></section>
+<section><h2>Prompt para el esqueleto de un sitio nuevo con una estructura mantenible</h2><div class="prose"><p>El primer pedido sirve para empezar otro sitio desde cero con la organización de este: layouts que heredan, includes, menú en datos, estilos en parciales. Su gran idea es que el esqueleto trae las <b>reglas desde el primer día</b>, incluido un <code>AGENTS.md</code> propio.</p></div><div class="prompt"><div class="prompt-title"><span class="tag">Prompt para la IA</span><h3>Prompt para el esqueleto de un sitio nuevo</h3></div><div class="code-copia"><pre><code>## Contexto
+
+Este sitio es el portafolio de Rocío Andrade, hecho con Jekyll 4.4 y publicado en GitHub Pages. Lee primero `AGENTS.md`: tiene la estructura y las reglas. Voy a empezar otro sitio parecido (un portafolio con blog y catálogo) y quiero la misma organización desde el primer día.
+
+## Qué crear o cambiar
+
+Crea el esqueleto de un sitio Jekyll nuevo, en una carpeta vacía, con:
+
+- `_config.yml`, `Gemfile` y `.gitignore`.
+- `_layouts/base.html` (head, cabecera, `{{ content }}`, pie) y `_layouts/pagina.html` que herede de `base`.
+- `_includes/cabecera.html` y `_includes/pie.html`. El menú se lee de `_data/menu.yml`.
+- `assets/css/estilos.scss` con parciales en `_sass/` (variables, base, cabecera).
+- `index.md` y una página `contacto.md` de prueba.
+- Un `AGENTS.md` con la estructura, las convenciones y las reglas que se verifican (cópialo de este sitio y ajústalo).
+
+## Dónde va
+
+Todo en la raíz del sitio nuevo, con las mismas carpetas que este sitio (`_data`, `_includes`, `_layouts`, `_sass`, `assets`).
+
+## Restricciones
+
+- Sin temas ni gemas fuera de Jekyll y los complementos `jekyll-feed`, `jekyll-seo-tag`, `jekyll-sitemap`.
+- Todas las rutas con `relative_url`; nada de estilos en línea.
+- El menú solo en `_data/menu.yml`.
+- Textos en español; datos de ejemplo inventados.
+
+## Cómo se verifica
+
+- `bundle exec jekyll build` termina sin errores ni advertencias.
+- `bundle exec jekyll serve` muestra el inicio y el contacto con el menú funcionando.
+- Agregar una entrada al menú en `_data/menu.yml` basta para que aparezca en todas las páginas.</code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div></div><div class="prose"><p>Mira cuatro decisiones. <b>La lista cerrada</b> de lo que se crea evita que el asistente agregue un tema, un plugin o un generador de estilos «por si acaso». <b>«Sin temas ni gemas fuera de Jekyll y estos tres complementos»</b> pone un límite a las dependencias, que es la forma más común en que un sitio generado se vuelve difícil de actualizar. <b>El menú solo en <code>_data/menu.yml</code></b> repite una regla del archivo de instrucciones, porque aquí el sitio todavía no tiene archivo y el asistente lo va a crear. Y <b>la última línea de la verificación</b> es una prueba de mantenibilidad: agregar una entrada al menú debe bastar para que aparezca en todas las páginas. Si hace falta editar cinco archivos para agregar una página, el esqueleto salió mal.</p></div><figure class="fig fig-comparacion" id="14-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 400" style="min-width:765px" role="img" aria-label="Dónde escribe cada prompt de crear. Una tabla con los cinco prompts en filas y las partes del sitio en columnas: _config.yml, _data, _includes, _layouts, _sass, carpeta nueva y raíz. esqueleto-sitio crea todo en una carpeta nueva. pagina-nueva toca la raíz y _data. seccion-desde-datos toca _data, la raíz y, si hace falta, _sass. include-con-parametros toca _includes y la raíz. coleccion-nueva toca _config.yml, _data, _layouts, una carpeta nueva con guion bajo y la raíz. Ningún prompt toca _site ni Gemfile.lock.">
+<defs><marker id="f14d2-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f14d2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f14d2-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f14d2-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<rect x="10" y="14" width="880" height="360" rx="10" class="caja" style="fill:var(--card)"/>
+<text x="332.0" y="40" class="t t-s t-b t-mono" text-anchor="middle">_config.yml</text>
+<text x="416.0" y="40" class="t t-s t-b t-mono" text-anchor="middle">_data/</text>
+<text x="500.0" y="40" class="t t-s t-b t-mono" text-anchor="middle">_includes/</text>
+<text x="584.0" y="40" class="t t-s t-b t-mono" text-anchor="middle">_layouts/</text>
+<text x="668.0" y="40" class="t t-s t-b t-mono" text-anchor="middle">_sass/</text>
+<text x="752.0" y="40" class="t t-s t-b t-mono" text-anchor="middle">carpeta _x/</text>
+<text x="836.0" y="40" class="t t-s t-b t-mono" text-anchor="middle">raíz</text>
+<path d="M20 54H880" class="ln" style="stroke:var(--line)"/>
+<text x="24" y="76" class="t t-s t-b t-mono">esqueleto-sitio</text>
+<text x="24" y="94" class="t t-xs t-m">sitio nuevo, todo</text>
+<circle cx="332.0" cy="82" r="9" style="fill:var(--accent)"/>
+<circle cx="416.0" cy="82" r="9" style="fill:var(--accent)"/>
+<circle cx="500.0" cy="82" r="9" style="fill:var(--accent)"/>
+<circle cx="584.0" cy="82" r="9" style="fill:var(--accent)"/>
+<circle cx="668.0" cy="82" r="9" style="fill:var(--accent)"/>
+<circle cx="836.0" cy="82" r="9" style="fill:var(--accent)"/>
+<path d="M20 114H880" class="ln" style="stroke:var(--line)"/>
+<text x="24" y="136" class="t t-s t-b t-mono">pagina-nueva</text>
+<text x="24" y="154" class="t t-xs t-m">una página y su menú</text>
+<circle cx="416.0" cy="142" r="9" style="fill:var(--accent)"/>
+<circle cx="836.0" cy="142" r="9" style="fill:var(--accent)"/>
+<path d="M20 174H880" class="ln" style="stroke:var(--line)"/>
+<text x="24" y="196" class="t t-s t-b t-mono">seccion-desde-datos</text>
+<text x="24" y="214" class="t t-xs t-m">servicios en la portada</text>
+<circle cx="416.0" cy="202" r="9" style="fill:var(--accent)"/>
+<circle cx="668.0" cy="202" r="9" style="fill:none;stroke:var(--accent);stroke-width:2" stroke-dasharray="3 3"/>
+<circle cx="836.0" cy="202" r="9" style="fill:var(--accent)"/>
+<path d="M20 234H880" class="ln" style="stroke:var(--line)"/>
+<text x="24" y="256" class="t t-s t-b t-mono">include-con-parametros</text>
+<text x="24" y="274" class="t t-xs t-m">el include boton.html</text>
+<circle cx="500.0" cy="262" r="9" style="fill:var(--accent)"/>
+<circle cx="836.0" cy="262" r="9" style="fill:var(--accent)"/>
+<path d="M20 294H880" class="ln" style="stroke:var(--line)"/>
+<text x="24" y="316" class="t t-s t-b t-mono">coleccion-nueva</text>
+<text x="24" y="334" class="t t-xs t-m">bocetos con su layout</text>
+<circle cx="332.0" cy="322" r="9" style="fill:var(--accent)"/>
+<circle cx="416.0" cy="322" r="9" style="fill:var(--accent)"/>
+<circle cx="584.0" cy="322" r="9" style="fill:var(--accent)"/>
+<circle cx="752.0" cy="322" r="9" style="fill:var(--accent)"/>
+<circle cx="836.0" cy="322" r="9" style="fill:var(--accent)"/>
+<path d="M20 354H880" class="ln" style="stroke:var(--line)"/>
+<circle cx="40" cy="364" r="5" style="fill:var(--accent)"/>
+<text x="52" y="368" class="t t-xs">lo toca</text>
+<circle cx="120" cy="364" r="5" style="fill:none;stroke:var(--accent);stroke-width:2"/>
+<text x="132" y="368" class="t t-xs">solo si hace falta</text>
+<text x="870" y="368" class="t t-xs t-m" text-anchor="end">Ninguno toca _site/ ni Gemfile.lock.</text>
+</svg></div><figcaption><b>Dónde escribe cada prompt de crear.</b> Una tabla con los cinco prompts en filas y las partes del sitio en columnas (<code>_config.yml</code>, <code>_data/</code>, <code>_includes/</code>, <code>_layouts/</code>, <code>_sass/</code>, una carpeta nueva con guion bajo y la raíz). <code>esqueleto-sitio</code> crea todo en una carpeta nueva. <code>pagina-nueva</code> toca la raíz y <code>_data/</code>. <code>seccion-desde-datos</code> toca <code>_data/</code>, la raíz y, si hace falta, <code>_sass/</code>. <code>include-con-parametros</code> toca <code>_includes/</code> y la raíz. <code>coleccion-nueva</code> toca <code>_config.yml</code>, <code>_data/</code>, <code>_layouts/</code>, una carpeta nueva y la raíz. Ninguno toca <code>_site/</code> ni <code>Gemfile.lock</code>.</figcaption></figure></section>
+<section><h2>Prompt para una página nueva que usa el layout y los includes existentes</h2><div class="prose"><p>Es el pedido que más vas a repetir. La diferencia con «hazme una página» está en que dice dónde va (<code>sobre-mi.md</code> en la raíz, con su <code>permalink</code>, la dirección fija de la página) y qué <b>no</b> hace: copiar el HTML de <code>base.html</code>.</p></div><div class="prompt"><div class="prompt-title"><span class="tag">Prompt para la IA</span><h3>Prompt para una página nueva</h3></div><div class="code-copia"><pre><code>## Contexto
+
+Este sitio es el portafolio de Rocío Andrade (Jekyll 4.4, GitHub Pages). Lee `AGENTS.md`. Las páginas usan el layout `pagina`, que hereda de `base`, y el menú sale de `_data/menu.yml`.
+
+## Qué crear o cambiar
+
+Crea una página «Sobre mí» con un título, dos párrafos sobre cómo trabaja Rocío y una lista de tres herramientas que usa (acuarela, tinta, tableta gráfica). Agrega la página al menú, entre «Talleres» y «Contacto».
+
+## Dónde va
+
+- La página: `sobre-mi.md` en la raíz, con front matter `layout: pagina`, `title`, `description` y `permalink: /sobre-mi/`.
+- El menú: una entrada nueva en `_data/menu.yml`.
+
+## Restricciones
+
+- Usa el layout y los includes existentes; no copies el HTML de `base.html` ni de la cabecera.
+- No escribas estilos en línea; si falta una clase, agrégala en `_sass/_base.scss`.
+- Enlaces e imágenes con `relative_url`.
+
+## Cómo se verifica
+
+- `bundle exec jekyll build` sin errores ni advertencias.
+- La página sale en `/sobre-mi/` y su entrada del menú tiene `aria-current="page"` solo ahí.
+- `bundle exec htmlproofer ./_site --disable-external=true` pasa.
+- `git diff` muestra solo `sobre-mi.md` y `_data/menu.yml`.</code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div></div><div class="prose"><p>Un detalle del front matter que hace fallar esto en silencio: el valor de <code>description</code> es texto YAML (<i>YAML Ain't Markup Language</i>, el formato de los datos y del front matter), y un texto con dos puntos seguidos de un espacio (<code>Cómo trabaja Rocío: del boceto…</code>) <b>no es válido sin comillas</b>. Si el asistente lo escribe así, Jekyll avisa con un mensaje en amarillo, la página sale sin su layout y el build termina con código de salida 0 (<i>exit code</i>: el número con que termina un comando; 0 significa que no hubo errores). Lo verás en la práctica de este capítulo y se revisa en el capítulo 15. Una línea en <code>AGENTS.md</code> («los textos del front matter van entre comillas») lo evita.</p><p>La verificación incluye una comprobación que un humano suele pasar por alto: que <code>aria-current="page"</code> aparezca <b>solo</b> en la entrada de «Sobre mí» cuando estás en esa página. La cabecera del portafolio compara la dirección de cada entrada del menú con la de la página actual; si el asistente escribió mal el <code>permalink</code>, ninguna entrada se marca.</p></div></section>
+<section><h2>Prompt para una sección generada desde un archivo de datos</h2><div class="prose"><p>Cuando un contenido se repite (servicios, experiencia, enlaces, un catálogo) conviene que sea un <b>dato</b> (<i>data</i>) y no HTML. El portafolio ya lo hace con los proyectos. Este prompt pide lo mismo para los servicios de Rocío.</p></div><div class="prompt"><div class="prompt-title"><span class="tag">Prompt para la IA</span><h3>Prompt para una sección desde un archivo de datos</h3></div><div class="code-copia"><pre><code>## Contexto
+
+Este sitio es el portafolio de Rocío Andrade (Jekyll 4.4). Lee `AGENTS.md`. Los proyectos ya salen de `_data/proyectos.yml`; quiero lo mismo para los servicios que ofrece.
+
+## Qué crear o cambiar
+
+Una sección «Servicios» en la página de inicio, con una tarjeta por servicio: libro infantil, cartel e identidad de marca. Cada servicio tiene `nombre`, `descripcion` y `desde_usd` (precio de partida).
+
+## Dónde va
+
+- Los datos: `_data/servicios.yml`.
+- La sección: al final de `index.md`, recorriendo `site.data.servicios` con `for`.
+- Los estilos, si hacen falta: `_sass/_tarjetas.scss`.
+
+## Restricciones
+
+- Los textos y precios viven solo en el archivo de datos, no en `index.md`.
+- No toques los layouts ni el resto de la página de inicio.
+- Sin estilos en línea.
+
+## Cómo se verifica
+
+- `bundle exec jekyll build` sin errores ni advertencias.
+- Agregar un servicio nuevo en `_data/servicios.yml` agrega una tarjeta sin tocar nada más.
+- `bundle exec htmlproofer ./_site --disable-external=true` pasa.</code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div></div><div class="prose"><p>El prompt dice «los textos y precios viven solo en el archivo de datos» y «sin estilos en línea», y de esa pareja sale la prueba de oro: <b>agregar un servicio nuevo en <code>_data/servicios.yml</code> debe agregar una tarjeta sin tocar nada más</b>. Es la misma prueba del capítulo 7, escrita como criterio de terminado.</p></div><figure class="fig fig-flujo" id="14-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 400" style="min-width:765px" role="img" aria-label="De un archivo de datos a la sección de la página. A la izquierda, _data/servicios.yml con tres entradas: libro infantil, cartel e identidad de marca, cada una con nombre, descripcion y desde_usd. En el centro, la sección de index.md con un for que recorre site.data.servicios. A la derecha, la página construida con tres tarjetas. Abajo, una flecha punteada: agregar un cuarto servicio es agregar una entrada al archivo de datos; no se toca index.md ni ninguna plantilla.">
+<defs><marker id="f14d3-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f14d3-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f14d3-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f14d3-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<rect x="20" y="40" width="250" height="220" rx="10" class="d-sis"/>
+<text x="145" y="62" class="t t-b t-mono k-sis" text-anchor="middle">_data/servicios.yml</text>
+<text x="34" y="88" class="t t-xs t-mono">- nombre: Libro infantil</text>
+<text x="34" y="105" class="t t-xs t-mono">  descripcion: …</text>
+<text x="34" y="122" class="t t-xs t-mono">  desde_usd: …</text>
+<text x="34" y="139" class="t t-xs t-mono">- nombre: Cartel</text>
+<text x="34" y="156" class="t t-xs t-mono">  descripcion: …</text>
+<text x="34" y="173" class="t t-xs t-mono">  desde_usd: …</text>
+<text x="34" y="190" class="t t-xs t-mono">- nombre: Identidad de marca</text>
+<text x="34" y="207" class="t t-xs t-mono">  …</text>
+<path d="M270 150H330" class="ln" style="stroke:var(--accent)" marker-end="url(#f14d3-a)"/>
+<rect x="330" y="40" width="250" height="220" rx="10" class="c-apl"/>
+<text x="455" y="62" class="t t-b t-mono k-apl" text-anchor="middle">index.md</text>
+<text x="344" y="92" class="t t-xs t-mono">{% for s in site.data.servicios %}</text>
+<text x="344" y="112" class="t t-xs t-mono">  &lt;li class="tarjeta"&gt;</text>
+<text x="344" y="132" class="t t-xs t-mono">    &lt;h3&gt;{{ s.nombre }}&lt;/h3&gt;</text>
+<text x="344" y="152" class="t t-xs t-mono">    &lt;p&gt;{{ s.descripcion }}&lt;/p&gt;</text>
+<text x="344" y="172" class="t t-xs t-mono">    &lt;p&gt;desde USD {{ s.desde_usd }}&lt;/p&gt;</text>
+<text x="344" y="192" class="t t-xs t-mono">  &lt;/li&gt;</text>
+<text x="344" y="212" class="t t-xs t-mono">{% endfor %}</text>
+<path d="M580 150H640" class="ln" style="stroke:var(--accent)" marker-end="url(#f14d3-a)"/>
+<rect x="640" y="40" width="240" height="220" rx="10" class="caja"/>
+<text x="760" y="62" class="t t-b" text-anchor="middle">La página construida</text>
+<rect x="656" y="78" width="208" height="46" rx="6" class="c-enl"/>
+<text x="670" y="98" class="t t-s t-b k-enl">Libro infantil</text>
+<text x="670" y="114" class="t t-xs t-m">desde USD …</text>
+<rect x="656" y="134" width="208" height="46" rx="6" class="c-enl"/>
+<text x="670" y="154" class="t t-s t-b k-enl">Cartel</text>
+<text x="670" y="170" class="t t-xs t-m">desde USD …</text>
+<rect x="656" y="190" width="208" height="46" rx="6" class="c-enl"/>
+<text x="670" y="210" class="t t-s t-b k-enl">Identidad de marca</text>
+<text x="670" y="226" class="t t-xs t-m">desde USD …</text>
+<rect x="20" y="300" width="860" height="70" rx="10" class="caja" style="fill:var(--good-soft);stroke:var(--good)"/>
+<text x="450" y="326" class="t t-b" text-anchor="middle">¿Un cuarto servicio? Una entrada nueva en el archivo de datos.</text>
+<text x="450" y="348" class="t t-s t-m" text-anchor="middle">No se toca index.md, ni los layouts, ni los estilos: la sección se recorre sola.</text>
+<path d="M145 262V298" class="ln ln-d" style="stroke:var(--good)" marker-end="url(#f14d3-g)"/>
+</svg></div><figcaption><b>De un archivo de datos a la sección de la página.</b> A la izquierda, <code>_data/servicios.yml</code> con tres entradas (libro infantil, cartel e identidad de marca), cada una con <code>nombre</code>, <code>descripcion</code> y <code>desde_usd</code>. En el centro, la sección de <code>index.md</code>, un <code>for</code> sobre <code>site.data.servicios</code> que escribe una tarjeta por entrada. A la derecha, la página construida con tres tarjetas. Abajo, la prueba: agregar un cuarto servicio es agregar una entrada al archivo de datos, sin tocar <code>index.md</code> ni ninguna plantilla.</figcaption></figure></section>
+<section><h2>Prompt para un componente (include) con parámetros</h2><div class="prose"><p>Un <b>include</b> con <b>parámetros</b> (<i>parameters</i>) es una pieza de HTML reutilizable a la que se le pasan valores: <code>{% include tarjeta-proyecto.html proyecto=p %}</code> en el portafolio. El prompt le pide al asistente uno nuevo para los botones.</p></div><div class="prompt"><div class="prompt-title"><span class="tag">Prompt para la IA</span><h3>Prompt para un include con parámetros</h3></div><div class="code-copia"><pre><code>## Contexto
+
+Este sitio es el portafolio de Rocío Andrade (Jekyll 4.4). Lee `AGENTS.md`. Ya existe `_includes/tarjeta-proyecto.html`, que recibe un parámetro `proyecto`. Lo mismo quiero para los botones.
+
+## Qué crear o cambiar
+
+Un include `boton.html` que reciba `texto` y `url` (y opcionalmente `clase`) y pinte un enlace con la clase `boton`. Sustituye el botón «Escríbeme para un encargo» de `index.md` por el include.
+
+## Dónde va
+
+- `_includes/boton.html`.
+- El uso, en `index.md`: `{% include boton.html texto="Escríbeme para un encargo" url="/contacto/" %}`.
+
+## Restricciones
+
+- La `url` se pasa limpia (`/contacto/`) y el include aplica `relative_url`.
+- Sin estilos en línea; la clase `boton` ya existe.
+- No cambies el aspecto de la página.
+
+## Cómo se verifica
+
+- `bundle exec jekyll build` sin errores ni advertencias.
+- El HTML generado de la página de inicio tiene el mismo botón que antes (compara el `_site` antes y después).
+- `bundle exec htmlproofer ./_site --disable-external=true` pasa.</code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div></div><div class="prose"><p>La restricción más sutil es la primera: «la <code>url</code> se pasa limpia (<code>/contacto/</code>) y el include aplica <code>relative_url</code>». Si el asistente deja que cada quien escriba la dirección completa, la regla 1 se rompe en cada uso. Y la verificación pide comparar el HTML de la portada antes y después: un refactor (cambiar cómo está hecho algo sin cambiar lo que se ve) se comprueba con un <code>diff</code> de lo generado. Si cambia algo más que espacios en blanco, el asistente cambió el aspecto de la página.</p></div></section>
+<section><h2>Prompt para una colección nueva con su layout</h2><div class="prose"><p>El último pedido junta varias piezas: una <b>colección</b> (<i>collection</i>), su layout, una página que la lista y una entrada de menú. Es el más largo de los cinco, y el que más se beneficia de decir «sigue el patrón de <code>talleres</code>»: el asistente tiene un ejemplo concreto que imitar.</p></div><div class="prompt"><div class="prompt-title"><span class="tag">Prompt para la IA</span><h3>Prompt para una colección nueva</h3></div><div class="code-copia"><pre><code>## Contexto
+
+Este sitio es el portafolio de Rocío Andrade (Jekyll 4.4). Lee `AGENTS.md`. Ya existe la colección `talleres` (carpeta `_talleres/`, layout `taller`, `output: true`). Quiero otra para los cuadernos de bocetos.
+
+## Qué crear o cambiar
+
+Una colección `bocetos` con dos entradas de ejemplo. Cada una tiene `title`, `fecha`, `tecnica` y una imagen de `assets/img/`. Una página `/bocetos/` lista las entradas, y cada entrada tiene su propia dirección `/bocetos/:name/`.
+
+## Dónde va
+
+- `_config.yml`: la colección en `collections:` y su layout en `defaults:`.
+- `_bocetos/` con las entradas; `_layouts/boceto.html`, que hereda de `base`.
+- `bocetos.html` en la raíz, con layout `pagina`.
+- Una entrada nueva en `_data/menu.yml`.
+
+## Restricciones
+
+- Sigue el patrón de `talleres` (mira `_layouts/taller.html` y `talleres.html`).
+- Enlaces e imágenes con `relative_url`; sin estilos en línea.
+- No cambies las colecciones ni los layouts existentes.
+
+## Cómo se verifica
+
+- `bundle exec jekyll build` sin errores ni advertencias; en `_site/bocetos/` hay una carpeta por entrada.
+- El menú marca «Bocetos» como página actual en la lista y en cada entrada.
+- `bundle exec htmlproofer ./_site --disable-external=true` pasa.</code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div></div><div class="prose"><p>Fíjate en que el prompt apunta a archivos existentes (<code>_layouts/taller.html</code>, <code>talleres.html</code>) en lugar de describir cómo se hace una colección. Un asistente imita mejor lo que tiene delante que lo que le explican, y así el resultado queda en el mismo estilo que el resto del sitio. Mira también la última restricción: «no cambies las colecciones ni los layouts existentes». Sin ella, es habitual que el asistente «mejore» <code>taller.html</code> para que sirva a las dos colecciones, y el cambio se cuela en el diff.</p></div><div class="lab" id="14-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Prompt vago contra prompt completo: el mismo pedido y los dos árboles de archivos lado a lado</h3></div><p class="hint">Elige uno de tres pedidos y compara, lado a lado, el prompt vago y el completo, los archivos que deja cada uno en el <code>git diff</code> y cuántos de ellos tienen problemas. Marca la casilla para resaltar lo que no debía estar. Simulado: los dos resultados están precalculados, escritos a partir de lo que suele salir de un pedido vago y de los prompts de este capítulo.</p><style>
+[id="14-lab-2"] .j14b-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;align-items:start}
+[id="14-lab-2"] .j14b-marco{border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:12px 14px;min-width:0}
+[id="14-lab-2"] .j14b-marco.j14b-v{border-color:var(--warm)}
+[id="14-lab-2"] .j14b-marco.j14b-c{border-color:var(--good)}
+[id="14-lab-2"] .j14b-rot{font:700 .72rem var(--f-display);letter-spacing:.08em;text-transform:uppercase;display:block;margin:0 0 8px}
+[id="14-lab-2"] .j14b-v .j14b-rot{color:var(--warm)}
+[id="14-lab-2"] .j14b-c .j14b-rot{color:var(--good)}
+[id="14-lab-2"] .j14b-pr{margin:0 0 10px;font:500 .78rem/1.5 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere;background:var(--paper);border-radius:8px;padding:8px 10px;max-height:11rem;overflow:auto}
+[id="14-lab-2"] .j14b-arbol{list-style:none;margin:0;padding:0;display:grid;gap:4px;font:500 .8rem var(--f-mono)}
+[id="14-lab-2"] .j14b-arbol li{padding:3px 6px;border-radius:6px;background:var(--paper);overflow-wrap:anywhere}
+[id="14-lab-2"] .j14b-arbol li small{display:block;font:500 .74rem var(--f-body);color:var(--muted)}
+[id="14-lab-2"] .j14b-arbol li.j14b-mal{background:var(--warm-soft)}
+[id="14-lab-2"] .j14b-arbol li.j14b-sub{outline:2px solid var(--warm)}
+[id="14-lab-2"] .j14b-num{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:6px;margin-top:10px}
+[id="14-lab-2"] .j14b-num div{border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:var(--card)}
+[id="14-lab-2"] .j14b-num b{display:block;font:700 1.15rem var(--f-display)}
+[id="14-lab-2"] .j14b-num span{font:500 .74rem var(--f-body);color:var(--muted)}
+[id="14-lab-2"] .readout.texto{display:block;line-height:1.55}
+</style>
+<p class="hint">Simulado: los dos árboles son respuestas precalculadas, escritas a partir de lo que suele salir de un pedido vago y de lo que piden los prompts de <code>cap14_prompts_para_crear/prompts/</code>. No hay modelo detrás.</p>
+<div class="btns" id="j14b-ped" role="group" aria-label="Pedido">
+  <button type="button" data-v="pagina" aria-pressed="true">Una página «Sobre mí»</button>
+  <button type="button" data-v="datos" aria-pressed="false">Servicios en la portada</button>
+  <button type="button" data-v="coleccion" aria-pressed="false">Colección «bocetos»</button>
+</div>
+<label style="display:flex;gap:8px;align-items:center;margin-top:10px;font:600 .85rem var(--f-display)"><input type="checkbox" id="j14b-res"> Resaltar lo que no debía estar o está mal</label>
+<div class="j14b-cols" style="margin-top:12px">
+  <div class="j14b-marco j14b-v"><span class="j14b-rot">Prompt vago</span><pre class="j14b-pr" id="j14b-pv"></pre><ul class="j14b-arbol" id="j14b-av"></ul><div class="j14b-num" id="j14b-nv"></div></div>
+  <div class="j14b-marco j14b-c"><span class="j14b-rot">Prompt completo</span><pre class="j14b-pr" id="j14b-pc"></pre><ul class="j14b-arbol" id="j14b-ac"></ul><div class="j14b-num" id="j14b-nc"></div></div>
+</div>
+<div class="readout texto" id="j14b-out" aria-live="polite"></div></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Pide una página con un prompt y comprueba el diff</h3></div><p>Vas a probar el prompt <code>pagina-nueva.md</code> sobre una copia del proyecto, con Git para ver exactamente qué cambia (<code>git init</code> crea el historial; cada <code>commit</code> guarda una versión con un mensaje). Si usas un asistente de IA, pégale el prompt; si no, haz tú lo que pide, con el contenido que se da más abajo. Necesitas Ruby, Jekyll y Git (el curso «DevOps» tiene <a href="https://aaramirez.github.io/devops/02-git.html" target="_blank" rel="noopener">Git a fondo</a>). Descarga y descomprime <a href="https://aaramirez.github.io/jekyll/portafolio.zip" target="_blank" rel="noopener">portafolio.zip</a> y, desde la carpeta <code>portafolio</code>:</p><ol class="steps"><li><span>Haz una copia de la carpeta del capítulo y crea un punto de partida con Git. Si Git te pide nombre y correo, configúralos con <code>git config user.name</code> y <code>git config user.email</code>, solo para esta copia.</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>Copy-Item -Recurse cap14_prompts_para_crear prueba-sobre-mi</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd prueba-sobre-mi</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>git init</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>git add -A</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>git commit -m "Punto de partida"</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cp -r cap14_prompts_para_crear prueba-sobre-mi</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd prueba-sobre-mi</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>git init</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>git add -A</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>git commit -m "Punto de partida"</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Abre el asistente con la carpeta <code>prueba-sobre-mi</code> y pégale el contenido de <code>prompts/pagina-nueva.md</code>. Si no usas uno, crea <code>sobre-mi.md</code> con este contenido y agrega al final de la lista de <code>_data/menu.yml</code>, antes de «Contacto», una entrada con <code>titulo: Sobre mí</code> y <code>url: /sobre-mi/</code>:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">---</span>
+<span class="ln">layout: pagina</span>
+<span class="ln">title: Sobre mí</span>
+<span class="ln">permalink: /sobre-mi/</span>
+<span class="ln">description: "Cómo trabaja Rocío Andrade: del boceto a la acuarela y a la imagen final."</span>
+<span class="ln">---</span>
+<span class="ln"></span>
+<span class="ln"># Sobre mí</span>
+<span class="ln"></span>
+<span class="ln">Empiezo cada encargo con bocetos a lápiz. Cuando el cliente elige uno, lo paso a acuarela o a tinta, según lo que cuente la imagen.</span>
+<span class="ln"></span>
+<span class="ln">Trabajo despacio al principio y rápido al final: primero entender, después dibujar.</span>
+<span class="ln"></span>
+<span class="ln">## Herramientas</span>
+<span class="ln"></span>
+<span class="ln">- Acuarela</span>
+<span class="ln">- Tinta</span>
+<span class="ln">- Tableta gráfica</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="3" style="counter-reset:st 2"><li><span>Mira qué cambió y construye el sitio:</span></li></ol><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>git status --short</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>git diff --stat</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>bundle exec jekyll build</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps" start="4" style="counter-reset:st 3"><li><span>Quita las comillas de la línea <code>description</code>, guarda y construye de nuevo, esta vez con la opción que convierte el aviso en error. Después devuelve las comillas.</span></li></ol><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>bundle exec jekyll build</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>bundle exec jekyll build --strict_front_matter</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Después de cada uno, mira el código de salida:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>$LASTEXITCODE</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>echo $?</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> <code>git status --short</code> muestra dos líneas, <code> M _data/menu.yml</code> y <code>?? sobre-mi.md</code>, y <code>git diff --stat</code> cuenta 2 inserciones en el menú: la página se creó sin tocar ninguna plantilla. Tras el primer <code>build</code>, <code>_site/sobre-mi/index.html</code> existe, y la entrada de «Sobre mí» es la única con <code>aria-current="page"</code> dentro de esa página. Sin comillas, el <code>build</code> normal imprime en amarillo <code>YAML Exception reading …/sobre-mi.md: mapping values are not allowed in this context</code>, termina con «done» y deja la página sin cabecera, pie ni layout; con <code>--strict_front_matter</code> falla con un error y código de salida 1. Medido en esta máquina con Jekyll 4.4.1. Al terminar, puedes borrar la carpeta <code>prueba-sobre-mi</code>.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Revisa la estructura de los prompts con un comando</h3></div><p>Los cinco prompts tienen los mismos cinco apartados. Vas a comprobarlo con una línea, como un revisor que quiere asegurarse de que ningún pedido tiene una parte menos. Desde la carpeta <code>portafolio</code>:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>cd cap14_prompts_para_crear</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-ChildItem prompts\*.md | ForEach-Object { "$($_.Name) $((Select-String -Path $_.FullName -Pattern '^## ').Count)" }</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd cap14_prompts_para_crear</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>grep -c '^## ' prompts/*.md</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> cada uno de los cinco prompts (<code>coleccion-nueva</code>, <code>esqueleto-sitio</code>, <code>include-con-parametros</code>, <code>pagina-nueva</code> y <code>seccion-desde-datos</code>) devuelve 5, uno por apartado, y <code>README.md</code> devuelve 2 porque es el índice. Un prompt nuevo que devuelva 4 se dejó una parte. Es una revisión parecida a las reglas de <code>AGENTS.md</code>: lo que se puede contar, se cuenta.</p></div><div class="ml"><b>En la práctica</b><p>El sitio donde está este curso, <code>aaramirez.github.io</code>, es un caso de «sección desde un archivo de datos». El índice de cursos no está escrito en HTML: sale de <code>_data/catalogo.yml</code>, un archivo que se genera con un script de otro repositorio (privado) y que lleva en su primera línea el aviso de no editarlo a mano. Una plantilla, <code>_includes/tarjeta-curso.html</code>, recibe una entrada como parámetro y dibuja la tarjeta con su estado («disponible» o «en preparación»). Agregar un curso al índice es agregar una entrada a los datos; nadie toca la plantilla. Es el resultado que pide el prompt de la sección desde datos.</p></div></section>
+<section><h2>Lo que te llevas</h2><div class="prose"><p><b>Pedir el resultado, dónde va y cómo se comprueba, no solo «hazme una página».</b> Un pedido para un sitio Jekyll tiene cinco partes: contexto, qué crear, dónde va, restricciones y cómo se verifica. Cada una cierra una decisión que, si no, toma el asistente con lo más probable. «Dónde va» importa de manera especial en Jekyll, porque la carpeta decide qué es un archivo. Los cinco prompts del capítulo (esqueleto, página, sección desde datos, include con parámetros y colección) viven en <code>prompts/</code>, se versionan como el sitio y terminan siempre en una comprobación que se puede correr.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Cuáles son las cinco partes de un prompt para el sitio y qué pregunta responde cada una?</summary><p>Contexto (¿dónde trabaja?), qué crear (¿qué debe existir?), dónde va (¿en qué archivos?), restricciones (¿qué no puede hacer?) y cómo se verifica (¿cómo sé que está bien?).</p></details><details><summary>¿Por qué «dónde va» merece su propio apartado en un sitio Jekyll?</summary><p>Porque la carpeta decide qué es un archivo: <code>sobre-mi.md</code> en la raíz es una página, en <code>_posts/</code> sería un artículo y en <code>_data/</code> ni se publicaría.</p></details><details><summary>Un asistente deja el texto de <code>description</code> con dos puntos y sin comillas. ¿Qué pasa al construir y cómo se detecta?</summary><p>Jekyll muestra un aviso (<code>YAML Exception</code>) pero termina con código 0, y la página sale sin su layout. Se detecta leyendo la salida del build o con <code>bundle exec jekyll build --strict_front_matter</code>, que lo convierte en un error.</p></details><details><summary>¿Cuál es la prueba de que una sección desde datos quedó bien hecha?</summary><p>Que agregar una entrada nueva en el archivo de datos agregue una tarjeta sin tocar <code>index.md</code>, los layouts ni los estilos.</p></details><details><summary>¿Por qué el prompt de la colección dice «sigue el patrón de <code>talleres</code>»?</summary><p>Porque un asistente imita mejor un ejemplo concreto que una descripción, y así el resultado queda en el mismo estilo que el sitio.</p></details><details><summary>¿Por qué el prompt del include pide comparar el HTML antes y después?</summary><p>Porque es un <i>refactor</i> (<i>refactoring</i>, reorganizar el código sin cambiar lo que hace): no debe cambiar lo que ve la persona. Si el <code>diff</code> de <code>_site/</code> muestra algo más que espacios en blanco, el asistente cambió el aspecto.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es el «problema de Noruega» de YAML y por qué importa cuando escribes datos a mano?<small>Pista: busca «YAML Norway problem».</small></li><li>¿Qué es <code>include_relative</code> en Jekyll y cuándo conviene en lugar de <code>include</code>?<small>Pista: busca «jekyll include_relative».</small></li><li>¿Qué es la ventana de contexto de un asistente y por qué un prompt muy largo puede funcionar peor que uno corto?<small>Pista: busca «LLM context window long prompts performance».</small></li><li>¿Qué es un prompt de sistema y en qué se parece a <code>AGENTS.md</code>?<small>Pista: busca «system prompt vs user prompt».</small></li><li>¿Cómo se guarda y comparte una biblioteca de prompts en un equipo, además de una carpeta en el repositorio?<small>Pista: busca «prompt library team versioning».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://jekyllrb.com/docs/front-matter/" target="_blank" rel="noopener">Jekyll: front matter <small>qué se puede poner en la cabecera de un archivo, en inglés</small></a><a class="vid" href="https://jekyllrb.com/docs/collections/" target="_blank" rel="noopener">Jekyll: colecciones <small>cómo se declara y se recorre una colección, en inglés</small></a><a class="vid" href="https://jekyllrb.com/docs/datafiles/" target="_blank" rel="noopener">Jekyll: archivos de datos <small><code>_data/</code> con YAML, JSON o CSV, en inglés</small></a><a class="vid" href="https://jekyllrb.com/docs/includes/" target="_blank" rel="noopener">Jekyll: includes <small>pasar parámetros a un include, en inglés</small></a><a class="vid" href="https://aaramirez.github.io/desarrollo-de-aplicaciones/11-programar-con-ia.html" target="_blank" rel="noopener">Ingeniería de software, capítulo 11: programar con asistentes y agentes de IA <small>el método general de pedir bien</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="14-lab-1"]');
+  if(!raiz)return;
+  const $=s=>raiz.querySelector(s);
+  const P={};raiz.querySelectorAll('input[data-p]').forEach(c=>P[c.dataset.p]=true);
+  let ped='pagina';
+  const T={
+    pagina:{
+      vago:'Hazme una página «Sobre mí» para el sitio.',
+      sitio:'Este sitio es el portafolio de Rocío Andrade (Jekyll 4.4, GitHub Pages).',
+      agents:'Lee AGENTS.md antes de empezar.',
+      que:'Crea una página «Sobre mí» con un título, dos párrafos sobre cómo trabaja Rocío y una lista de tres herramientas (acuarela, tinta, tableta gráfica). Agrégala al menú entre «Talleres» y «Contacto».',
+      donde:'La página: sobre-mi.md en la raíz, con layout: pagina, title, description y permalink: /sobre-mi/. El menú: una entrada nueva en _data/menu.yml.',
+      patron:'Usa el layout y los includes existentes; no copies el HTML de base.html ni de la cabecera.',
+      estilos:'No escribas estilos en línea; si falta una clase, agrégala en _sass/_base.scss.',
+      rutas:'Enlaces e imágenes con relative_url.',
+      alcance:'No cambies ningún otro archivo.',
+      build:'bundle exec jekyll build sin errores ni advertencias.',
+      proofer:'bundle exec htmlproofer ./_site --disable-external=true pasa.',
+      diff:'git diff muestra solo sobre-mi.md y _data/menu.yml.',
+      base:[['sobre-mi.md','nuevo'],['_data/menu.yml','cambia']],
+      gar:[
+        ['La página hereda de <code>base</code>',p=>p.agents||p.patron,{quita:'sobre-mi.md',extra:['sobre-mi.html (con su propio &lt;html&gt; y cabecera)']}],
+        ['El menú se edita en <code>_data/menu.yml</code>',p=>p.agents||p.donde,{quita:'_data/menu.yml',extra:['_includes/cabecera.html (un &lt;li&gt; a mano)']}],
+        ['Sin estilos en línea',p=>p.agents||p.estilos,{}],
+        ['Rutas con <code>relative_url</code>',p=>p.agents||p.rutas,{}],
+        ['Solo los archivos esperados',p=>p.donde||p.alcance||p.agents,{extra:['_layouts/pagina.html (retocado «para que quede bien»)']}],
+        ['Alguien comprobó que construye y que no hay enlaces rotos',p=>p.build&&p.proofer,{}]
+      ]
+    },
+    datos:{
+      vago:'Agrega una sección de servicios a la página de inicio.',
+      sitio:'Este sitio es el portafolio de Rocío Andrade (Jekyll 4.4). Los proyectos ya salen de _data/proyectos.yml.',
+      agents:'Lee AGENTS.md antes de empezar.',
+      que:'Una sección «Servicios» en la página de inicio, con una tarjeta por servicio: libro infantil, cartel e identidad de marca. Cada servicio tiene nombre, descripcion y desde_usd.',
+      donde:'Los datos: _data/servicios.yml. La sección: al final de index.md, recorriendo site.data.servicios con for. Los estilos, si hacen falta: _sass/_tarjetas.scss.',
+      patron:'Haz lo mismo que ya hace el catálogo de proyectos: los textos y precios viven solo en el archivo de datos.',
+      estilos:'Sin estilos en línea.',
+      rutas:'Enlaces e imágenes con relative_url.',
+      alcance:'No toques los layouts ni el resto de la página de inicio.',
+      build:'bundle exec jekyll build sin errores ni advertencias.',
+      proofer:'bundle exec htmlproofer ./_site --disable-external=true pasa.',
+      diff:'Agregar un servicio nuevo en _data/servicios.yml agrega una tarjeta sin tocar nada más.',
+      base:[['_data/servicios.yml','nuevo'],['index.md','cambia'],['_sass/_tarjetas.scss','cambia']],
+      gar:[
+        ['Los servicios viven en <code>_data/servicios.yml</code>',p=>p.donde||(p.agents&&p.patron),{quita:'_data/servicios.yml',extra:['index.md (tres tarjetas de HTML escritas a mano)']}],
+        ['La sección recorre los datos con <code>for</code>',p=>p.donde||(p.agents&&p.patron),{}],
+        ['Los estilos van en <code>_sass/</code>',p=>p.agents||p.estilos,{extra:['index.md (style="…" en cada tarjeta)']}],
+        ['Los layouts y el resto del inicio quedan igual',p=>p.alcance||p.donde,{extra:['_layouts/pagina.html', 'index.md (otra sección reescrita)']}],
+        ['Un servicio nuevo no obliga a tocar otro archivo',p=>p.diff||p.donde,{}],
+        ['Alguien comprobó que construye y que no hay enlaces rotos',p=>p.build&&p.proofer,{}]
+      ]
+    },
+    coleccion:{
+      vago:'Hazme una colección de bocetos.',
+      sitio:'Este sitio es el portafolio de Rocío Andrade (Jekyll 4.4). Ya existe la colección talleres.',
+      agents:'Lee AGENTS.md antes de empezar.',
+      que:'Una colección bocetos con dos entradas de ejemplo (title, fecha, tecnica e imagen). Una página /bocetos/ las lista y cada entrada tiene su dirección /bocetos/:name/.',
+      donde:'_config.yml (collections y defaults), _bocetos/, _layouts/boceto.html (hereda de base), bocetos.html en la raíz y una entrada nueva en _data/menu.yml.',
+      patron:'Sigue el patrón de talleres (_layouts/taller.html y talleres.html); no cambies lo existente.',
+      estilos:'Sin estilos en línea.',
+      rutas:'Enlaces e imágenes con relative_url.',
+      alcance:'No cambies las colecciones ni los layouts existentes.',
+      build:'bundle exec jekyll build sin errores ni advertencias.',
+      proofer:'bundle exec htmlproofer ./_site --disable-external=true pasa.',
+      diff:'En _site/bocetos/ hay una carpeta por entrada y el menú marca «Bocetos» en la lista y en cada entrada.',
+      base:[['_config.yml','cambia'],['_bocetos/ (2 entradas)','nuevo'],['_layouts/boceto.html','nuevo'],['bocetos.html','nuevo'],['_data/menu.yml','cambia']],
+      gar:[
+        ['La colección está declarada en <code>_config.yml</code> con su <code>default</code> de layout',p=>p.donde||(p.agents&&p.patron),{quita:'_config.yml',extra:['_bocetos/*.md con layout: boceto en cada uno']}],
+        ['El layout <code>boceto</code> hereda de <code>base</code>',p=>p.agents||p.patron,{quita:'_layouts/boceto.html',extra:['_bocetos/*.md con el HTML completo en cada entrada']}],
+        ['Sigue el patrón de <code>talleres</code>',p=>p.patron||p.agents,{}],
+        ['El menú sale de <code>_data/menu.yml</code>',p=>p.donde||p.agents,{quita:'_data/menu.yml',extra:['_includes/cabecera.html (un &lt;li&gt; a mano)']}],
+        ['No se tocó <code>talleres</code> ni sus layouts',p=>p.alcance||p.patron,{extra:['_layouts/taller.html (modificado)','_config.yml (talleres reescrita)']}],
+        ['Alguien comprobó que construye y que no hay enlaces rotos',p=>p.build&&p.proofer,{}]
+      ]
+    }
+  };
+  function armar(){
+    const t=T[ped];
+    const hay=['agents','sitio','que','donde','patron','estilos','rutas','alcance','build','proofer','diff'].some(k=>P[k]);
+    if(!hay)return t.vago;
+    const sec=[];
+    const ctx=[];if(P.sitio)ctx.push(t.sitio);if(P.agents)ctx.push(t.agents);
+    if(ctx.length)sec.push('## Contexto\n\n'+ctx.join(' '));
+    sec.push('## Qué crear o cambiar\n\n'+(P.que?t.que:t.vago));
+    if(P.donde)sec.push('## Dónde va\n\n'+t.donde);
+    const r=['patron','estilos','rutas','alcance'].filter(k=>P[k]).map(k=>'- '+t[k]);
+    if(r.length)sec.push('## Restricciones\n\n'+r.join('\n'));
+    const v=['build','proofer','diff'].filter(k=>P[k]).map(k=>'- '+t[k]);
+    if(v.length)sec.push('## Cómo se verifica\n\n'+v.join('\n'));
+    return sec.join('\n\n');
+  }
+  function pintar(){
+    const t=T[ped];
+    $('#j14a-prompt').textContent=armar();
+    let arch=t.base.map(a=>a.slice());
+    const extras=[];let ok=0;
+    const gar=t.gar.map(g=>{
+      const cumple=!!g[1](P);
+      if(cumple)ok++;
+      else{
+        if(g[2].quita)arch=arch.filter(a=>a[0]!==g[2].quita);
+        (g[2].extra||[]).forEach(e=>extras.push(e));
+      }
+      return {txt:g[0],cumple};
+    });
+    $('#j14a-arbol').innerHTML=arch.map(a=>'<li><b>'+(a[1]==='nuevo'?'nuevo':'cambia')+'</b><span>'+a[0]+'</span></li>').join('')+extras.map(e=>'<li class="j14a-x"><b>de más</b><span>'+e+'</span></li>').join('');
+    $('#j14a-gar').innerHTML=gar.map(g=>'<li class="'+(g.cumple?'j14a-si':'j14a-no')+'">'+(g.cumple?'Sí: ':'No garantizado: ')+g.txt+'</li>').join('');
+    let m='<b>'+ok+' de '+t.gar.length+'</b> garantías. ';
+    if(ok===t.gar.length)m+='Con el pedido completo el asistente sabe qué crear, dónde ponerlo, qué no tocar y cómo se comprueba: el diff es el mínimo y hay una prueba que lo confirma. ';
+    else if(!['agents','sitio','que','donde','patron','estilos','rutas','alcance','build','proofer','diff'].some(k=>P[k]))m+='Con «hazme…» el asistente rellena lo que falta con lo más probable, que es el código de un tutorial y no el de tu sitio. ';
+    else m+='Cada garantía que falta es una decisión que el asistente toma solo. Fíjate en que <code>AGENTS.md</code> cubre muchas a la vez (estructura y reglas permanentes), y en que ninguna pieza reemplaza a la verificación: sin <code>build</code> y <code>htmlproofer</code>, nadie comprobó nada. ';
+    m+='Respuesta precalculada, no un modelo real.';
+    $('#j14a-out').innerHTML=m;
+  }
+  raiz.addEventListener('change',ev=>{
+    const c=ev.target;if(!c.matches('input[data-p]'))return;P[c.dataset.p]=c.checked;
+    const todo=Object.keys(P).every(k=>P[k]),nada=Object.keys(P).every(k=>!P[k]);
+    raiz.querySelectorAll('#j14a-at button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.v==='todo'&&todo)||(b.dataset.v==='vago'&&nada))));
+    pintar();
+  });
+  $('#j14a-ped').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;ped=b.dataset.v;raiz.querySelectorAll('#j14a-ped button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));pintar();});
+  $('#j14a-at').addEventListener('click',ev=>{
+    const b=ev.target.closest('button');if(!b)return;const v=b.dataset.v==='todo';
+    Object.keys(P).forEach(k=>P[k]=v);raiz.querySelectorAll('input[data-p]').forEach(c=>c.checked=v);
+    raiz.querySelectorAll('#j14a-at button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));pintar();
+  });
+  pintar();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="14-lab-2"]');
+  if(!raiz)return;
+  const $=s=>raiz.querySelector(s);
+  // [archivo, nota, mal?]
+  const D={
+    pagina:{
+      pv:'Hazme una página «Sobre mí» para el sitio.',
+      pc:'Contexto: portafolio de Rocío (Jekyll 4.4). Lee AGENTS.md.\nQué crear: página «Sobre mí»: título, dos párrafos y tres herramientas; en el menú entre «Talleres» y «Contacto».\nDónde va: sobre-mi.md (layout: pagina) y _data/menu.yml.\nRestricciones: usa el layout y los includes; sin estilos en línea; relative_url.\nSe verifica: build sin advertencias, htmlproofer y git diff con 2 archivos.',
+      v:[['sobre-mi.html','nuevo: trae su propio <html>, <head> y copia de la cabecera',1],['_includes/cabecera.html','cambia: un <li> escrito a mano, sin aria-current',1],['assets/css/sobre-mi.css','nuevo: una hoja de estilos aparte que nadie enlaza desde base',1],['sobre-mi.html (otra vez)','style="…" en los títulos y rutas /assets/… a pelo',1]],
+      c:[['sobre-mi.md','nuevo: front matter y contenido',0],['_data/menu.yml','cambia: una entrada nueva',0]],
+      pv_ver:'Nadie corrió build ni htmlproofer.',pc_ver:'build sin advertencias y htmlproofer en verde.'
+    },
+    datos:{
+      pv:'Agrega una sección de servicios a la página de inicio.',
+      pc:'Contexto: portafolio de Rocío. Lee AGENTS.md; los proyectos ya salen de _data/proyectos.yml.\nQué crear: sección «Servicios»: una tarjeta por servicio (libro infantil, cartel, identidad de marca) con nombre, descripcion y desde_usd.\nDónde va: _data/servicios.yml; al final de index.md, con for sobre site.data.servicios; estilos en _sass/_tarjetas.scss.\nRestricciones: textos y precios solo en el archivo de datos; sin tocar layouts; sin estilos en línea.\nSe verifica: build, htmlproofer y un servicio nuevo = una tarjeta nueva sin tocar más.',
+      v:[['index.md','cambia: tres tarjetas de HTML escritas a mano, con los precios dentro',1],['index.md (tarjetas)','style="…" en cada tarjeta',1],['assets/css/servicios.css','nuevo: hoja aparte que base.html no enlaza',1]],
+      c:[['_data/servicios.yml','nuevo: tres entradas',0],['index.md','cambia: la sección con un for',0],['_sass/_tarjetas.scss','cambia: unas reglas',0]],
+      pv_ver:'Nadie corrió build ni htmlproofer.',pc_ver:'build sin advertencias, htmlproofer en verde y la prueba de agregar un cuarto servicio.'
+    },
+    coleccion:{
+      pv:'Hazme una colección de bocetos.',
+      pc:'Contexto: portafolio de Rocío. Lee AGENTS.md; ya existe la colección talleres.\nQué crear: colección bocetos con dos entradas (title, fecha, tecnica, imagen), página /bocetos/ y /bocetos/:name/.\nDónde va: _config.yml (collections y defaults), _bocetos/, _layouts/boceto.html, bocetos.html y una entrada en _data/menu.yml.\nRestricciones: sigue el patrón de talleres; no cambies lo existente; relative_url; sin estilos en línea.\nSe verifica: build, carpeta por entrada en _site/bocetos/, menú con «Bocetos» activo y htmlproofer.',
+      v:[['bocetos/boceto-1.html','nuevo: página completa escrita a mano (una carpeta normal, no una colección)',1],['bocetos/boceto-2.html','nuevo: otra página completa, copia de la anterior',1],['bocetos/index.html','nuevo: la lista, escrita a mano',1],['_includes/cabecera.html','cambia: un <li> a mano',1]],
+      c:[['_config.yml','cambia: collections y defaults',0],['_bocetos/ (2 entradas)','nuevo',0],['_layouts/boceto.html','nuevo: hereda de base',0],['bocetos.html','nuevo: recorre site.bocetos',0],['_data/menu.yml','cambia: una entrada',0]],
+      pv_ver:'Nadie corrió build ni htmlproofer.',pc_ver:'build sin advertencias, una carpeta por entrada y htmlproofer en verde.'
+    }
+  };
+  let ped='pagina';
+  function lista(sel,arr,res){
+    $(sel).innerHTML=arr.map(a=>'<li class="'+(a[2]?'j14b-mal':'')+(a[2]&&res?' j14b-sub':'')+'"><b>'+a[0]+'</b><small>'+a[1].replace(/</g,'&lt;')+'</small></li>').join('');
+  }
+  function nums(sel,arr,ver){
+    const mal=arr.filter(a=>a[2]).length;
+    $(sel).innerHTML='<div><b>'+arr.length+'</b><span>archivos en el diff</span></div><div><b>'+mal+'</b><span>problemas</span></div><div><b>'+ver+'</b><span>verificación</span></div>';
+  }
+  function pintar(){
+    const d=D[ped],res=$('#j14b-res').checked;
+    $('#j14b-pv').textContent=d.pv;$('#j14b-pc').textContent=d.pc;
+    lista('#j14b-av',d.v,res);lista('#j14b-ac',d.c,res);
+    nums('#j14b-nv',d.v,'ninguna');nums('#j14b-nc',d.c,'build + htmlproofer');
+    $('#j14b-out').innerHTML='Mismo deseo, dos pedidos. El vago deja <b>'+d.v.length+'</b> archivos en el diff, todos con algún problema, y <b>'+d.pv_ver.toLowerCase()+'</b> El completo deja <b>'+d.c.length+'</b>, sin problemas, y <b>'+d.pc_ver+'</b> Ninguno de los dos es un modelo real: son respuestas precalculadas que ilustran la diferencia.';
+  }
+  $('#j14b-ped').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;ped=b.dataset.v;raiz.querySelectorAll('#j14b-ped button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));pintar();});
+  $('#j14b-res').addEventListener('change',pintar);
+  pintar();
+})();
+</script>
+</body>
+</html>

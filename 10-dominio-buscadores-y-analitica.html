@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dominio y buscadores · Sitios con Jekyll y GitHub Pages · Sitios con Jekyll y GitHub Pages</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Cómo se hace un sitio estático con Jekyll, cómo se publica gratis en GitHub Pages y qué pedirle a un asistente de IA para que genere páginas con una estructura que se pueda mantener.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="dominio-buscadores-y-analitica">
+<header class="topbar"><a class="brand" href="index.html">Sitios con <b>Jekyll</b></a><span class="eyebrow">Curso visual e interactivo · Desarrollo de software</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 10 DE 16</span><h1>Dominio propio, buscadores y analítica</h1><p class="lede">El sitio de Rocío ya está en línea, pero en una dirección larga que lleva el nombre de GitHub, sin que ningún buscador sepa que existe y sin saber si alguien lo visita. Este capítulo arregla las tres cosas, y las arregla con el mismo método: lo que toda página debe llevar se pone una vez en el layout base. Primero, un dominio propio con HTTPS. Después, un complemento que escribe las etiquetas para buscadores y redes en cada página, otro que arma el mapa del sitio y otro que arma la fuente de novedades. Al final, la analítica con un gestor de etiquetas, que solo se enciende en producción, y un aviso de privacidad.</p><p class="descargas"><a href="10-dominio-buscadores-y-analitica.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><div class="prose"><p>Rocío ya publicó su portafolio, y funciona en <code>https://rocio-andrade-ejemplo.github.io/</code>. Pero esa dirección es larga, lleva el nombre de otra empresa y no es suya: si un día cambia de servicio, la dirección cambia. Además, nadie le ha avisado a Google que el sitio existe, y ella no sabe cuántas personas lo abren.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en un local en un centro comercial. Un dominio propio es la placa con tu nombre en la puerta: el local puede mudarse de piso, pero la gente te sigue encontrando por el nombre. Las etiquetas para buscadores son el letrero que describe qué vendes. El mapa del sitio es el directorio que cuelga en la entrada. Y la analítica es el contador de personas que cuenta quién entra, con una regla: el contador tiene que estar en <b>todas</b> las puertas, porque una puerta sin contador es un dato que falta para siempre.</p></div><div class="prose"><p>La carpeta de este capítulo es <code>cap10_dominio/</code>. Respecto de <code>cap09_github_pages/</code>, agrega un archivo <code>CNAME</code>, el <code>url</code> del dominio nuevo, tres complementos (<code>jekyll-seo-tag</code>, <code>jekyll-sitemap</code> y <code>jekyll-feed</code>), los campos <code>description</code> e <code>image</code> en las páginas y los artículos, dos includes de analítica, un aviso de privacidad y la página <code>privacidad.md</code>.</p></div></section>
+<section><h2>Dominio propio: el archivo <code>CNAME</code>, los registros DNS y HTTPS</h2><div class="prose"><p>Un <b>dominio</b> (<i>domain name</i>) es el nombre que escribes en el navegador, como <code>rocioandrade.example</code>. Se alquila por años a un <b>registrador</b> (<i>registrar</i>), una empresa autorizada a venderlos, y es lo único de este capítulo que cuesta dinero. (En el curso usamos la terminación <code>.example</code>, que el estándar <b>RFC</b> 2606 (<i>Request for Comments</i>, «petición de comentarios»: la serie de documentos donde se publican los estándares de internet) reserva para ejemplos y que nadie puede comprar. Por eso el dominio de Rocío es ficticio y no se puede abrir.) GitHub Pages no cobra por usar tu dominio.</p><p>Conectarlo son tres cosas: decirle a GitHub cuál es tu dominio, decirle al mundo en el <b>DNS</b> (<i>Domain Name System</i>, sistema de nombres de dominio) que ese dominio apunta a GitHub, y activar HTTPS. Cómo funciona el DNS por dentro está en <a href="https://aaramirez.github.io/telco/09-la-web-y-las-apis.html" target="_blank" rel="noopener">«Cómo funciona un telco»</a>; aquí solo hace falta saber que en el panel de tu registrador se agregan <b>registros</b> (<i>records</i>), cada uno con un tipo y un valor.</p><h3>Los registros DNS</h3><p>Para el dominio «desnudo» (<i>apex domain</i>, el que no lleva nada delante, <code>rocioandrade.example</code>), la documentación de GitHub pide registros <code>A</code>, que dicen «este nombre está en esta dirección <b>IP</b>» (<i>Internet Protocol</i>, el número que identifica a un computador en la red), y opcionalmente <code>AAAA</code>, que dicen lo mismo para las direcciones <b>IPv6</b> (<i>IP version 6</i>, la versión nueva, con números más largos). Para el subdominio <code>www</code>, pide un registro <code>CNAME</code>, que dice «este nombre es un alias de este otro nombre».</p><div class="tbl"><table><thead><tr><th>Para</th><th>Tipo</th><th>Valor</th></tr></thead><tbody><tr><td><code>rocioandrade.example</code></td><td><code>A</code> (cuatro registros)</td><td><code>185.199.108.153</code>, <code>185.199.109.153</code>, <code>185.199.110.153</code>, <code>185.199.111.153</code></td></tr><tr><td><code>rocioandrade.example</code></td><td><code>AAAA</code> (opcional, cuatro registros)</td><td><code>2606:50c0:8000::153</code>, <code>2606:50c0:8001::153</code>, <code>2606:50c0:8002::153</code>, <code>2606:50c0:8003::153</code></td></tr><tr><td><code>www.rocioandrade.example</code></td><td><code>CNAME</code></td><td><code>rocio-andrade-ejemplo.github.io</code></td></tr></tbody></table></div><p>Tres precisiones de la documentación. Primero, el <code>CNAME</code> apunta a <code>&lt;usuario&gt;.github.io</code>, <b>sin</b> el nombre del repositorio. Segundo, si tu registrador ofrece registros <code>ALIAS</code> o <code>ANAME</code> (dos nombres que dan los registradores a un registro que apunta el dominio desnudo a otro nombre, como lo hace el <code>CNAME</code> con <code>www</code>), puedes usar uno de ellos hacia <code>rocio-andrade-ejemplo.github.io</code> en lugar de los cuatro <code>A</code>. Tercero, GitHub desaconseja con fuerza los registros comodín (<code>*.rocioandrade.example</code>): dejan abierta la puerta a que otra persona se haga pasar por un subdominio tuyo. Por la misma razón GitHub recomienda <b>verificar</b> el dominio en tu cuenta (con un registro <code>TXT</code>, <i>text record</i>, un registro que guarda un texto, aquí un código de verificación, que él te indica) antes de conectarlo. Los cambios del DNS pueden tardar hasta 24 horas en verse en todo el mundo.</p><p>Una pista sobre cómo se ve esto desde afuera: los cuatro <code>A</code> no son de Rocío; son los de GitHub, y los comparten todos los sitios de Pages. En la práctica siguiente los mirarás con una herramienta de consulta.</p><h3>El archivo <code>CNAME</code></h3><p>Hay dos lugares donde se dice cuál es el dominio, y confundirlos es común. En la <b>configuración del repositorio</b> (Settings → Pages → «Custom domain»), escribes <code>rocioandrade.example</code> y pulsas «Save». Y el <b>archivo <code>CNAME</code></b> es un archivo de texto, sin extensión, en la raíz del sitio, con una sola línea: el dominio, sin <code>https://</code>. El de <code>cap10_dominio/</code> dice:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">rocioandrade.example</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>El papel del archivo depende de la construcción que elegiste en el capítulo 9:</p><ul><li><b>Si publicas desde una rama</b>, guardar el dominio en la configuración hace que GitHub agregue ese archivo <code>CNAME</code> a tu rama con un commit. Si trabajas desde tu computador, antes del siguiente <code>git push</code> hay que traer ese commit con <code>git pull --rebase</code>; si no, el <code>push</code> se rechaza.</li><li><b>Si publicas con GitHub Actions</b> (como Rocío), la documentación de GitHub es clara: no se crea ningún archivo <code>CNAME</code>, y si ya hay uno, se ignora y no hace falta. El dominio se configura solo en los ajustes del repositorio (o con la API).</li></ul><p>El ejemplo conserva el <code>CNAME</code> de todos modos: es inofensivo, Jekyll lo copia a <code>_site/CNAME</code> (así salió en esta máquina), y el mismo repositorio funcionaría si algún día volviera a publicar desde una rama. Pero no cuentes con él para configurar el dominio con Actions.</p><p>Por último, cambia <code>_config.yml</code>: la <code>url</code> pasa a ser el dominio, y la <code>baseurl</code> sigue vacía (el dominio propio apunta a la raíz). Ya viste en el capítulo 9 que <code>url</code> se usa para las direcciones completas, y desde ahora lo usarán el mapa del sitio y las etiquetas para redes.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">url: "https://rocioandrade.example"</span>
+<span class="ln">baseurl: ""</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><h3>HTTPS</h3><p><b>HTTPS</b> (<i>HTTP Secure</i>) cifra lo que viaja entre el navegador y el servidor. Para eso el servidor necesita un <b>certificado</b> (<i>TLS certificate</i>), un documento que prueba que es dueño del dominio. GitHub Pages lo resuelve solo: cuando guardas el dominio comprueba tu DNS, pide un certificado a <b>Let's Encrypt</b> (una autoridad de certificación gratuita) y lo renueva sin que hagas nada. Cuando esté listo, marca la casilla <b>Enforce HTTPS</b> («forzar HTTPS», en la configuración de Pages) para que quien escriba <code>http://</code> sea enviado a <code>https://</code>. La documentación advierte que esa casilla puede tardar hasta 24 horas en estar disponible, y que si el sitio carga imágenes, estilos o scripts por <code>http://</code> el navegador los bloquea como «contenido mixto»: por eso las rutas del sitio son relativas o <code>https</code>.</p></div><figure class="fig fig-arquitectura" id="10-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 450" style="min-width:760px" role="img" aria-label="De un dominio propio a GitHub Pages. Tres franjas. A la izquierda, tu registrador: el DNS de rocioandrade.example con cuatro registros A, de 185.199.108.153 a 185.199.111.153, cuatro AAAA opcionales y un CNAME de www hacia rocio-andrade-ejemplo.github.io. Al centro, GitHub: el repositorio con el archivo CNAME, que solo se crea al publicar desde una rama, y la configuración de Pages con Custom domain y Enforce HTTPS. A la derecha, Let&#x27;s Encrypt entrega el certificado. Abajo, el recorrido de una persona: uno, pregunta al DNS; dos, recibe una de las cuatro IP; tres, pide la página por HTTPS; cuatro, GitHub responde con la página y su certificado. El DNS puede tardar hasta 24 horas.">
+<defs>
+<marker id="f10d1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="f10d1-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker>
+<marker id="f10d1-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker>
+<marker id="f10d1-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker>
+</defs>
+<rect x="14" y="14" width="340" height="250" rx="8" class="d-casa"/>
+<text x="184" y="36" class="t t-s t-b k-casa" text-anchor="middle">tu registrador</text>
+<rect x="24" y="48" width="320" height="204" rx="8" class="caja"/>
+<text x="36" y="70" class="t t-s t-b">DNS de rocioandrade.example</text>
+<text x="36" y="94" class="t t-s t-mono" style="white-space:pre">A      185.199.108.153</text>
+<text x="36" y="118" class="t t-s t-mono" style="white-space:pre">A      185.199.109.153</text>
+<text x="36" y="142" class="t t-s t-mono" style="white-space:pre">A      185.199.110.153</text>
+<text x="36" y="166" class="t t-s t-mono" style="white-space:pre">A      185.199.111.153</text>
+<text x="36" y="190" class="t t-s t-mono" style="white-space:pre">AAAA   2606:50c0:8000::153 …</text>
+<text x="36" y="214" class="t t-s t-mono" style="white-space:pre">www CNAME rocio-andrade-ejemplo.github.io</text>
+<text x="36" y="242" class="t t-xs t-m">(AAAA es opcional)</text>
+<rect x="374" y="14" width="260" height="250" rx="8" class="d-oper"/>
+<text x="504" y="36" class="t t-s t-b k-oper" text-anchor="middle">GitHub</text>
+<rect x="384" y="48" width="240" height="70" rx="8" class="caja"/>
+<text x="504.0" y="72.0" class="t t-s" text-anchor="middle">repositorio del sitio</text>
+<text x="504.0" y="87.0" class="t t-s" text-anchor="middle">archivo CNAME</text>
+<text x="504.0" y="102.0" class="t t-s" text-anchor="middle">(solo si publicas desde una rama)</text>
+<rect x="384" y="138" width="240" height="60" rx="8" class="caja"/>
+<text x="504.0" y="164.5" class="t t-s" text-anchor="middle">Settings → Pages</text>
+<text x="504.0" y="179.5" class="t t-s" text-anchor="middle">Custom domain · Enforce HTTPS</text>
+<rect x="384" y="210" width="240" height="42" rx="8" class="caja"/>
+<text x="504.0" y="227.5" class="t t-xs t-m" text-anchor="middle">comprueba tu DNS</text>
+<text x="504.0" y="242.5" class="t t-xs t-m" text-anchor="middle">y pide el certificado</text>
+<rect x="654" y="14" width="232" height="250" rx="8" class="d-inet"/>
+<text x="770" y="36" class="t t-s t-b k-inet" text-anchor="middle">Let's Encrypt</text>
+<rect x="664" y="90" width="212" height="70" rx="8" class="caja"/>
+<text x="770.0" y="114.0" class="t t-s" text-anchor="middle">autoridad de certificación</text>
+<text x="770.0" y="129.0" class="t t-s" text-anchor="middle">gratuita</text>
+<text x="770.0" y="144.0" class="t t-s" text-anchor="middle">renueva sola</text>
+<path d="M354 150H380" class="ln" style="stroke:var(--accent)" marker-end="url(#f10d1-c)"/>
+<path d="M630 225H770V160" class="ln" marker-end="url(#f10d1-a)"/>
+<text x="640" y="245" class="t t-xs t-m">certificado</text>
+<text x="20" y="296" class="t t-xs t-m">CUANDO ALGUIEN ESCRIBE rocioandrade.example</text>
+<rect x="20" y="306" width="200" height="56" rx="8" class="caja"/>
+<text x="120.0" y="330.5" class="t t-s t-b" text-anchor="middle">① pregunta al DNS</text>
+<text x="120.0" y="345.5" class="t t-s" text-anchor="middle">¿dónde está el dominio?</text>
+<rect x="240" y="306" width="200" height="56" rx="8" class="caja"/>
+<text x="340.0" y="330.5" class="t t-s t-b" text-anchor="middle">② recibe una IP</text>
+<text x="340.0" y="345.5" class="t t-s" text-anchor="middle">una de las cuatro 185.199…</text>
+<rect x="460" y="306" width="200" height="56" rx="8" class="caja"/>
+<text x="560.0" y="330.5" class="t t-s t-b" text-anchor="middle">③ pide la página</text>
+<text x="560.0" y="345.5" class="t t-s" text-anchor="middle">por HTTPS</text>
+<rect x="680" y="306" width="200" height="56" rx="8" class="caja"/>
+<text x="780.0" y="330.5" class="t t-s t-b" text-anchor="middle">④ GitHub responde</text>
+<text x="780.0" y="345.5" class="t t-s" text-anchor="middle">la página y su certificado</text>
+<path d="M220 334H238" class="ln" style="stroke:var(--accent)" marker-end="url(#f10d1-c)"/>
+<path d="M440 334H458" class="ln" style="stroke:var(--accent)" marker-end="url(#f10d1-c)"/>
+<path d="M660 334H678" class="ln" style="stroke:var(--accent)" marker-end="url(#f10d1-c)"/>
+<rect x="20" y="392" width="860" height="40" rx="8" class="caja" style="stroke-dasharray:4 4"/>
+<text x="450" y="417" class="t t-s" text-anchor="middle">Los cambios del DNS pueden tardar hasta 24 horas en verse en todo el mundo.</text>
+</svg></div><figcaption><b>De un dominio propio a GitHub Pages.</b> Tres franjas. A la izquierda, «tu registrador»: el panel del DNS de <code>rocioandrade.example</code> con cuatro registros <code>A</code> (de <code>185.199.108.153</code> a <code>185.199.111.153</code>), cuatro <code>AAAA</code> opcionales y un <code>CNAME</code> de <code>www</code> hacia <code>rocio-andrade-ejemplo.github.io</code>. Al centro, «GitHub»: el repositorio, la configuración de Pages con «Custom domain» y «Enforce HTTPS», y el archivo <code>CNAME</code> que solo se crea al publicar desde una rama. A la derecha, «Let's Encrypt», que entrega el certificado. Abajo, el recorrido de una persona: escribe <code>rocioandrade.example</code> (①), el DNS responde con una de las cuatro IP (②), el navegador pide la página por HTTPS (③) y GitHub responde con la página y su certificado (④). Una nota: «el DNS puede tardar hasta 24 horas».</figcaption></figure><figure class="fig fig-flujo" id="10-diagrama-5"><div class="lienzo"><svg viewBox="0 0 960 530" style="min-width:820px" role="img" aria-label="Dos fases: conectar el dominio y visitarlo. Cuatro participantes: el navegador, el DNS, GitHub Pages y Let's Encrypt. Fase uno, al guardar el dominio, una sola vez: uno, GitHub Pages consulta el DNS; dos, el DNS muestra los registros que pusiste; tres, GitHub Pages pide un certificado a Let's Encrypt; cuatro, Let's Encrypt lo entrega. Fase dos, en cada visita: cinco, el navegador pregunta al DNS la dirección IP del dominio; seis, el DNS responde con una de las cuatro de GitHub; siete, el navegador pide la página por HTTPS; ocho, GitHub Pages responde con su certificado y la página.">
+<defs>
+<marker id="f10d5-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="f10d5-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker>
+<marker id="f10d5-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker>
+</defs>
+<rect x="20" y="14" width="140" height="44" rx="8" class="caja"/>
+<text x="90" y="33" class="t t-s t-b" text-anchor="middle">navegador</text>
+<text x="90" y="49" class="t t-xs t-m" text-anchor="middle">VISITANTE</text>
+<path d="M90 58V510" class="vida"/>
+<rect x="205" y="14" width="140" height="44" rx="8" class="c-tra"/>
+<text x="275" y="33" class="t t-s t-b k-tra" text-anchor="middle">DNS</text>
+<text x="275" y="49" class="t t-xs t-m" text-anchor="middle">TU REGISTRADOR</text>
+<path d="M275 58V510" class="vida"/>
+<rect x="390" y="14" width="140" height="44" rx="8" class="c-apl"/>
+<text x="460" y="33" class="t t-s t-b k-apl" text-anchor="middle">GitHub Pages</text>
+<text x="460" y="49" class="t t-xs t-m" text-anchor="middle">EL SITIO</text>
+<path d="M460 58V510" class="vida"/>
+<rect x="575" y="14" width="140" height="44" rx="8" class="c-red"/>
+<text x="645" y="33" class="t t-s t-b k-red" text-anchor="middle">Let's Encrypt</text>
+<text x="645" y="49" class="t t-xs t-m" text-anchor="middle">CERTIFICADOS</text>
+<path d="M645 58V510" class="vida"/>
+<path d="M455 118H280" class="ln" marker-end="url(#f10d5-a)"/>
+<text x="290" y="110" class="t t-s">① comprueba tus registros</text>
+<path d="M280 166H455" class="ln" marker-end="url(#f10d5-a)"/>
+<text x="290" y="158" class="t t-s">② A y CNAME correctos</text>
+<path d="M465 214H640" class="ln" style="stroke:var(--accent)" marker-end="url(#f10d5-c)"/>
+<text x="475" y="206" class="t t-s t-b">③ pide un certificado</text>
+<path d="M640 262H465" class="ln" style="stroke:var(--accent)" marker-end="url(#f10d5-c)"/>
+<text x="475" y="254" class="t t-s t-b">④ lo entrega</text>
+<path d="M20 292H690" class="ln" style="stroke-dasharray:4 4;opacity:.6"/>
+<text x="30" y="286" class="t t-xs t-m">desde aquí, cada vez que alguien abre el sitio</text>
+<path d="M95 346H270" class="ln" marker-end="url(#f10d5-a)"/>
+<text x="105" y="338" class="t t-s">⑤ ¿IP del dominio?</text>
+<path d="M270 394H95" class="ln" marker-end="url(#f10d5-a)"/>
+<text x="105" y="386" class="t t-s">⑥ 185.199.108.153</text>
+<path d="M95 442H455" class="ln" style="stroke:var(--accent)" marker-end="url(#f10d5-c)"/>
+<text x="285" y="434" class="t t-s t-b">⑦ pide la página (HTTPS)</text>
+<path d="M455 490H95" class="ln" style="stroke:var(--good)" marker-end="url(#f10d5-g)"/>
+<text x="285" y="482" class="t t-s t-b" style="fill:var(--good)">⑧ certificado + página</text>
+<path d="M705 96V274" class="ln" style="stroke:var(--muted)"/>
+<text x="718" y="120" class="t t-s t-b">Fase 1 · conectar el dominio</text>
+<text x="718" y="140" class="t t-xs t-m">al guardarlo en Settings</text>
+<text x="718" y="156" class="t t-xs t-m">→ Pages (una sola vez)</text>
+<text x="718" y="176" class="t t-xs t-m">GitHub lo renueva solo</text>
+<path d="M705 324V506" class="ln" style="stroke:var(--muted)"/>
+<text x="718" y="352" class="t t-s t-b">Fase 2 · una visita</text>
+<text x="718" y="372" class="t t-xs t-m">una de las 4 IP de GitHub</text>
+<text x="718" y="388" class="t t-xs t-m">(el orden cambia cada vez)</text>
+</svg></div><figcaption><b>Dos fases: conectar el dominio y visitarlo.</b> Cuatro participantes con líneas de vida: el navegador, el DNS, GitHub Pages y Let's Encrypt. A la derecha, las dos fases. Fase 1, al guardar el dominio (una sola vez): ① GitHub Pages consulta el DNS, ② el DNS le muestra los registros que pusiste, ③ GitHub Pages le pide un certificado a Let's Encrypt y ④ Let's Encrypt lo entrega. Fase 2, en cada visita: ⑤ el navegador le pregunta al DNS qué dirección IP tiene <code>rocioandrade.example</code>, ⑥ el DNS responde con una de las cuatro de GitHub, ⑦ el navegador pide la página por HTTPS y ⑧ GitHub Pages responde con su certificado y la página. Lee la figura de arriba abajo: el tiempo avanza hacia abajo, y cada flecha es un mensaje entre dos participantes.</figcaption></figure><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Lee el DNS de un sitio de GitHub Pages</h3></div><p>Vas a preguntarle al DNS dónde vive un sitio de Pages y a ver cómo responde a <code>http://</code>. Usas la dirección de este sitio, <code>aaramirez.github.io</code>, porque el dominio de Rocío es ficticio. No necesitas cuenta ni instalar nada en Windows y macOS; en Linux, <code>dig</code> viene en el paquete <code>dnsutils</code> (Debian y Ubuntu) o <code>bind-utils</code> (Fedora).</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>Resolve-DnsName aaramirez.github.io -Type A</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Resolve-DnsName aaramirez.github.io -Type AAAA</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl.exe -I http://aaramirez.github.io/</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>dig aaramirez.github.io +noall +answer -t A</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>dig aaramirez.github.io +noall +answer -t AAAA</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl -I http://aaramirez.github.io/</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>En la primera consulta, anota las direcciones y compáralas con la tabla de arriba.</span></li><li><span>En la segunda, mira si hay respuesta.</span></li><li><span>En el <code>curl</code>, mira la primera línea y el encabezado <code>Server</code>.</span></li></ol><p><b>Qué observar:</b> en esta máquina, la primera consulta devolvió cuatro registros <code>A</code>: <code>185.199.108.153</code>, <code>185.199.109.153</code>, <code>185.199.110.153</code> y <code>185.199.111.153</code>, exactamente los de la documentación (el orden cambia de una consulta a otra). La consulta <code>AAAA</code> no devolvió nada para <code>aaramirez.github.io</code>: los registros <code>AAAA</code> que GitHub publica son para quien configura un dominio propio, y la respuesta de un <code>github.io</code> puede variar. El <code>curl</code> mostró <code>HTTP/1.1 301 Moved Permanently</code> y <code>Server: GitHub.com</code>: GitHub redirige de <code>http://</code> a <code>https://</code>. El <b>TTL</b> (<i>Time To Live</i>, tiempo de vida: los segundos que quien consulta puede guardar la respuesta antes de volver a preguntar) de los registros baja con el tiempo y cambia en cada consulta.</p></div></section>
+<section><h2><code>jekyll-seo-tag</code>: las etiquetas para buscadores y redes en todas las páginas (qué es cada una y por qué está en Páginas web)</h2><div class="prose"><p>Para que un buscador muestre bien tu página y para que un chat dibuje una tarjeta cuando alguien pega tu enlace, el <code>&lt;head&gt;</code> de cada página necesita un grupo de etiquetas: el título, la descripción, la dirección canónica, las etiquetas <b>Open Graph</b> (el protocolo, creado por Facebook, con el que una página dice qué título, descripción e imagen mostrar al compartirla), las de las tarjetas de X y unos <b>datos estructurados</b> (<i>structured data</i>) en <b>JSON-LD</b> (<i>JavaScript Object Notation for Linked Data</i>, datos escritos en JSON que los buscadores leen, con el vocabulario de schema.org). <b>Qué es cada una y por qué importa</b> está en <a href="https://aaramirez.github.io/paginas-web/11-buscadores-y-redes.html" target="_blank" rel="noopener">«Páginas web», capítulo 11</a>; aquí no se repite. Lo que sí hace este curso es no escribirlas a mano en cada página.</p><p><b><code>jekyll-seo-tag</code></b> es un complemento de Jekyll que escribe todo ese grupo a partir de los datos de la página y del sitio. Se instala en tres pasos, todos ya hechos en <code>cap10_dominio/</code>:</p><ol class="steps"><li><span><code>gem "jekyll-seo-tag", "~&gt; 2.8"</code> en el <code>Gemfile</code> (el capítulo 9 ya lo dejó).</span></li><li><span><code>jekyll-seo-tag</code> en la lista <code>plugins:</code> de <code>_config.yml</code>. Los complementos de Jekyll se activan ahí; es un error común dejarlo solo en el <code>Gemfile</code> y no ver ningún efecto.</span></li><li><span><code>{% seo %}</code> en el <code>&lt;head&gt;</code> del layout base, en lugar del <code>&lt;title&gt;</code> y el <code>&lt;meta name="description"&gt;</code> que se escribían a mano.</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">&lt;head&gt;</span>
+<span class="ln">  &lt;meta charset="utf-8"&gt;</span>
+<span class="ln">  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;</span>
+<span class="ln">  {% seo %}</span>
+<span class="ln">  &lt;link rel="icon" href="{{ '/assets/img/favicon.svg' | relative_url }}" type="image/svg+xml"&gt;</span>
+<span class="ln">  &lt;link rel="stylesheet" href="{{ '/assets/css/estilos.css' | relative_url }}"&gt;</span>
+<span class="ln">  {% feed_meta %}</span>
+<span class="ln">  {% include analitica-head.html %}</span>
+<span class="ln">&lt;/head&gt;</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Una sola línea, <code>{% seo %}</code>, y todas las páginas del sitio quedan cubiertas. De dónde saca los datos, según la documentación del complemento:</p><div class="tbl"><table><thead><tr><th>La etiqueta sale de…</th><th>Dónde se escribe</th></tr></thead><tbody><tr><td>El título de la página</td><td><code>title</code> en el front matter de la página</td></tr><tr><td>El nombre del sitio</td><td><code>title</code> en <code>_config.yml</code></td></tr><tr><td>La descripción</td><td><code>description</code> en el front matter; si falta, la de <code>_config.yml</code></td></tr><tr><td>La imagen para compartir</td><td><code>image</code> en el front matter (o en <code>defaults</code>); si falta, no hay imagen</td></tr><tr><td>El autor</td><td><code>author</code> en el front matter o en <code>_config.yml</code></td></tr><tr><td>Direcciones completas (<code>canonical</code>, <code>og:url</code>, la imagen)</td><td><code>url</code> y <code>baseurl</code> de <code>_config.yml</code></td></tr><tr><td>El idioma</td><td><code>lang</code> de <code>_config.yml</code></td></tr></tbody></table></div><p>Así quedó la cabecera de la página de inicio de <code>cap10_dominio/</code>, construida en esta máquina (recortada):</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">&lt;title&gt;Rocío Andrade | Ilustradora y diseñadora gráfica en Medellín. Libros infantiles, carteles e identidades de marca.&lt;/title&gt;</span>
+<span class="ln">&lt;meta property="og:title" content="Rocío Andrade" /&gt;</span>
+<span class="ln">&lt;meta name="description" content="Ilustro libros infantiles, carteles e identidades de marca. Mira mi experiencia, mis proyectos y escríbeme para tu próximo encargo." /&gt;</span>
+<span class="ln">&lt;link rel="canonical" href="https://rocioandrade.example/" /&gt;</span>
+<span class="ln">&lt;meta property="og:url" content="https://rocioandrade.example/" /&gt;</span>
+<span class="ln">&lt;meta property="og:site_name" content="Rocío Andrade" /&gt;</span>
+<span class="ln">&lt;meta property="og:image" content="https://rocioandrade.example/assets/img/compartir.jpg" /&gt;</span>
+<span class="ln">&lt;meta property="og:type" content="website" /&gt;</span>
+<span class="ln">&lt;meta name="twitter:card" content="summary_large_image" /&gt;</span>
+<span class="ln">&lt;script type="application/ld+json"&gt;{"@context":"https://schema.org","@type":"WebSite", …}&lt;/script&gt;</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Fíjate en tres cosas. La imagen se escribió en el front matter como una ruta, <code>/assets/img/compartir.jpg</code>, y el complemento la volvió una dirección completa con la <code>url</code> del sitio: las redes necesitan direcciones absolutas. El título de la página de inicio sale como «nombre del sitio | descripción» porque su título es el mismo del sitio. Y <code>twitter:card</code> pasó a <code>summary_large_image</code> porque hay imagen: sin imagen sería <code>summary</code>.</p><p>Para una página concreta basta su front matter. Este es el de un artículo de Rocío:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">---</span>
+<span class="ln">title: Cómo ilustré Cuentos del río</span>
+<span class="ln">description: "El proceso de doce ilustraciones a doble página: del boceto a la acuarela final."</span>
+<span class="ln">image: /assets/img/cuentos-del-rio-600.webp</span>
+<span class="ln">---</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Con esos tres campos, el artículo sale con <code>og:type</code> de <code>article</code>, su propia imagen y su descripción, y el título con el nombre del sitio detrás (<code>Cómo ilustré Cuentos del río | Rocío Andrade</code>). El resto de páginas hereda la imagen de la portada por <code>defaults</code> en <code>_config.yml</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">defaults:</span>
+<span class="ln">  - scope:</span>
+<span class="ln">      path: ""</span>
+<span class="ln">    values:</span>
+<span class="ln">      image: /assets/img/compartir.jpg</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Una advertencia práctica: las direcciones de <code>og:image</code> y de <code>canonical</code> salen con la <code>url</code> de <code>_config.yml</code>. Mientras el dominio sea ficticio, ningún chat puede descargar la imagen de ejemplo; con un dominio real, sí.</p></div><figure class="fig fig-esquema" id="10-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 430" style="min-width:760px" role="img" aria-label="De los datos al head. A la izquierda, tres fuentes: el front matter de la página con title, description, image y author; _config.yml con title, description, url, lang y author; y los defaults con la imagen por omisión. En el centro, la etiqueta seo del layout base. A la derecha, lo que escribe: el title, la description, canonical y og:url, og:title y og:site_name, og:image, og:type, twitter:card y un bloque de datos estructurados JSON-LD. El complemento no escribe lo que no sabe: sin image no hay og:image.">
+<defs>
+<marker id="f10d2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="f10d2-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker>
+<marker id="f10d2-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker>
+<marker id="f10d2-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker>
+</defs>
+<rect x="20" y="24" width="290" height="110" rx="8" class="c-apl"/>
+<text x="34" y="46" class="t t-s t-b k-apl">front matter de la página</text>
+<text x="40" y="68" class="t t-s t-mono">title</text>
+<text x="40" y="85" class="t t-s t-mono">description</text>
+<text x="40" y="102" class="t t-s t-mono">image</text>
+<text x="40" y="119" class="t t-s t-mono">author</text>
+<rect x="20" y="154" width="290" height="130" rx="8" class="c-tra"/>
+<text x="34" y="176" class="t t-s t-b k-tra">_config.yml</text>
+<text x="40" y="198" class="t t-s t-mono">title y description</text>
+<text x="40" y="216" class="t t-s t-mono">url y baseurl</text>
+<text x="40" y="234" class="t t-s t-mono">lang</text>
+<text x="40" y="252" class="t t-s t-mono">author</text>
+<rect x="20" y="304" width="290" height="70" rx="8" class="c-red"/>
+<text x="34" y="326" class="t t-s t-b k-red">defaults (en _config.yml)</text>
+<text x="40" y="350" class="t t-s t-mono">image: /assets/img/compartir.jpg</text>
+<path d="M310 79L350 214" class="ln" marker-end="url(#f10d2-a)"/>
+<path d="M310 219L350 214" class="ln" marker-end="url(#f10d2-a)"/>
+<path d="M310 339L350 214" class="ln" marker-end="url(#f10d2-a)"/>
+<rect x="350" y="180" width="160" height="66" rx="8" class="caja" style="stroke:var(--accent);stroke-width:2"/>
+<text x="430.0" y="209.5" class="t t-s t-mono" text-anchor="middle">{% seo %}</text>
+<text x="430.0" y="224.5" class="t t-s t-mono" text-anchor="middle">en el layout base</text>
+<path d="M510 213H560" class="ln" style="stroke:var(--accent)" marker-end="url(#f10d2-c)"/>
+<rect x="560" y="24" width="320" height="350" rx="8" class="caja"/>
+<text x="574" y="46" class="t t-s t-b">lo que escribe en el &lt;head&gt;</text>
+<text x="574" y="72" class="t t-s t-mono">&lt;title&gt;</text>
+<text x="574" y="87" class="t t-xs t-m">título | nombre del sitio</text>
+<text x="574" y="109" class="t t-s t-mono">description</text>
+<text x="574" y="124" class="t t-xs t-m">la de la página o la del sitio</text>
+<text x="574" y="146" class="t t-s t-mono">canonical · og:url</text>
+<text x="574" y="161" class="t t-xs t-m">con url y baseurl</text>
+<text x="574" y="183" class="t t-s t-mono">og:title · og:site_name</text>
+<text x="574" y="220" class="t t-s t-mono">og:image</text>
+<text x="574" y="235" class="t t-xs t-m">dirección completa, si hay image</text>
+<text x="574" y="257" class="t t-s t-mono">og:type</text>
+<text x="574" y="272" class="t t-xs t-m">website, o article en un artículo</text>
+<text x="574" y="294" class="t t-s t-mono">twitter:card</text>
+<text x="574" y="309" class="t t-xs t-m">summary o summary_large_image</text>
+<text x="574" y="331" class="t t-s t-mono">JSON-LD</text>
+<text x="574" y="346" class="t t-xs t-m">WebSite o BlogPosting</text>
+<rect x="20" y="392" width="860" height="28" rx="8" class="caja" style="stroke-dasharray:4 4"/>
+<text x="450" y="411" class="t t-s" text-anchor="middle">El complemento no escribe lo que no sabe: sin image no hay og:image, y twitter:card pasa a summary.</text>
+</svg></div><figcaption><b>De los datos al <code>&lt;head&gt;</code>.</b> A la izquierda, tres fuentes: el front matter de la página (<code>title</code>, <code>description</code>, <code>image</code>, <code>author</code>), <code>_config.yml</code> (<code>title</code>, <code>description</code>, <code>url</code>, <code>lang</code>, <code>author</code>) y los <code>defaults</code> (la imagen por omisión). En el centro, la etiqueta <code>{% seo %}</code> del layout base. A la derecha, lo que escribe: el <code>&lt;title&gt;</code>, la <code>description</code>, <code>canonical</code> y <code>og:url</code>, <code>og:title</code>, <code>og:image</code> y <code>og:type</code>, <code>twitter:card</code> y un bloque de datos estructurados en JSON-LD. Debajo, una nota: «el complemento no escribe lo que no sabe: sin <code>image</code>, no hay <code>og:image</code>».</figcaption></figure><div class="lab" id="10-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Vista previa al compartir: cambia el front matter y mira cómo se ve el enlace en un chat</h3></div><p class="hint">Edita el título, la descripción y la imagen de una página de Rocío. A la izquierda ves el front matter; en el centro, las etiquetas que escribiría <code>jekyll-seo-tag</code>; a la derecha, la tarjeta que dibujaría un chat. Cambia el tipo de página, borra la descripción o la imagen y mira qué cambia, y qué avisos aparecen. El laboratorio implementa un subconjunto de las reglas del complemento y lo dice; el resultado real de un chat varía.</p><style>
+[id="10-lab-1"] .j10a-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;align-items:start}
+[id="10-lab-1"] .j10a-campos{display:grid;gap:9px;min-width:0}
+[id="10-lab-1"] .j10a-campos label{display:grid;gap:4px;font:600 .82rem var(--f-display);color:var(--muted)}
+[id="10-lab-1"] .j10a-campos input,[id="10-lab-1"] .j10a-campos textarea,[id="10-lab-1"] .j10a-campos select{font:500 .88rem var(--f-mono);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);width:100%;box-sizing:border-box}
+[id="10-lab-1"] .j10a-campos textarea{min-height:70px;resize:vertical}
+[id="10-lab-1"] .j10a-tit{font:700 .7rem var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+[id="10-lab-1"] .j10a-code{margin:0;padding:10px 12px;background:var(--paper);border:1px solid var(--line);border-radius:8px;font:500 .72rem/1.55 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere}
+[id="10-lab-1"] .j10a-code .ausente{color:var(--warm)}
+[id="10-lab-1"] .j10a-chat{border:1.5px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden;max-width:360px;font:400 14px/1.35 Arial,sans-serif;color:var(--ink)}
+[id="10-lab-1"] .j10a-chat.j10a-peq{display:grid;grid-template-columns:96px 1fr}
+[id="10-lab-1"] .j10a-img{background:var(--warm-soft);color:var(--warm);display:grid;place-items:center;text-align:center;font:600 11px Arial,sans-serif;padding:6px;overflow-wrap:anywhere;min-height:80px}
+[id="10-lab-1"] .j10a-chat:not(.j10a-peq) .j10a-img{height:170px}
+[id="10-lab-1"] .j10a-txt{padding:8px 11px;min-width:0}
+[id="10-lab-1"] .j10a-dom{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;overflow-wrap:anywhere}
+[id="10-lab-1"] .j10a-ct{font-weight:700;margin:2px 0;overflow-wrap:anywhere}
+[id="10-lab-1"] .j10a-cd{font-size:13px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+[id="10-lab-1"] .readout.texto{display:block;line-height:1.55}
+</style>
+<p class="hint">Simulado. Implementa un subconjunto de las reglas de <code>jekyll-seo-tag</code> 2.9.1, medidas en <code>cap10_dominio</code>: el título («página | sitio», o «sitio | descripción» si la página se llama como el sitio), la descripción de la página o la del sitio, la imagen convertida en dirección completa con <code>url</code>, <code>og:type</code> según el tipo y <code>twitter:card</code> según haya imagen. La tarjeta es un dibujo: cada chat decide su forma, y pide la imagen a una dirección real que aquí, con dominio ficticio, no existe.</p>
+<div class="btns" id="j10a-ej" role="group" aria-label="Ejemplos" style="margin-bottom:10px">
+  <button type="button" data-v="portada" aria-pressed="true">Portada</button>
+  <button type="button" data-v="articulo" aria-pressed="false">Artículo «Cuentos del río»</button>
+  <button type="button" data-v="sindesc" aria-pressed="false">Contacto sin descripción</button>
+  <button type="button" data-v="sinimg" aria-pressed="false">Artículo sin imagen</button>
+  <button type="button" data-v="largo" aria-pressed="false">Textos demasiado largos</button>
+</div>
+<div class="j10a-grid">
+  <div class="j10a-campos">
+    <p class="j10a-tit">Front matter de la página</p>
+    <label for="j10a-tipo">Tipo de página
+      <select id="j10a-tipo"><option value="pagina">Página (layout pagina)</option><option value="articulo">Artículo (layout articulo)</option></select>
+    </label>
+    <label for="j10a-t">title <input id="j10a-t" type="text" autocomplete="off"></label>
+    <label for="j10a-d">description <textarea id="j10a-d"></textarea></label>
+    <label for="j10a-i">image
+      <select id="j10a-i">
+        <option value="">(sin image)</option>
+        <option value="/assets/img/compartir.jpg">/assets/img/compartir.jpg</option>
+        <option value="/assets/img/cuentos-del-rio-600.webp">/assets/img/cuentos-del-rio-600.webp</option>
+        <option value="/assets/img/rocio-400.jpg">/assets/img/rocio-400.jpg</option>
+      </select>
+    </label>
+  </div>
+  <div>
+    <p class="j10a-tit">Lo que escribe {% seo %} (recortado)</p>
+    <pre class="j10a-code" id="j10a-meta"></pre>
+  </div>
+  <div>
+    <p class="j10a-tit">Tarjeta en un chat (simulada)</p>
+    <div class="j10a-chat" id="j10a-chat" aria-hidden="true"></div>
+  </div>
+</div>
+<div class="readout texto" id="j10a-out" aria-live="polite"></div></div></section>
+<section><h2>Mapa del sitio (<code>jekyll-sitemap</code>), fuente RSS (<code>jekyll-feed</code>) y datos estructurados desde el front matter</h2><div class="prose"><p>El mismo método (un complemento, una línea en <code>plugins:</code>, nada en cada página) genera otros dos archivos útiles.</p><p><b><code>jekyll-sitemap</code></b> escribe <code>sitemap.xml</code>, el <b>mapa del sitio</b> (<i>sitemap</i>): una lista de todas las direcciones públicas, para que un buscador las encuentre sin tener que seguir enlaces. En esta máquina, <code>cap10_dominio/</code> generó un mapa con 12 direcciones: los tres artículos, los dos talleres, la portada, <code>proyectos/</code>, <code>blog/</code> y su segunda página, <code>contacto/</code>, <code>privacidad/</code> y <code>talleres/</code>. No incluye los borradores (no están construidos) ni los archivos que no son páginas. También genera <code>robots.txt</code>, un archivo que les dice a los buscadores qué pueden rastrear, con una línea <code>Sitemap: https://rocioandrade.example/sitemap.xml</code> que apunta al mapa. (Para qué sirven los dos archivos, <a href="https://aaramirez.github.io/paginas-web/11-buscadores-y-redes.html" target="_blank" rel="noopener">«Páginas web» lo explica</a>.) Si una página no debe salir, se agrega <code>sitemap: false</code> en su front matter, algo que hará la página 404 en el capítulo 11. Y las direcciones salen con la <code>url</code>: por eso importa que sea la final.</p><p><b><code>jekyll-feed</code></b> escribe <code>feed.xml</code>, una <b>fuente de novedades</b> (<i>feed</i>): un archivo que un lector de noticias, como Feedly o NetNewsWire, consulta para avisarle a quien se suscribió que hay un artículo nuevo. Se la conoce como «fuente <b>RSS</b>» (<i>Really Simple Syndication</i>, «sindicación realmente simple»); el formato que genera este complemento es Atom (<a href="https://www.rfc-editor.org/rfc/rfc4287" target="_blank" rel="noopener">RFC 4287</a>), un formato hermano que los lectores entienden igual. Contiene los artículos del blog. Para que los lectores la encuentren sola, el layout base incluye <code>{% feed_meta %}</code> en el <code>&lt;head&gt;</code>, que escribe un <code>&lt;link rel="alternate" type="application/atom+xml" …&gt;</code>.</p><p>Y los datos estructurados, esa etiqueta <code>&lt;script type="application/ld+json"&gt;</code> de arriba, salen también del front matter: <code>jekyll-seo-tag</code> los escribe con el título, la descripción, la imagen, el autor y, en un artículo, la fecha. En esta máquina, la portada salió como <code>WebSite</code> y el artículo «Cómo ilustré Cuentos del río», como <code>BlogPosting</code> con su autora, Rocío Andrade. No escribes JSON a mano: cambiar el front matter cambia el JSON.</p></div><figure class="fig fig-esquema" id="10-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 480" style="min-width:760px" role="img" aria-label="Tres complementos, lo que escribe cada uno. A la izquierda, la carpeta del sitio con _config.yml, index.md, proyectos.html, los artículos y los talleres. Tres flechas llevan a tres complementos: jekyll-seo-tag escribe etiquetas dentro de cada página, jekyll-sitemap escribe sitemap.xml y robots.txt en la raíz y jekyll-feed escribe feed.xml. A la derecha, quién lee cada cosa: un buscador y un chat leen las etiquetas, un buscador lee el mapa y robots.txt, y un lector de noticias lee la fuente. Los tres usan la url de _config.yml para armar direcciones completas.">
+<defs>
+<marker id="f10d3-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="f10d3-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker>
+<marker id="f10d3-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker>
+<marker id="f10d3-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker>
+</defs>
+<rect x="20" y="40" width="200" height="290" rx="8" class="caja"/>
+<text x="120" y="64" class="t t-s t-b" text-anchor="middle">carpeta del sitio</text>
+<text x="40" y="96" class="t t-s t-mono">_config.yml</text>
+<text x="40" y="124" class="t t-s t-mono">index.md</text>
+<text x="40" y="152" class="t t-s t-mono">proyectos.html</text>
+<text x="40" y="180" class="t t-s t-mono">_posts/  (3)</text>
+<text x="40" y="208" class="t t-s t-mono">_talleres/  (2)</text>
+<text x="40" y="236" class="t t-s t-mono">privacidad.md</text>
+<path d="M220 185L300 80" class="ln" marker-end="url(#f10d3-a)"/>
+<rect x="300" y="40" width="250" height="80" rx="8" class="c-apl"/>
+<text x="425.0" y="76.5" class="t t-s t-b" text-anchor="middle">jekyll-seo-tag</text>
+<text x="425.0" y="91.5" class="t t-s" text-anchor="middle">etiquetas dentro de cada página</text>
+<path d="M550 80H610" class="ln" style="stroke:var(--accent)" marker-end="url(#f10d3-c)"/>
+<rect x="615" y="40" width="265" height="80" rx="8" class="caja"/>
+<text x="747.5" y="76.5" class="t t-s t-b" text-anchor="middle">un buscador y un chat</text>
+<text x="747.5" y="91.5" class="t t-s" text-anchor="middle">leen las etiquetas</text>
+<path d="M220 185L300 210" class="ln" marker-end="url(#f10d3-a)"/>
+<rect x="300" y="170" width="250" height="80" rx="8" class="c-tra"/>
+<text x="425.0" y="206.5" class="t t-s t-b" text-anchor="middle">jekyll-sitemap</text>
+<text x="425.0" y="221.5" class="t t-s" text-anchor="middle">sitemap.xml y robots.txt</text>
+<path d="M550 210H610" class="ln" style="stroke:var(--accent)" marker-end="url(#f10d3-c)"/>
+<rect x="615" y="170" width="265" height="80" rx="8" class="caja"/>
+<text x="747.5" y="206.5" class="t t-s t-b" text-anchor="middle">un buscador</text>
+<text x="747.5" y="221.5" class="t t-s" text-anchor="middle">lee el mapa y robots.txt</text>
+<path d="M220 185L300 340" class="ln" marker-end="url(#f10d3-a)"/>
+<rect x="300" y="300" width="250" height="80" rx="8" class="c-red"/>
+<text x="425.0" y="336.5" class="t t-s t-b" text-anchor="middle">jekyll-feed</text>
+<text x="425.0" y="351.5" class="t t-s" text-anchor="middle">feed.xml (Atom)</text>
+<path d="M550 340H610" class="ln" style="stroke:var(--accent)" marker-end="url(#f10d3-c)"/>
+<rect x="615" y="300" width="265" height="80" rx="8" class="caja"/>
+<text x="747.5" y="336.5" class="t t-s t-b" text-anchor="middle">un lector de noticias</text>
+<text x="747.5" y="351.5" class="t t-s" text-anchor="middle">avisa de artículos nuevos</text>
+<rect x="20" y="410" width="860" height="44" rx="8" class="caja" style="stroke-dasharray:4 4"/>
+<text x="450" y="437" class="t t-s" text-anchor="middle">Los tres arman direcciones completas con la url de _config.yml: por eso debe ser la definitiva.</text>
+</svg></div><figcaption><b>Tres complementos, lo que escribe cada uno.</b> A la izquierda, la carpeta del sitio con las páginas, los artículos y <code>_config.yml</code>. Tres flechas llevan a tres cuadros: <code>jekyll-seo-tag</code>, que escribe etiquetas dentro de cada página; <code>jekyll-sitemap</code>, que escribe <code>sitemap.xml</code> y <code>robots.txt</code> en la raíz; y <code>jekyll-feed</code>, que escribe <code>feed.xml</code>. A la derecha, quién lee cada cosa: un buscador y un chat leen las etiquetas, un buscador lee el mapa y el <code>robots.txt</code>, un lector de noticias lee la fuente. Debajo, el dato común: los tres usan <code>url</code> de <code>_config.yml</code> para armar direcciones completas.</figcaption></figure></section>
+<section><h2>Analítica con un gestor de etiquetas: un include en el layout base y ninguna página sin él</h2><div class="prose"><p>Un <b>gestor de etiquetas</b> (<i>tag manager</i>) es un servicio al que el sitio le entrega <b>un solo fragmento de código</b> y desde cuyo panel, en lugar de cambiar el sitio, se activan las herramientas de medición. El más usado es <b>Google Tag Manager</b>, y su fragmento viene en dos partes: un script que va en el <code>&lt;head&gt;</code> y una etiqueta <code>&lt;noscript&gt;</code>, para navegadores sin JavaScript, que va justo después de abrir el <code>&lt;body&gt;</code>. Cada cuenta tiene un identificador con forma <code>GTM-XXXXXXX</code>. En el sitio de Rocío ese valor es un <b>marcador</b> a propósito: ponlo con el tuyo, y nunca publiques un identificador que no sea de tu cuenta, porque con él cualquiera puede mandar datos falsos a tus informes.</p><p>La analítica es la regla perfecta para un include. Las dos partes viven en <code>_includes/analitica-head.html</code> y <code>_includes/analitica-body.html</code>. El primero:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">{%- if jekyll.environment == "production" and site.gtm_id -%}</span>
+<span class="ln">&lt;script&gt;(function(w,d,s,l,i){ … })(window,document,'script','dataLayer','{{ site.gtm_id }}');&lt;/script&gt;</span>
+<span class="ln">{%- endif -%}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>El script completo es el que entrega Google; aquí se recorta con <code>…</code>. Mira la condición: <b>solo se escribe si se construye para producción y si hay un identificador</b>. <code>jekyll.environment</code> vale <code>development</code> cuando haces <code>bundle exec jekyll serve</code> y <code>production</code> cuando construyes con <code>JEKYLL_ENV=production</code>, como hace el flujo del capítulo 9. Así, tus pruebas en <code>localhost</code> no ensucian las estadísticas. <code>analitica-body.html</code> hace lo mismo con la etiqueta <code>&lt;noscript&gt;</code>.</p><p>El identificador vive en <code>_config.yml</code>, un solo lugar:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">gtm_id: "GTM-XXXXXXX"</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Y los dos includes se llaman <b>una vez</b>, en <code>_layouts/base.html</code>: el del <code>&lt;head&gt;</code> dentro del <code>&lt;head&gt;</code>, el del cuerpo justo después de <code>&lt;body&gt;</code>. Como todos los layouts heredan de <code>base</code> (capítulo 5), <b>toda página que use un layout lleva la analítica sin que nadie se acuerde</b>. Esa es la frase del capítulo: lo que toda página debe llevar va en el layout base, no en cada página.</p><p>La regla se rompe cuando alguien escribe una página con su propio <code>&lt;html&gt;</code> completo, sin layout. Es el error más común: no falla nada, el sitio se ve bien, y esa página queda ciega. En el capítulo 12 hay un sitio así. Y hay una forma de encontrarlo. Construyes para producción y buscas los archivos HTML que <b>no</b> tienen el script:</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Compara desarrollo y producción, y encuentra la página sin analítica</h3></div><p>Vas a construir dos veces <code>cap10_dominio/</code> (con y sin <code>JEKYLL_ENV=production</code>) y a contar cuántas veces aparece el gestor de etiquetas en la portada. Después, harás la misma búsqueda en la copia desordenada del capítulo 12, que tiene una página sin analítica. No necesitas cuenta ni conexión a internet. En PowerShell, <code>$env:JEKYLL_ENV</code> dura toda la sesión: si en el capítulo 9 no quitaste la variable, la primera construcción ya saldría en producción y daría 2 en lugar de 0. Por eso el bloque de Windows empieza y termina quitándola con <code>Remove-Item Env:JEKYLL_ENV</code>.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>Remove-Item Env:JEKYLL_ENV -ErrorAction SilentlyContinue</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd cap10_dominio</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>bundle exec jekyll build</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>(Select-String -Path _site\index.html -Pattern 'googletagmanager' -SimpleMatch).Count</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>$env:JEKYLL_ENV = "production"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>bundle exec jekyll build</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>(Select-String -Path _site\index.html -Pattern 'googletagmanager' -SimpleMatch).Count</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd ..\cap12_sitio_desordenado</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>bundle exec jekyll build</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-ChildItem _site -Recurse -Filter *.html | Where-Object { -not (Select-String -Path $_.FullName -Pattern 'googletagmanager.com/gtm.js' -SimpleMatch -Quiet) } | ForEach-Object { $_.FullName }</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Remove-Item Env:JEKYLL_ENV</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd cap10_dominio</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>bundle exec jekyll build</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>grep -c googletagmanager _site/index.html</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>JEKYLL_ENV=production bundle exec jekyll build</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>grep -c googletagmanager _site/index.html</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd ../cap12_sitio_desordenado</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>JEKYLL_ENV=production bundle exec jekyll build</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>grep -rL "googletagmanager.com/gtm.js" _site --include=*.html</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Compara los dos conteos de la portada.</span></li><li><span>Abre <code>_site/index.html</code> de <code>cap10_dominio</code> (la última construcción) y busca <code>GTM-XXXXXXX</code>.</span></li><li><span>En la salida de la última línea, lee qué archivo no tiene el script.</span></li></ol><p><b>Qué observar:</b> en esta máquina, la construcción de desarrollo dio 0 y la de producción dio 2 (el script del <code>&lt;head&gt;</code> y la etiqueta <code>&lt;noscript&gt;</code>, cada una en su línea). En la copia del capítulo 12, de 13 páginas HTML solo una, <code>contacto/index.html</code>, salió sin el script: tiene su propio <code>&lt;html&gt;</code> y olvidó el include. Un sitio de cincuenta páginas con una así no avisa; solo tiene un hueco en los datos. (En PowerShell, la última línea tarda un poco más en un sitio grande.)</p></div><figure class="fig fig-capas" id="10-diagrama-4"><div class="lienzo"><svg viewBox="0 0 860 470" style="min-width:740px" role="img" aria-label="La analítica en el layout base. Arriba, tres páginas, index.md, proyectos.html y un artículo, que usan un layout y por eso reciben todo lo de abajo. En medio, el layout base con sus piezas en orden: la etiqueta seo, feed_meta y el include analitica-head en el head; justo después de abrir el body, el include analitica-body; después el contenido y al final el aviso de cookies. Abajo, _config.yml con gtm_id. A la derecha, una página suelta, contacto.html, con su propio html que no pasa por el layout: queda sin analítica y está marcada en rojo. Una condición dice que los includes solo escriben si jekyll.environment es production y hay gtm_id.">
+<defs>
+<marker id="f10d4-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="f10d4-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker>
+<marker id="f10d4-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker>
+<marker id="f10d4-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker>
+</defs>
+<rect x="20" y="14" width="150" height="40" rx="8" class="caja"/>
+<text x="95.0" y="38.0" class="t t-s t-mono" text-anchor="middle">index.md</text>
+<path d="M95 54V80" class="ln" style="stroke:var(--good)" marker-end="url(#f10d4-g)"/>
+<rect x="190" y="14" width="150" height="40" rx="8" class="caja"/>
+<text x="265.0" y="38.0" class="t t-s t-mono" text-anchor="middle">proyectos.html</text>
+<path d="M265 54V80" class="ln" style="stroke:var(--good)" marker-end="url(#f10d4-g)"/>
+<rect x="360" y="14" width="150" height="40" rx="8" class="caja"/>
+<text x="435.0" y="38.0" class="t t-s t-mono" text-anchor="middle">un artículo</text>
+<path d="M435 54V80" class="ln" style="stroke:var(--good)" marker-end="url(#f10d4-g)"/>
+<text x="540" y="40" class="t t-s t-m">usan un layout y heredan de base</text>
+<rect x="20" y="84" width="500" height="290" rx="8" class="c-apl"/>
+<text x="34" y="106" class="t t-s t-b k-apl">_layouts/base.html</text>
+<rect x="40" y="126" width="440" height="24" rx="5" class="caja"/>
+<text x="52" y="142" class="t t-s t-mono" style="white-space:pre">&lt;head&gt;</text>
+<rect x="40" y="156" width="440" height="24" rx="5" class="caja"/>
+<text x="52" y="172" class="t t-s t-mono" style="white-space:pre">  {% seo %}</text>
+<rect x="40" y="186" width="440" height="24" rx="5" class="caja"/>
+<text x="52" y="202" class="t t-s t-mono" style="white-space:pre">  {% feed_meta %}</text>
+<rect x="40" y="216" width="440" height="24" rx="5" class="caja" style="stroke:var(--accent);stroke-width:1.8"/>
+<text x="52" y="232" class="t t-s t-mono" style="white-space:pre">  {% include analitica-head.html %}</text>
+<rect x="40" y="246" width="440" height="24" rx="5" class="caja"/>
+<text x="52" y="262" class="t t-s t-mono" style="white-space:pre">&lt;/head&gt;  &lt;body&gt;</text>
+<rect x="40" y="276" width="440" height="24" rx="5" class="caja" style="stroke:var(--accent);stroke-width:1.8"/>
+<text x="52" y="292" class="t t-s t-mono" style="white-space:pre">  {% include analitica-body.html %}</text>
+<rect x="40" y="306" width="440" height="24" rx="5" class="caja"/>
+<text x="52" y="322" class="t t-s t-mono" style="white-space:pre">  {{ content }}</text>
+<rect x="40" y="336" width="440" height="24" rx="5" class="caja" style="stroke:var(--accent);stroke-width:1.8"/>
+<text x="52" y="352" class="t t-s t-mono" style="white-space:pre">  {% include aviso-cookies.html %}</text>
+<rect x="20" y="394" width="500" height="56" rx="8" class="c-tra"/>
+<text x="34" y="416" class="t t-s t-b k-tra">_config.yml</text>
+<text x="34" y="436" class="t t-s t-mono">gtm_id: "GTM-XXXXXXX"   (un marcador, nunca un identificador ajeno)</text>
+<path d="M270 374V394" class="ln" marker-end="url(#f10d4-a)"/>
+<rect x="560" y="84" width="280" height="110" rx="8" class="caja" style="stroke:var(--warm);fill:var(--warm-soft)"/>
+<text x="574" y="108" class="t t-s t-b t-mono" style="fill:var(--warm)">contacto.html</text>
+<text x="574" y="130" class="t t-s">con su propio &lt;html&gt;</text>
+<text x="574" y="148" class="t t-s">no pasa por el layout:</text>
+<text x="574" y="166" class="t t-s t-b" style="fill:var(--warm)">sin analítica, sin aviso</text>
+<text x="574" y="184" class="t t-s">y nada avisa</text>
+<path d="M560 140H524" class="ln" style="stroke:var(--warm);stroke-dasharray:4 4"/>
+<rect x="560" y="224" width="280" height="150" rx="8" class="caja" style="stroke-dasharray:4 4"/>
+<text x="574" y="248" class="t t-s t-b">La condición de los includes</text>
+<text x="574" y="272" class="t t-s">solo escriben si</text>
+<text x="574" y="292" class="t t-s t-mono">jekyll.environment == </text>
+<text x="574" y="310" class="t t-s t-mono">"production"</text>
+<text x="574" y="332" class="t t-s">y hay site.gtm_id</text>
+<text x="574" y="356" class="t t-s t-m">en localhost no cuenta visitas</text>
+</svg></div><figcaption><b>La analítica en el layout base.</b> Una pila de tres capas. Arriba, tres páginas (<code>index.md</code>, <code>proyectos.html</code>, un artículo) que usan un layout y por eso reciben todo lo de abajo. En medio, el layout base con sus piezas en orden: <code>{% seo %}</code>, <code>{% feed_meta %}</code>, <code>analitica-head.html</code> en el <code>&lt;head&gt;</code>, <code>analitica-body.html</code> justo después de <code>&lt;body&gt;</code>. Abajo, <code>_config.yml</code> con <code>gtm_id</code>. A un costado, una página «suelta» con su propio <code>&lt;html&gt;</code> que no pasa por el layout: queda sin analítica, marcada en rojo. Una condición dice «solo si <code>jekyll.environment</code> es <code>production</code> y hay <code>gtm_id</code>».</figcaption></figure><div class="lab" id="10-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Busca la página que no tiene analítica: el layout base contra una página suelta</h3></div><p class="hint">Un sitio de cinco páginas, con el layout base y los includes de analítica. Cambia el modo de construcción (desarrollo o producción), pasa una página de «usa el layout» a «tiene su propio HTML» y busca, como lo haría <code>grep</code>, las páginas sin el gestor de etiquetas. Verás por qué una página olvidada no avisa y por qué el layout lo evita. El laboratorio simula la construcción con las reglas de <code>cap10_dominio</code> y de <code>cap12_sitio_desordenado</code>.</p><style>
+[id="10-lab-2"] .j10b-ctls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px 16px;align-items:end}
+[id="10-lab-2"] .j10b-tblw{overflow-x:auto;margin-top:12px}
+[id="10-lab-2"] .j10b-tbl{width:100%;border-collapse:collapse;font:500 .8rem var(--f-body)}
+[id="10-lab-2"] .j10b-tbl th{font:700 .68rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}
+[id="10-lab-2"] .j10b-tbl td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+[id="10-lab-2"] .j10b-tbl code{font:500 .72rem var(--f-mono);overflow-wrap:anywhere}
+[id="10-lab-2"] .j10b-tbl select{font:500 .78rem var(--f-body);padding:3px 4px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);max-width:100%}
+[id="10-lab-2"] .j10b-si{color:var(--good);font-weight:700;white-space:nowrap}
+[id="10-lab-2"] .j10b-no{color:var(--warm);font-weight:700;white-space:nowrap}
+[id="10-lab-2"] .j10b-mid{color:var(--warm);white-space:nowrap}
+[id="10-lab-2"] .j10b-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;margin-top:12px;align-items:start}
+[id="10-lab-2"] .j10b-code{margin:0;padding:10px 12px;background:var(--paper);border:1px solid var(--line);border-radius:8px;font:500 .72rem/1.55 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere;min-height:6em}
+[id="10-lab-2"] .j10b-code .no{color:var(--warm);font-weight:700}
+[id="10-lab-2"] .j10b-code .si{color:var(--good)}
+[id="10-lab-2"] .j10b-tit{font:700 .7rem var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+[id="10-lab-2"] .readout.texto{display:block;line-height:1.55}
+</style>
+<p class="hint">Simulado con las reglas de <code>cap10_dominio</code> y de <code>cap12_sitio_desordenado</code>: los includes de analítica solo escriben si se construye con <code>JEKYLL_ENV=production</code> y hay <code>gtm_id</code> (aquí, el marcador <code>GTM-XXXXXXX</code>). Una página que usa un layout hereda lo que ponga <code>base.html</code>; una con su propio HTML solo lleva lo que se escribió en ella.</p>
+<div class="j10b-ctls">
+  <div>
+    <p class="j10b-tit">Cómo construyes</p>
+    <div class="btns" id="j10b-env" role="group" aria-label="Modo de construcción">
+      <button type="button" data-v="development" aria-pressed="false">Desarrollo (jekyll serve)</button>
+      <button type="button" data-v="production" aria-pressed="true">Producción (JEKYLL_ENV=production)</button>
+    </div>
+  </div>
+  <div>
+    <p class="j10b-tit">El layout base</p>
+    <div class="btns" id="j10b-base" role="group" aria-label="Includes en el layout base">
+      <button type="button" data-v="si" aria-pressed="true">Llama a los dos includes</button>
+      <button type="button" data-v="no" aria-pressed="false">Sin los includes</button>
+    </div>
+  </div>
+  <div>
+    <p class="j10b-tit">Cargar un sitio</p>
+    <div class="btns" id="j10b-sitio" role="group" aria-label="Sitio de ejemplo">
+      <button type="button" data-v="c10" aria-pressed="false">cap10_dominio (todo con layout)</button>
+      <button type="button" data-v="c12" aria-pressed="true">cap12_sitio_desordenado</button>
+    </div>
+  </div>
+</div>
+<div class="j10b-tblw"><table class="j10b-tbl" id="j10b-tbl"><thead><tr><th>Archivo fuente</th><th>Cómo se escribe</th><th>Script (head)</th><th>noscript (body)</th></tr></thead><tbody></tbody></table></div>
+<div class="btns" style="margin-top:10px"><button type="button" id="j10b-buscar" class="primary">Buscar las páginas sin analítica (grep -L)</button></div>
+<div class="j10b-grid">
+  <div><p class="j10b-tit">Terminal</p><pre class="j10b-code" id="j10b-term"></pre></div>
+  <div><p class="j10b-tit">Cabecera de la página elegida</p><pre class="j10b-code" id="j10b-head"></pre></div>
+</div>
+<div class="readout texto" id="j10b-out" aria-live="polite"></div></div></section>
+<section><h2>Privacidad y aviso de cookies</h2><div class="prose"><p>Medir visitas es tratar datos de otras personas, y por eso conviene decirlo. El ejemplo hace dos cosas, ambas pequeñas.</p><p>Una es el include <code>_includes/aviso-cookies.html</code>, que escribe un aviso breve <b>solo cuando la analítica está activa</b> (con la misma condición: producción y <code>gtm_id</code>), y se llama desde el layout base, al final:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">{%- if jekyll.environment == "production" and site.gtm_id -%}</span>
+<span class="ln">&lt;aside class="aviso-cookies" aria-label="Aviso de privacidad"&gt;</span>
+<span class="ln">  &lt;p&gt;Este sitio mide las visitas de forma anónima con un gestor de etiquetas. Lee la &lt;a href="{{ '/privacidad/' | relative_url }}"&gt;política de privacidad&lt;/a&gt;.&lt;/p&gt;</span>
+<span class="ln">&lt;/aside&gt;</span>
+<span class="ln">{%- endif -%}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>La otra es la página <code>privacidad.md</code>, escrita en lenguaje llano, con cuatro apartados: qué se mide, qué hace el formulario de contacto, cómo evitar que te midan y cómo escribir con dudas. El pie de todas las páginas enlaza a ella.</p><p>Hay que ser claros con lo que esto es. <b>Es un aviso, no una autorización.</b> Informa que hay medición, pero no le pide permiso a nadie ni deja rechazarla. Para un portafolio personal con estadísticas agregadas puede bastar en algunos países, y no en otros: las leyes de protección de datos cambian (el Reglamento General de Protección de Datos, RGPD, en la Unión Europea; la Ley 1581 de 2012 en Colombia; otras en otros países), y varias exigen el consentimiento previo antes de cargar herramientas de medición. Si tu sitio recibe visitas de un lugar que lo exige, necesitas un banner de consentimiento real, que se configura en el propio gestor de etiquetas. Este curso no da asesoría legal: te deja el lugar donde va el aviso y el hábito de escribirlo.</p></div><div class="ml"><b>En la práctica</b><p><b>El hueco que nadie ve.</b> Imagina un sitio de cuarenta páginas, todas con el mismo layout, y una, la de «Talleres», escrita tiempo atrás con su propio <code>&lt;html&gt;</code>. Las estadísticas dirían que «nadie» visita los talleres, justo lo que se quiere vender, y la explicación sería otra: la página sí recibe visitas, pero no mide. Nada falla, nada avisa. Se encuentra con la búsqueda de esta sección: construir para producción y listar los archivos de <code>_site</code> sin el script del gestor de etiquetas. Los equipos que mantienen sitios estáticos corren esa búsqueda (o una revisión automática como la del capítulo siguiente) antes de publicar, porque lo que toda página debe llevar no puede depender del cuidado de nadie.</p></div></section>
+<section><h2>Lo que te llevas</h2><div class="prose"><p><b>Lo que toda página debe llevar va en el layout base, no en cada página.</b> Un dominio propio se conecta con cuatro registros <code>A</code> (y cuatro <code>AAAA</code>) para el dominio desnudo y un <code>CNAME</code> a <code>&lt;usuario&gt;.github.io</code> para <code>www</code>; con Actions, el dominio se configura en los ajustes (el archivo <code>CNAME</code> solo cuenta al publicar desde una rama), y HTTPS llega solo con Let's Encrypt cuando marcas «Enforce HTTPS». <code>jekyll-seo-tag</code> escribe las etiquetas para buscadores y redes desde el front matter con un <code>{% seo %}</code>; <code>jekyll-sitemap</code> escribe <code>sitemap.xml</code> y <code>robots.txt</code>; <code>jekyll-feed</code> escribe <code>feed.xml</code>. Los tres se activan en <code>plugins:</code> y dependen de <code>url</code>. La analítica es un par de includes llamados desde el layout base, que solo se escriben en producción y con un <code>gtm_id</code>; una página con su propio <code>&lt;html&gt;</code> la pierde sin avisar, y se encuentra con una búsqueda. Y el aviso de privacidad informa, pero no es un consentimiento. En el capítulo siguiente, una máquina que revisa todo esto antes de publicar.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué registros DNS hacen falta para que <code>rocioandrade.example</code> y <code>www.rocioandrade.example</code> lleguen a GitHub Pages?</summary><p>Cuatro registros <code>A</code> (y, si quieres IPv6, cuatro <code>AAAA</code>) para <code>rocioandrade.example</code>, con las direcciones de GitHub, y un registro <code>CNAME</code> de <code>www</code> hacia <code>rocio-andrade-ejemplo.github.io</code>, sin el nombre del repositorio.</p></details><details><summary>Publicas con GitHub Actions y quieres usar tu dominio. ¿Alcanza con crear el archivo <code>CNAME</code>?</summary><p>No: con Actions, GitHub ignora el archivo <code>CNAME</code>. El dominio se escribe en Settings → Pages → «Custom domain» (o con la API).</p></details><details><summary>¿Por qué <code>_config.yml</code> lleva <code>url: "https://rocioandrade.example"</code> y no la dirección de github.io?</summary><p>Porque <code>jekyll-seo-tag</code>, <code>jekyll-sitemap</code> y <code>jekyll-feed</code> usan <code>url</code> para armar direcciones completas, y deben apuntar al dominio por el que se visita el sitio.</p></details><details><summary>Pusiste <code>jekyll-sitemap</code> en el <code>Gemfile</code> pero no en <code>plugins:</code> de <code>_config.yml</code>. ¿Se genera el mapa?</summary><p>No: los complementos se activan en <code>plugins:</code>; el <code>Gemfile</code> solo los instala.</p></details><details><summary>¿Por qué el include de analítica pregunta por <code>jekyll.environment</code>?</summary><p>Para que solo se escriba al construir para producción (<code>JEKYLL_ENV=production</code>): así tus pruebas en <code>localhost</code> no cuentan como visitas.</p></details><details><summary>Una página no sale en las estadísticas. ¿Qué puede ser y cómo lo compruebas?</summary><p>Probablemente tiene su propio <code>&lt;html&gt;</code> y no usa el layout base. Se comprueba construyendo para producción y buscando los archivos de <code>_site</code> que no contienen el script del gestor de etiquetas (<code>grep -rL</code> o su equivalente).</p></details><details><summary>Tu sitio con <code>https://</code> carga una imagen por <code>http://</code>. ¿Qué pasa y por qué?</summary><p>Es «contenido mixto» (<i>mixed content</i>): la página es segura pero un recurso no lo es, y el navegador lo bloquea. Por eso las rutas del sitio son relativas o <code>https</code>.</p></details><details><summary>¿Qué diferencia hay entre RSS y Atom, y para qué sirve un lector de noticias?</summary><p>Son dos formatos de fuente de novedades; <code>jekyll-feed</code> genera Atom y los lectores lo entienden igual. El lector (<i>feed reader</i>) consulta ese archivo y avisa a quien se suscribió cuando hay un artículo nuevo.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es un <b>registro <code>TXT</code></b> y cómo lo usa GitHub para verificar que un dominio es tuyo?<small>Pista: busca «verifying your custom domain for GitHub Pages».</small></li><li>¿Por qué un registro <code>CNAME</code> no puede convivir con otros registros en el dominio desnudo, y cómo resuelven eso los <code>ALIAS</code>?<small>Pista: busca «CNAME at the apex» y «ALIAS record».</small></li><li>¿Qué es <b>Let's Encrypt</b>, qué es el protocolo <b>ACME</b> y por qué sus certificados duran solo unos meses?<small>Pista: busca «How It Works» en el sitio de Let's Encrypt.</small></li><li>¿Qué es una <b>cadena de confianza</b> de certificados (certificado raíz, intermedio y del sitio) y por qué tu navegador confía en uno emitido por Let's Encrypt?<small>Pista: busca «Let's Encrypt chain of trust» y «root certificate store».</small></li><li>¿Qué es el <b>modo de consentimiento</b> (<i>Consent Mode</i>) de Google y cuándo hace falta un banner de consentimiento?<small>Pista: busca «Google Tag Manager consent mode».</small></li><li>¿Quién administra la raíz del DNS, cómo se decide qué terminaciones existen (<code>.com</code>, <code>.co</code>) y qué otros nombres se reservan para pruebas, además de <code>.example</code>?<small>Pista: busca «IANA root zone database» y «<a href="https://www.rfc-editor.org/rfc/rfc6761" target="_blank" rel="noopener">RFC 6761</a>».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://docs.github.com/es/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site" target="_blank" rel="noopener">Administrar un dominio personalizado para tu sitio de GitHub Pages <small>los registros DNS, el archivo <code>CNAME</code> y los pasos, en español</small></a><a class="vid" href="https://docs.github.com/es/pages/configuring-a-custom-domain-for-your-github-pages-site/verifying-your-custom-domain-for-github-pages" target="_blank" rel="noopener">Verificar tu dominio personalizado para GitHub Pages <small>cómo evitar que otra persona use tu dominio, en español</small></a><a class="vid" href="https://github.com/jekyll/jekyll-seo-tag/blob/master/docs/usage.md" target="_blank" rel="noopener">jekyll-seo-tag: uso <small>qué campos lee el complemento, en inglés</small></a><a class="vid" href="https://github.com/jekyll/jekyll-sitemap" target="_blank" rel="noopener">jekyll-sitemap <small>el complemento del mapa del sitio, con sus exclusiones, en inglés</small></a><a class="vid" href="https://github.com/jekyll/jekyll-feed" target="_blank" rel="noopener">jekyll-feed <small>el complemento de la fuente de novedades, en inglés</small></a><a class="vid" href="https://developers.google.com/tag-platform/tag-manager/web" target="_blank" rel="noopener">Google Tag Manager: instalar en un sitio web <small>el fragmento de código en dos partes, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="10-lab-1"]');
+  if(!raiz)return;
+  const $=s=>raiz.querySelector(s);
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const SITIO={title:'Rocío Andrade',desc:'Ilustradora y diseñadora gráfica en Medellín. Libros infantiles, carteles e identidades de marca.',url:'https://rocioandrade.example'};
+  const EJ={
+    portada:{tipo:'pagina',t:'Rocío Andrade',d:'Ilustro libros infantiles, carteles e identidades de marca. Mira mi experiencia, mis proyectos y escríbeme para tu próximo encargo.',i:'/assets/img/compartir.jpg'},
+    articulo:{tipo:'articulo',t:'Cómo ilustré Cuentos del río',d:'El proceso de doce ilustraciones a doble página: del boceto a la acuarela final.',i:'/assets/img/cuentos-del-rio-600.webp'},
+    sindesc:{tipo:'pagina',t:'Contacto',d:'',i:'/assets/img/compartir.jpg'},
+    sinimg:{tipo:'articulo',t:'Bocetos para Mercado de flores',d:'Tres ideas descartadas y una elegida: cómo salió el cartel del mercado de flores.',i:''},
+    largo:{tipo:'articulo',t:'Cómo ilustré Cuentos del río, un libro infantil de doce ilustraciones a doble página, paso a paso',d:'Este artículo cuenta, con todo detalle y desde el primer boceto hasta la acuarela definitiva, cómo fue el proceso de ilustrar doce dobles páginas para un libro infantil sobre un río, con las pruebas de color, los errores y lo que haría distinto hoy.',i:'/assets/img/cuentos-del-rio-600.webp'}
+  };
+  function pintar(){
+    const tipo=$('#j10a-tipo').value,t=$('#j10a-t').value.trim(),d=$('#j10a-d').value.trim(),img=$('#j10a-i').value;
+    const art=tipo==='articulo';
+    const ruta=art?'/blog/2025/como-ilustre-cuentos-del-rio/':'/';
+    const home=!t||t===SITIO.title;
+    const titulo=home?SITIO.title+' | '+SITIO.desc:t+' | '+SITIO.title;
+    const ogt=t||SITIO.title;
+    const desc=d||SITIO.desc;
+    const abs=img?SITIO.url+img:null;
+    const card=img?'summary_large_image':'summary';
+    const ldt=art?'BlogPosting':(ruta==='/'&&home?'WebSite':'WebPage');
+    const L=[];
+    L.push('&lt;title&gt;'+esc(titulo)+'&lt;/title&gt;');
+    L.push('&lt;meta property="og:title" content="'+esc(ogt)+'" /&gt;');
+    L.push('&lt;meta name="description" content="'+esc(desc)+'" /&gt;'+(d?'':'  <span class="ausente">← la del sitio</span>'));
+    L.push('&lt;link rel="canonical" href="'+SITIO.url+ruta+'" /&gt;');
+    L.push('&lt;meta property="og:site_name" content="Rocío Andrade" /&gt;');
+    L.push(img?'&lt;meta property="og:image" content="'+esc(abs)+'" /&gt;':'<span class="ausente">(sin og:image: no hay imagen para compartir)</span>');
+    L.push('&lt;meta property="og:type" content="'+(art?'article':'website')+'" /&gt;');
+    L.push('&lt;meta name="twitter:card" content="'+card+'" /&gt;');
+    L.push('&lt;script type="application/ld+json"&gt;{"@type":"'+ldt+'", …}&lt;/script&gt;');
+    $('#j10a-meta').innerHTML=L.join('\n');
+    const ch=$('#j10a-chat');
+    ch.className='j10a-chat'+(card==='summary'?' j10a-peq':'');
+    const imgH=img?'<div class="j10a-img">'+esc(img.split('/').pop())+'</div>':'';
+    ch.innerHTML=(card==='summary'?'':imgH)+(card==='summary'&&img?imgH:'')+'<div class="j10a-txt"><div class="j10a-dom">rocioandrade.example</div><div class="j10a-ct">'+esc(ogt)+'</div><div class="j10a-cd">'+esc(desc)+'</div></div>';
+    if(!img)ch.className='j10a-chat';
+    const av=[];
+    if(!d)av.push('<b>Sin <code>description</code>:</b> la página usa la del sitio, y todas las páginas sin descripción quedarán con la misma frase. Escribe una propia.');
+    if(desc.length>160)av.push('<b>La descripción tiene '+desc.length+' caracteres.</b> Los buscadores suelen mostrar unos 150 a 160; el resto se corta (el corte real varía).');
+    if(titulo.length>60)av.push('<b>El título de la pestaña tiene '+titulo.length+' caracteres</b> («'+esc(titulo)+'»): un buscador lo cortará con «…».');
+    if(!img)av.push('<b>Sin <code>image</code>:</b> no se escribe <code>og:image</code> y <code>twitter:card</code> pasa a <code>summary</code>. El enlace se comparte como texto, sin imagen. Pon una por página o una por omisión en <code>defaults</code>.');
+    if(home&&!art&&t&&t===SITIO.title)av.push('El título de la página es igual al del sitio, así que el <code>&lt;title&gt;</code> sale como «sitio | descripción del sitio».');
+    if(!av.length)av.push('<b>Todo en orden:</b> título corto con el nombre del sitio, descripción propia y una imagen. Así la ve quien comparta el enlace.');
+    $('#j10a-out').innerHTML=av.join('<br>');
+  }
+  function cargar(k){
+    const e=EJ[k];$('#j10a-tipo').value=e.tipo;$('#j10a-t').value=e.t;$('#j10a-d').value=e.d;$('#j10a-i').value=e.i;
+    raiz.querySelectorAll('#j10a-ej button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===k)));
+    pintar();
+  }
+  $('#j10a-ej').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)cargar(b.dataset.v);});
+  ['#j10a-tipo','#j10a-t','#j10a-d','#j10a-i'].forEach(s=>{$(s).addEventListener('input',()=>{raiz.querySelectorAll('#j10a-ej button').forEach(b=>b.setAttribute('aria-pressed','false'));pintar();});});
+  cargar('portada');
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="10-lab-2"]');
+  if(!raiz)return;
+  const $=s=>raiz.querySelector(s);
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const PAG=[
+    {f:'index',src:'index',out:'_site/index.html',lay:'pagina'},
+    {f:'proyectos',src:'proyectos.html',out:'_site/proyectos/index.html',lay:'pagina'},
+    {f:'contacto',src:'contacto.md',out:'_site/contacto/index.html',lay:'pagina'},
+    {f:'articulo',src:'_posts/2025-03-14-como-ilustre-cuentos-del-rio.md',out:'_site/blog/2025/como-ilustre-cuentos-del-rio/index.html',lay:'articulo'},
+    {f:'taller',src:'_talleres/acuarela-para-principiantes.md',out:'_site/talleres/acuarela-para-principiantes/index.html',lay:'taller'}
+  ];
+  PAG[0].src='index.md';PAG[2].src='contacto.md';
+  const ESTADOS=[['layout','Usa el layout base'],['propio-con','HTML propio, con el include del head'],['propio-sin','HTML propio, sin el include']];
+  let estado={},env='production',baseSi=true,elegida=2,buscado=false;
+  function sitio(k){
+    estado=k==='c12'?{index:'propio-con',proyectos:'propio-con',contacto:'propio-sin',articulo:'layout',taller:'layout'}:{index:'layout',proyectos:'layout',contacto:'layout',articulo:'layout',taller:'layout'};
+    PAG[0].src=k==='c12'?'index.html':'index.md';PAG[1].src='proyectos.html';PAG[2].src=k==='c12'?'contacto.html':'contacto.md';
+    elegida=k==='c12'?2:0;
+  }
+  const activo=()=>env==='production';
+  function tiene(p){
+    const e=estado[p.f];
+    if(e==='layout')return {head:activo()&&baseSi,body:activo()&&baseSi};
+    if(e==='propio-con')return {head:activo(),body:false};
+    return {head:false,body:false};
+  }
+  function pintar(){
+    const tb=$('#j10b-tbl tbody');tb.innerHTML='';
+    PAG.forEach((p,i)=>{
+      const t=tiene(p);
+      const tr=document.createElement('tr');
+      const sel='<select data-i="'+i+'" aria-label="Cómo se escribe '+esc(p.src)+'">'+ESTADOS.map(x=>'<option value="'+x[0]+'"'+(estado[p.f]===x[0]?' selected':'')+'>'+x[1]+'</option>').join('')+'</select>';
+      tr.innerHTML='<td><code>'+esc(p.src)+'</code></td><td>'+sel+'</td><td class="'+(t.head?'j10b-si':'j10b-no')+'">'+(t.head?'✓ sí':'✕ no')+'</td><td class="'+(t.body?'j10b-si':'j10b-no')+'">'+(t.body?'✓ sí':'✕ no')+'</td>';
+      tr.addEventListener('click',()=>{elegida=i;pintar();});
+      tb.appendChild(tr);
+    });
+    tb.querySelectorAll('select').forEach(s=>s.addEventListener('change',()=>{estado[PAG[+s.dataset.i].f]=s.value;elegida=+s.dataset.i;pintar();}));
+    // cabecera
+    const p=PAG[elegida],e=estado[p.f],t=tiene(p);
+    let h='';
+    if(e==='layout'){
+      h+='&lt;head&gt;\n  &lt;meta charset="utf-8"&gt;\n  {% seo %}\n  {% feed_meta %}\n  '+(baseSi?(t.head?'<span class="si">&lt;script&gt;(function(w,d,s,l,i){…})(window,document,\'script\',\'dataLayer\',\'GTM-XXXXXXX\');&lt;/script&gt;</span>':'<span class="no">(el include no escribe nada: no es producción)</span>'):'<span class="no">(el layout base no llama a analitica-head.html)</span>')+'\n&lt;/head&gt;';
+    }else{
+      h+='&lt;!doctype html&gt;\n&lt;html lang="es"&gt;\n&lt;head&gt;\n  &lt;meta charset="utf-8"&gt;\n  &lt;title&gt;…&lt;/title&gt;\n  '+(e==='propio-con'?(t.head?'<span class="si">&lt;script&gt;(function(w,d,s,l,i){…})(…,\'GTM-XXXXXXX\');&lt;/script&gt;</span>':'<span class="no">{% include analitica-head.html %}  → vacío: no es producción</span>'):'<span class="no">(no hay {% include analitica-head.html %})</span>')+'\n&lt;/head&gt;';
+    }
+    $('#j10b-head').innerHTML='<b>'+esc(p.src)+'</b>\n'+h;
+    // terminal
+    if(!buscado){$('#j10b-term').textContent='Pulsa «Buscar» para listar los archivos de _site sin el script.';}
+    else{
+      const sin=PAG.filter(x=>!tiene(x).head).map(x=>x.out);
+      let s='$ grep -rL "googletagmanager.com/gtm.js" _site --include=*.html\n';
+      s+=sin.length?sin.join('\n'):'(ninguno: todas las páginas llevan el script)';
+      $('#j10b-term').textContent=s;
+    }
+    // lectura
+    const sinH=PAG.filter(x=>!tiene(x).head),sinB=PAG.filter(x=>tiene(x).head&&!tiene(x).body);
+    let m='';
+    if(!activo())m='<b>En desarrollo ninguna página lleva el script, y está bien:</b> así tus pruebas no cuentan como visitas. Para buscar páginas olvidadas hay que construir para producción.';
+    else if(!baseSi)m='<b>Sin los includes en el layout base, ninguna página lo lleva.</b> Con el layout se agrega en un solo lugar; sin él habría que acordarse en cada archivo.';
+    else if(!sinH.length&&!sinB.length)m='<b>Las 5 páginas llevan la analítica completa.</b> Heredan del layout base y nadie tuvo que acordarse de nada.';
+    else{
+      m='<b>'+sinH.length+' página'+(sinH.length===1?'':'s')+' sin el script'+(sinB.length?' y '+sinB.length+' con el script pero sin la etiqueta noscript':'')+'.</b> ';
+      m+=sinH.length?'Se ven normales en el navegador, nada falla y no hay error: solo faltan sus visitas en los informes. ':'';
+      m+='La solución es la misma: pasar la página al layout (<code>layout: pagina</code>) y quitar su <code>&lt;html&gt;</code> propio, para que lo reciba sin recordarlo.';
+    }
+    $('#j10b-out').innerHTML=m;
+  }
+  $('#j10b-env').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;env=b.dataset.v;raiz.querySelectorAll('#j10b-env button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));pintar();});
+  $('#j10b-base').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;baseSi=b.dataset.v==='si';raiz.querySelectorAll('#j10b-base button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));pintar();});
+  $('#j10b-sitio').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;sitio(b.dataset.v);buscado=false;raiz.querySelectorAll('#j10b-sitio button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));pintar();});
+  $('#j10b-buscar').addEventListener('click',()=>{buscado=true;pintar();});
+  // el estado inicial refleja los botones con aria-pressed
+  env='production';
+  sitio('c12');
+  pintar();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Contenido · Sitios con Jekyll y GitHub Pages · Sitios con Jekyll y GitHub Pages</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Cómo se hace un sitio estático con Jekyll, cómo se publica gratis en GitHub Pages y qué pedirle a un asistente de IA para que genere páginas con una estructura que se pueda mantener.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="contenido-y-markdown">
+<header class="topbar"><a class="brand" href="index.html">Sitios con <b>Jekyll</b></a><span class="eyebrow">Curso visual e interactivo · Desarrollo de software</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 06 DE 16</span><h1>Contenido: páginas, artículos y Markdown</h1><p class="lede">Los layouts ya envuelven el contenido; ahora hay que escribirlo. Este capítulo enseña a redactar páginas y artículos en Markdown, sin una sola etiqueta de presentación, y a dejar que Jekyll ponga la fecha, la dirección y la lista. Verás el nombre de archivo con fecha de un artículo, cómo se arma su dirección (y qué enlaces se rompen si la cambias), los borradores, las categorías y las etiquetas, los extractos, la paginación del blog y cómo poner imágenes dentro de un texto.</p><p class="descargas"><a href="06-contenido-y-markdown.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><div class="prose"><p>Rocío quiere un blog donde contar cómo hace cada proyecto. Con HTML a mano, cada artículo sería un archivo con todo el marco repetido y una lista de artículos que habría que actualizar a mano. Con lo que ya sabes, un artículo es un archivo corto: una ficha con el título, un texto y nada más. El menú, la fecha, las etiquetas y la lista los pone Jekyll.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en un cuaderno de apuntes con un archivador. Tú solo escribes el texto de cada nota a mano, con la fecha en la esquina, y la guardas en el cajón. La secretaria (Jekyll) las pasa en limpio con el membrete de la casa, las ordena de la más nueva a la más vieja, arma el índice y pone el número de página. Tú no vuelves a pensar en el membrete.</p></div><div class="prose"><p>La carpeta de este capítulo es <code>cap06_contenido/</code>. Respecto de <code>cap05_layouts_e_includes/</code>, agrega <code>_posts/</code> con tres artículos, <code>_drafts/</code> con un borrador, <code>blog/index.html</code> con la lista paginada, direcciones limpias (<code>/proyectos/</code>, <code>/contacto/</code>) y la gema (<i>gem</i>, paquete de Ruby) <code>jekyll-paginate</code>. También cambia <code>_includes/cabecera.html</code>: sus enlaces usan las rutas limpias y aparece un enlace nuevo, «Blog», que se marca como página actual con <code>page.url contains '/blog/'</code> (así queda marcado también en cada artículo).</p></div></section>
+<section><h2>Markdown con kramdown: lo básico y sus extensiones</h2><div class="prose"><p><b>Markdown</b> (<i>Markdown</i>, lenguaje de marcado ligero) es una forma de escribir texto con estructura usando signos que se leen bien aun sin convertir: <code>#</code> para un título, <code>*</code> para énfasis, <code>-</code> para una lista. Jekyll lo convierte a HTML con <b>kramdown</b> (<i>kramdown</i>, el conversor de Markdown de Jekyll, escrito en Ruby), y por defecto lo hace en modo <b>GFM</b> (<i>GitHub Flavored Markdown</i>, la variante que usa GitHub). Lo comprobé en el código de Jekyll 4.4.1: <code>input: GFM</code> es su valor por defecto.</p><p>Lo básico, con lo que sale en HTML:</p><div class="tbl"><table><thead><tr><th>Escribes</th><th>Sale</th></tr></thead><tbody><tr><td><code># Mi título</code></td><td><code>&lt;h1 id="mi-título"&gt;Mi título&lt;/h1&gt;</code></td></tr><tr><td><code>## Una sección</code></td><td><code>&lt;h2 id="una-sección"&gt;Una sección&lt;/h2&gt;</code></td></tr><tr><td><code>*énfasis*</code> y <code>**negrita**</code></td><td><code>&lt;em&gt;énfasis&lt;/em&gt;</code> y <code>&lt;strong&gt;negrita&lt;/strong&gt;</code></td></tr><tr><td>una palabra entre acentos graves</td><td><code>&lt;code&gt;palabra&lt;/code&gt;</code></td></tr><tr><td><code>[texto](https://jekyllrb.com)</code></td><td><code>&lt;a href="https://jekyllrb.com"&gt;texto&lt;/a&gt;</code></td></tr><tr><td><code>![descripción](/ruta/imagen.webp)</code></td><td><code>&lt;img src="/ruta/imagen.webp" alt="descripción" /&gt;</code></td></tr><tr><td><code>- uno</code> (una línea por elemento)</td><td><code>&lt;ul&gt;&lt;li&gt;uno&lt;/li&gt;…&lt;/ul&gt;</code></td></tr><tr><td><code>1. primero</code></td><td><code>&lt;ol&gt;&lt;li&gt;primero&lt;/li&gt;…&lt;/ol&gt;</code></td></tr><tr><td><code>&gt; una cita</code></td><td><code>&lt;blockquote&gt;&lt;p&gt;una cita&lt;/p&gt;&lt;/blockquote&gt;</code></td></tr></tbody></table></div><p>Una <b>línea en blanco</b> separa los párrafos. Para que dos líneas queden juntas en el mismo párrafo, basta saltar de línea una sola vez: kramdown las une (<code>hard_wrap</code> está en <code>false</code>).</p><p>Cada título recibe un <code>id</code> automático, que sirve para enlazar a una sección: <code>## Cómo ilustré el río</code> queda como <code>&lt;h2 id="cómo-ilustré-el-río"&gt;</code>. Con GFM, las tildes se conservan; la regla de los <code>id</code> es la de GitHub, y por eso en el sitio puedes enlazar a <code>#cómo-ilustré-el-río</code>.</p><p>Kramdown también convierte las comillas rectas en tipográficas y los guiones dobles en rayas: <code>"hola"</code> sale como “hola”, <code>--</code> como una raya corta (–) y <code>...</code> como un solo signo de puntos suspensivos (…). Es lo que se llama <b>comillas inteligentes</b> (<i>smart quotes</i>).</p><p>Además de lo básico, kramdown trae extensiones que usarás de vez en cuando. Esto es lo que comprobé en esta máquina al convertir un texto de prueba:</p><div class="tbl"><table><thead><tr><th>Extensión</th><th>Escribes</th><th>Sale</th></tr></thead><tbody><tr><td>Tabla</td><td>una fila de títulos, una fila de guiones y las filas de datos, separadas por barras verticales</td><td><code>&lt;table&gt;</code> con <code>&lt;thead&gt;</code> y <code>&lt;tbody&gt;</code></td></tr><tr><td>Código con color</td><td>tres acentos graves y <code>ruby</code></td><td><code>&lt;div class="language-ruby highlighter-rouge"&gt;…</code></td></tr><tr><td>Tachado</td><td><code>~~tachado~~</code></td><td><code>&lt;del&gt;tachado&lt;/del&gt;</code></td></tr><tr><td>Clase o <code>id</code></td><td><code>{: .destacado #mi-id}</code> en la línea de abajo</td><td>el párrafo recibe <code>class="destacado" id="mi-id"</code></td></tr><tr><td>Nota al pie</td><td><code>texto[^1]</code> y <code>[^1]: la nota</code></td><td>un número que enlaza a la nota</td></tr><tr><td>Lista de definiciones</td><td><code>Término</code> y debajo <code>: definición</code></td><td><code>&lt;dl&gt;&lt;dt&gt;…&lt;/dt&gt;&lt;dd&gt;…&lt;/dd&gt;&lt;/dl&gt;</code></td></tr><tr><td>Markdown dentro de HTML</td><td><code>&lt;div markdown="1"&gt;</code></td><td>el contenido del <code>div</code> se convierte</td></tr></tbody></table></div><p>Dos cosas que <b>no</b> hace, y que sorprenden:</p><ul><li><b>No vuelve enlace una dirección suelta.</b> <code>https://example.com</code> queda como texto; hay que escribir <code>&lt;https://example.com&gt;</code> o <code>[texto](https://example.com)</code>.</li><li><b>No procesa Markdown dentro de un bloque HTML</b>, salvo que le agregues <code>markdown="1"</code>. Si escribes <code>&lt;div class="aviso"&gt;**hola**&lt;/div&gt;</code>, los asteriscos salen tal cual.</li></ul></div><div class="lab" id="06-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Editor de Markdown con la vista de kramdown al lado</h3></div><p class="hint">Escribe Markdown a la izquierda y mira, a la derecha, la vista y el HTML que sale. Hay textos de ejemplo con lo básico, las extensiones y lo que kramdown no hace. Recuerda que es un <b>subconjunto</b> escrito para este curso, no kramdown: lo que no esté en las tablas de arriba puede salir distinto.</p><style>
+[id="06-lab-2"] .c06b-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;margin-top:10px;align-items:start}
+[id="06-lab-2"] .c06b-grid>div{min-width:0}
+[id="06-lab-2"] textarea.c06b-ed{width:100%;box-sizing:border-box;min-height:300px;resize:vertical;font:500 .8rem/1.5 var(--f-mono);padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);white-space:pre}
+[id="06-lab-2"] .c06b-rot{font:700 .7rem var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 4px;display:block}
+[id="06-lab-2"] iframe.c06b-vista{width:100%;height:250px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+[id="06-lab-2"] pre.c06b-html{margin:6px 0 0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);overflow:auto;max-height:220px;font:500 .72rem/1.5 var(--f-mono);white-space:pre}
+[id="06-lab-2"] .readout.texto{display:block;line-height:1.55}
+</style>
+<p class="hint">Un <b>subconjunto</b> de kramdown escrito en JavaScript para este curso: cubre los títulos con <code>id</code>, párrafos, énfasis, listas, citas, tablas, código, imágenes, enlaces, notas al pie, listas de definiciones, <code>{: .clase}</code>, <code>markdown="1"</code> y las comillas inteligentes. Lo que no esté aquí puede salir distinto en Jekyll. La vista corre en un marco sin scripts.</p>
+<div class="btns" id="c06b-ej" role="group" aria-label="Textos de ejemplo">
+  <button type="button" data-v="basico" aria-pressed="true">Lo básico</button>
+  <button type="button" data-v="ext" aria-pressed="false">Extensiones de kramdown</button>
+  <button type="button" data-v="no" aria-pressed="false">Lo que kramdown no hace</button>
+</div>
+<div class="c06b-grid">
+  <div>
+    <label class="c06b-rot" for="c06b-ed">Tu Markdown</label>
+    <textarea class="c06b-ed" id="c06b-ed" spellcheck="false"></textarea>
+  </div>
+  <div>
+    <span class="c06b-rot">La vista (lo que ve el lector)</span>
+    <iframe class="c06b-vista" id="c06b-vista" title="Vista del Markdown convertido" sandbox=""></iframe>
+    <span class="c06b-rot" style="margin-top:8px">El HTML que escribe Jekyll</span>
+    <pre class="c06b-html" id="c06b-html" tabindex="0"></pre>
+  </div>
+</div>
+<div class="readout texto" id="c06b-out" aria-live="polite"></div></div><div class="prose"><p>Una regla de estilo que sostiene todo el capítulo: <b>el Markdown no lleva presentación.</b> Un artículo con <code>&lt;font color="red"&gt;</code> o <code>&lt;div style="margin:20px"&gt;</code> adentro ata el contenido a un diseño. Si necesitas una clase, usa <code>{: .destacado}</code> y define la clase en tu hoja de estilos (capítulo 8). Si cambias el diseño, el contenido sigue igual.</p></div><figure class="fig fig-flujo" id="06-diagrama-1"><div class="lienzo"><svg viewBox="0 0 860 330" style="min-width:740px" role="img" aria-label="Del texto al HTML. De izquierda a derecha, cuatro pasos para un artículo. Uno: el archivo md con su ficha y su texto. Dos: Jekyll lee la ficha y deja el texto en content. Tres: Liquid resuelve las llaves del texto, por ejemplo relative_url. Cuatro: kramdown convierte el Markdown a HTML. Después el layout articulo envuelve ese HTML y el layout base hace lo mismo. Debajo de cada paso, un ejemplo de cómo se ve el texto en ese momento. Una nota marca el orden: Liquid va antes que Markdown.">
+<defs>
+<marker id="f06d1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<rect x="10" y="14" width="190" height="40" rx="8" class="caja"/>
+<text x="105" y="39" class="t t-b" text-anchor="middle">1 · El archivo .md</text>
+<rect x="226" y="14" width="190" height="40" rx="8" class="c-fis"/>
+<text x="321" y="39" class="t t-b" text-anchor="middle">2 · Jekyll lee</text>
+<rect x="442" y="14" width="190" height="40" rx="8" class="c-tra"/>
+<text x="537" y="39" class="t t-b" text-anchor="middle">3 · Liquid</text>
+<rect x="658" y="14" width="190" height="40" rx="8" class="c-apl"/>
+<text x="753" y="39" class="t t-b" text-anchor="middle">4 · kramdown</text>
+<path d="M200 34H222M416 34H438M632 34H654" class="ln" marker-end="url(#f06d1-a)"/>
+<rect x="10" y="70" width="190" height="130" rx="6" class="caja"/>
+<text x="20" y="90" class="t t-s t-mono">---</text>
+<text x="20" y="106" class="t t-s t-mono">title: "Cómo ilustré…"</text>
+<text x="20" y="122" class="t t-s t-mono">---</text>
+<text x="20" y="144" class="t t-s t-mono">Empezó con una</text>
+<text x="20" y="160" class="t t-s t-mono">**pregunta** sencilla.</text>
+<text x="20" y="182" class="t t-s t-mono">![Portada]({{ … }})</text>
+<rect x="226" y="70" width="190" height="130" rx="6" class="caja"/>
+<text x="236" y="90" class="t t-s t-b">page.title</text>
+<text x="236" y="106" class="t t-s t-m">«Cómo ilustré…»</text>
+<text x="236" y="132" class="t t-s t-b">content</text>
+<text x="236" y="148" class="t t-s t-mono">Empezó con una</text>
+<text x="236" y="164" class="t t-s t-mono">**pregunta** sencilla.</text>
+<text x="236" y="186" class="t t-s t-mono">![Portada]({{ … }})</text>
+<rect x="442" y="70" width="190" height="130" rx="6" class="caja"/>
+<text x="452" y="90" class="t t-s t-m">las llaves se resuelven:</text>
+<text x="452" y="112" class="t t-s t-mono">Empezó con una</text>
+<text x="452" y="128" class="t t-s t-mono">**pregunta** sencilla.</text>
+<text x="452" y="150" class="t t-s t-mono">![Portada](/assets/img/</text>
+<text x="452" y="166" class="t t-s t-mono">cuentos-del-rio-600.webp)</text>
+<text x="452" y="188" class="t t-s t-m">sigue siendo Markdown</text>
+<rect x="658" y="70" width="190" height="130" rx="6" class="caja"/>
+<text x="668" y="90" class="t t-s t-m">ahora es HTML:</text>
+<text x="668" y="112" class="t t-s t-mono">&lt;p&gt;Empezó con una</text>
+<text x="668" y="128" class="t t-s t-mono">&lt;strong&gt;pregunta&lt;/strong&gt;</text>
+<text x="668" y="144" class="t t-s t-mono">sencilla.&lt;/p&gt;</text>
+<text x="668" y="166" class="t t-s t-mono">&lt;p&gt;&lt;img src="/assets/</text>
+<text x="668" y="182" class="t t-s t-mono">img/…webp" alt="Portada"&gt;</text>
+<path d="M753 200V232" class="ln" marker-end="url(#f06d1-a)"/>
+<rect x="540" y="236" width="308" height="40" rx="8" class="c-enl"/>
+<text x="694" y="261" class="t t-b" text-anchor="middle">layout articulo → layout base</text>
+<text x="10" y="236" class="t t-s t-b">Liquid va antes que Markdown:</text>
+<text x="10" y="252" class="t t-s t-m">por eso puedes usar llaves en un texto</text>
+<text x="10" y="268" class="t t-s t-m">y por eso el Liquid que quieres mostrar,</text>
+<text x="10" y="284" class="t t-s t-m">sin ejecutarlo, va en un bloque de código.</text>
+<text x="540" y="304" class="t t-s t-m">cada layout escribe el resultado en su {{ content }}</text>
+</svg></div><figcaption><b>Del texto al HTML.</b> De izquierda a derecha, cuatro pasos para un artículo. Uno: el archivo <code>.md</code> con su ficha (front matter) y su texto. Dos: Jekyll lee la ficha y deja el texto en <code>content</code>. Tres: Liquid resuelve las llaves del texto, por ejemplo <code>{{ "/assets/img/x.webp" | relative_url }}</code>. Cuatro: kramdown convierte el Markdown a HTML. Después el layout <code>articulo</code> envuelve ese HTML y el layout <code>base</code> hace lo mismo. Debajo de cada paso, un ejemplo de cómo se ve el texto en ese momento. Una nota marca el orden: Liquid va antes que Markdown.</figcaption></figure><div class="prose"><p>Una consecuencia de ese orden, que ya viste en el <a href="03-estructura-de-un-sitio.html">capítulo 3</a>: primero se procesa Liquid y después Markdown. Por eso puedes escribir <code>{{ site.title }}</code> o <code>{% include nota.html %}</code> en medio de un artículo y funciona; y por eso el Liquid de un texto de este capítulo que quieras <b>mostrar</b> (no ejecutar) va dentro de un bloque de código, no en un párrafo.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Convierte un texto y mira el HTML que sale</h3></div><p>Vas a escribir un artículo corto y ver, en la carpeta <code>_site</code>, el HTML en que lo convirtió Jekyll. Necesitas el proyecto <code>portafolio</code> del capítulo 2 y la carpeta <code>cap06_contenido/</code>.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>Copy-Item -Recurse cap06_contenido mi-blog</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd mi-blog</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cp -r cap06_contenido mi-blog</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd mi-blog</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Crea el archivo <code>_posts/2025-11-05-prueba-de-markdown.md</code> con este contenido (la fecha del nombre puede ser cualquiera pasada):</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">---</span>
+<span class="ln">layout: articulo</span>
+<span class="ln">title: "Prueba de Markdown"</span>
+<span class="ln">categories: [procesos]</span>
+<span class="ln">tags: [prueba]</span>
+<span class="ln">---</span>
+<span class="ln"></span>
+<span class="ln">## Una lista y una tabla</span>
+<span class="ln"></span>
+<span class="ln">- primero</span>
+<span class="ln">- segundo</span>
+<span class="ln"></span>
+<span class="ln">| Proyecto | Año |</span>
+<span class="ln">|---|---|</span>
+<span class="ln">| Cuentos del río | 2024 |</span>
+<span class="ln"></span>
+<span class="ln">Un párrafo con clase.</span>
+<span class="ln">{: .destacado}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>bundle install</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>bundle exec jekyll build</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Abre <code>_site/blog/2025/prueba-de-markdown/index.html</code> con el editor y busca la etiqueta <code>&lt;h2</code>, el <code>&lt;ul&gt;</code>, el <code>&lt;table&gt;</code> y el párrafo con la clase.</span></li></ol><p><b>Qué observar:</b> el título tiene un <code>id</code> («una-lista-y-una-tabla»), la lista y la tabla son HTML limpio, y el párrafo dice <code>class="destacado"</code>. Notarás también que el artículo ya tiene la fecha y las categorías, aunque no las escribiste en el texto: las puso el layout <code>articulo</code> con los datos del front matter y del nombre del archivo.</p></div></section>
+<section><h2>Páginas y artículos (<code>_posts</code>): el nombre del archivo con fecha</h2><div class="prose"><p>En Jekyll hay dos clases de contenido, y se distinguen por dónde viven:</p><ul><li>Una <b>página</b> (<i>page</i>) es cualquier archivo con front matter fuera de las carpetas especiales: <code>index.md</code>, <code>proyectos.html</code>, <code>contacto.md</code>. Se publica en la dirección que dice su ruta. No tiene fecha.</li><li>Un <b>artículo</b> (<i>post</i>) es un archivo dentro de <code>_posts/</code> cuyo <b>nombre empieza con la fecha</b>: <code>AAAA-MM-DD-titulo.md</code>. Jekyll lo trata como una entrada de blog: tiene fecha, vive en una lista ordenada (<code>site.posts</code>, del más nuevo al más viejo) y puede tener categorías y etiquetas.</li></ul><p>Los tres artículos de Rocío:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">_posts/</span>
+<span class="ln">  2025-03-14-como-ilustre-cuentos-del-rio.md</span>
+<span class="ln">  2025-06-02-bocetos-para-mercado-de-flores.md</span>
+<span class="ln">  2025-10-20-una-identidad-para-el-cafe-de-la-esquina.md</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Cada nombre se parte en tres: la fecha (<code>2025-03-14</code>), el título del archivo (<code>como-ilustre-cuentos-del-rio</code>) y la extensión (<code>.md</code>). Jekyll saca de ahí la fecha del artículo, y de ahí también sale una parte de su dirección. El título del archivo va en minúsculas, sin tildes ni espacios y con guiones, porque entra en una dirección web. El título que ve el lector, con mayúsculas y tildes, va en el front matter:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">---</span>
+<span class="ln">layout: articulo</span>
+<span class="ln">title: "Cómo ilustré Cuentos del río"</span>
+<span class="ln">categories: [procesos]</span>
+<span class="ln">tags: [acuarela, libro-infantil]</span>
+<span class="ln">---</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>La primera línea elige el layout <code>articulo</code> del capítulo anterior. Repetirla en cada artículo es un descuido en espera: el <a href="07-datos-y-colecciones.html">capítulo 7</a> la quita con <code>defaults</code>.</p><p>Tres detalles del nombre de archivo que ahorran tiempo:</p><ul><li><b>Una fecha en otro orden</b> (por ejemplo <code>14-03-2025-…</code> o <code>2025_03_14-…</code>) hace que Jekyll no lo reconozca como artículo, y no sale en la lista. Lo probé: el orden es año, mes y día, separados por guiones. (Jekyll sí acepta el mes y el día con un solo dígito, <code>2025-3-4-…</code>, pero conviene escribir siempre dos para que los nombres se ordenen bien en la carpeta.)</li><li><b>Una fecha futura</b> no se publica. Jekyll usa por defecto <code>future: false</code>: un artículo con fecha de mañana no aparece hasta que llegue ese día, y mientras tanto lo verías con <code>bundle exec jekyll serve --future</code>. Ojo: en un sitio estático, «hasta que llegue» significa <b>hasta la próxima vez que se construya el sitio</b>; Jekyll no se despierta solo.</li><li><b>La zona horaria importa.</b> Con <code>timezone: America/Bogota</code> en <code>_config.yml</code>, la fecha de un artículo se interpreta en la hora de Bogotá. En la salida de esta máquina, el artículo del 20 de octubre de 2025 llevó <code>datetime="2025-10-20T00:00:00-05:00"</code>. Sin esa línea, se usa la zona del computador que construye, y la fecha de un artículo puede cambiar de un día según dónde se construya.</li></ul><p>También puedes escribir la fecha en el front matter (<code>date: 2025-03-14 09:30:00 -0500</code>), con hora y todo. Si el front matter y el nombre dicen cosas distintas, gana el front matter.</p></div><figure class="fig fig-esquema" id="06-diagrama-2"><div class="lienzo"><svg viewBox="0 0 860 400" style="min-width:740px" role="img" aria-label="El nombre del archivo, pieza por pieza. Arriba, el nombre 2025-03-14-como-ilustre-cuentos-del-rio.md partido en tres bloques: la fecha 2025-03-14, el título del archivo como-ilustre-cuentos-del-rio y la extensión .md. De la fecha salen flechas hacia page.date, que muestra 14/03/2025, y hacia las piezas year, month y day de la dirección. Del título del archivo sale una flecha hacia title. Abajo, la dirección que resulta con el permalink global /blog/:year/:title/: /blog/2025/como-ilustre-cuentos-del-rio/. Al lado, el title del front matter aparece en gris: es lo que ve el lector, no entra en la dirección.">
+<defs>
+<marker id="f06d2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<text x="10" y="20" class="t t-xs t-m">EL ARCHIVO EN _posts/</text>
+<rect x="10" y="30" width="150" height="44" rx="6" class="c-fis"/>
+<text x="85" y="58" class="t t-b t-mono" text-anchor="middle">2025-03-14</text>
+<rect x="164" y="30" width="470" height="44" rx="6" class="c-enl"/>
+<text x="399" y="58" class="t t-b t-mono" text-anchor="middle">-como-ilustre-cuentos-del-rio</text>
+<rect x="638" y="30" width="70" height="44" rx="6" class="caja"/>
+<text x="673" y="58" class="t t-b t-mono" text-anchor="middle">.md</text>
+<text x="85" y="92" class="t t-s k-fis" text-anchor="middle">la fecha</text>
+<text x="399" y="92" class="t t-s k-enl" text-anchor="middle">el título del archivo</text>
+<text x="673" y="92" class="t t-s t-m" text-anchor="middle">el formato</text>
+<path d="M85 100V170" class="ln" marker-end="url(#f06d2-a)"/>
+<path d="M399 100V236" class="ln" marker-end="url(#f06d2-a)"/>
+<rect x="10" y="174" width="300" height="50" rx="8" class="caja"/>
+<text x="22" y="194" class="t t-s t-b">Jekyll saca la fecha del artículo</text>
+<text x="22" y="212" class="t t-s t-mono">page.date → 14/03/2025</text>
+<path d="M310 190H350" class="ln" marker-end="url(#f06d2-a)"/>
+<rect x="352" y="174" width="196" height="50" rx="8" class="c-fis"/>
+<text x="450" y="195" class="t t-s t-mono" text-anchor="middle">:year  :month  :day</text>
+<text x="450" y="212" class="t t-s t-mono" text-anchor="middle">2025   03      14</text>
+<rect x="352" y="238" width="196" height="40" rx="8" class="c-enl"/>
+<text x="450" y="263" class="t t-s t-mono" text-anchor="middle">:title  (:slug)</text>
+<text x="10" y="316" class="t t-xs t-m">EL PERMALINK GLOBAL</text>
+<rect x="10" y="326" width="360" height="40" rx="8" class="caja"/>
+<text x="190" y="351" class="t t-b t-mono" text-anchor="middle">/blog/:year/:title/</text>
+<path d="M370 346H410" class="ln" marker-end="url(#f06d2-a)"/>
+<rect x="412" y="326" width="436" height="40" rx="8" class="c-red"/>
+<text x="630" y="351" class="t t-b t-mono k-red" text-anchor="middle">/blog/2025/como-ilustre-cuentos-del-rio/</text>
+<rect x="600" y="150" width="248" height="128" rx="8" class="caja" style="stroke-dasharray:5 4"/>
+<text x="614" y="172" class="t t-s t-b t-m">Fuera de la dirección</text>
+<text x="614" y="192" class="t t-s t-mono t-m">title: "Cómo ilustré</text>
+<text x="614" y="208" class="t t-s t-mono t-m">  Cuentos del río"</text>
+<text x="614" y="230" class="t t-s t-m">es lo que ve el lector:</text>
+<text x="614" y="246" class="t t-s t-m">va en el front matter y</text>
+<text x="614" y="262" class="t t-s t-m">no entra en la dirección.</text>
+</svg></div><figcaption><b>El nombre del archivo, pieza por pieza.</b> Arriba, el nombre <code>2025-03-14-como-ilustre-cuentos-del-rio.md</code> partido en tres bloques de color: la fecha <code>2025-03-14</code>, el título del archivo <code>como-ilustre-cuentos-del-rio</code> y la extensión <code>.md</code>. De la fecha salen flechas hacia <code>page.date</code> («14/03/2025») y hacia las piezas <code>:year</code>, <code>:month</code> y <code>:day</code> de la dirección. Del título del archivo sale una flecha hacia <code>:title</code>. Abajo, la dirección que resulta con el permalink global <code>/blog/:year/:title/</code>: <code>/blog/2025/como-ilustre-cuentos-del-rio/</code>. Al lado, <code>title</code> del front matter («Cómo ilustré Cuentos del río») aparece en gris y dice «es lo que ve el lector, no entra en la dirección».</figcaption></figure></section>
+<section><h2>Enlaces permanentes (<code>permalink</code>) y direcciones limpias</h2><div class="prose"><p>El <b>enlace permanente</b> (<i>permalink</i>) es la dirección definitiva de una página. Jekyll tiene tres formas de decidirla, de la más amplia a la más específica:</p><ol class="steps"><li><span><b>Un valor global</b> en <code>_config.yml</code>, que rige para los artículos: en el sitio de Rocío, <code>permalink: /blog/:year/:title/</code>.</span></li><li><span><b>Un valor en el front matter</b> de una página o artículo, que gana sobre el global: <code>permalink: /contacto/</code>.</span></li><li><span><b>Si no hay ninguno</b>, Jekyll usa el valor por defecto de los artículos, <code>date</code>, que da <code>/:categories/:year/:month/:day/:title.html</code> (para el artículo de Rocío, <code>/procesos/2025/03/14/como-ilustre-cuentos-del-rio.html</code>), y para las páginas, su ruta (<code>/contacto.html</code>).</span></li></ol><p>Las piezas con dos puntos son marcadores (<i>placeholders</i>) que Jekyll rellena con datos del artículo:</p><div class="tbl"><table><thead><tr><th>Marcador</th><th>Qué es</th><th>Para el artículo de Rocío del 14 de marzo de 2025</th></tr></thead><tbody><tr><td><code>:year</code></td><td>el año de la fecha</td><td><code>2025</code></td></tr><tr><td><code>:month</code> y <code>:day</code></td><td>el mes y el día, con dos dígitos</td><td><code>03</code> y <code>14</code></td></tr><tr><td><code>:title</code></td><td>el título <b>del nombre del archivo</b>, con su misma forma</td><td><code>como-ilustre-cuentos-del-rio</code></td></tr><tr><td><code>:slug</code></td><td>el <b>slug</b> (<i>slug</i>, la parte de la dirección que nombra la página): el título del archivo «limpio», con solo letras, números y guiones</td><td><code>como-ilustre-cuentos-del-rio</code></td></tr><tr><td><code>:categories</code></td><td>las categorías, una carpeta por categoría</td><td><code>procesos</code></td></tr><tr><td><code>:output_ext</code></td><td>la extensión de salida</td><td><code>.html</code></td></tr></tbody></table></div><p>Con <code>/blog/:year/:title/</code> sale <code>/blog/2025/como-ilustre-cuentos-del-rio/</code>. Jekyll crea para eso la carpeta <code>_site/blog/2025/como-ilustre-cuentos-del-rio/</code> con un <code>index.html</code> adentro. Así el servidor entrega esa página sin la extensión, y la dirección termina en <code>/</code>. A eso se le llama <b>dirección limpia</b> (<i>pretty URL</i>): sin <code>.html</code>, y legible. Si el título del archivo lleva mayúsculas, <code>:title</code> las conserva y <code>:slug</code> las pasa a minúsculas.</p><p>Para las <b>páginas</b>, el global no tiene nada que rellenar: no tienen año ni título de archivo. Pero algo sí les hace, y lo medí en esta máquina (Jekyll 4.4.1). Como <code>/blog/:year/:title/</code> <b>termina en barra</b>, Jekyll escribe también las páginas como carpeta con <code>index.html</code>. Quitando la línea <code>permalink:</code> de <code>contacto.md</code> y de <code>proyectos.html</code>, salieron <code>_site/contacto/index.html</code> y <code>_site/proyectos/index.html</code>, y un <code>otra.md</code> de prueba, sin ninguna línea, salió en <code>_site/otra/index.html</code>. Con un global que no termina en barra (probé <code>/blog/:year/:title</code> y <code>/:categories/:title.html</code>) o con <code>permalink: date</code>, esas mismas páginas salieron como <code>contacto.html</code> y <code>otra.html</code>. Es decir: la dirección limpia de una página depende, sin que se note, de cómo termina el permalink global de los artículos.</p><p>Por eso, aunque hoy funcionaría sin ella, el sitio de Rocío escribe en <code>proyectos.html</code> la línea <code>permalink: /proyectos/</code> y en <code>contacto.md</code>, <code>permalink: /contacto/</code>. Fijar la dirección en la propia página evita que cambie si alguien toca el <code>_config.yml</code> un día. Es una línea por página, y en un sitio con cien páginas es fácil olvidarla. Y hay páginas que <b>necesitan</b> su nombre exacto: la página de error <code>404.html</code> de la carpeta del capítulo 11 lleva <code>permalink: /404.html</code>, porque GitHub Pages busca un archivo con ese nombre, y sin la línea el global la dejaría en <code>/404/</code>.</p><p>Hay también estilos con nombre, solo para el valor <b>global</b> (no sirven en un front matter): <code>date</code>, <code>pretty</code> (<code>/:categories/:year/:month/:day/:title/</code>), <code>ordinal</code>, <code>weekdate</code> y <code>none</code>. Para este sitio, <code>/blog/:year/:title/</code> es más corto que <code>pretty</code>: sin mes ni día.</p><p><b>Cambiar una dirección tiene un costo.</b> Quien guardó el enlace al artículo con la dirección vieja encuentra un <b>404</b> (el código de error que un servidor web devuelve cuando no encuentra la página); también se rompe el enlace de otra página tuya que lo escribiste a mano. Hay dos defensas:</p><ul><li><b>No cambiarla.</b> Elige bien el permalink al principio y déjalo.</li><li><b>Enlazar con etiquetas de Jekyll</b>, no con rutas escritas a mano. <code>{% post_url 2025-03-14-como-ilustre-cuentos-del-rio %}</code> devuelve la dirección vigente del artículo, aunque después la cambies, y <code>{% link contacto.md %}</code> hace lo mismo con una página. En esta máquina, con el permalink del artículo cambiado a <code>/cuentos-del-rio/</code>, el enlace con <code>post_url</code> pasó a apuntar a <code>/cuentos-del-rio/</code>, y el enlace con la ruta vieja escrita a mano siguió apuntando a una dirección que ya no existe.</li></ul><p>Si la dirección vieja ya circuló, queda la tercera defensa: dejar un aviso en la dirección vieja que lleve a la nueva. Un <b>complemento</b> (<i>plugin</i>, pieza que le agrega funciones a Jekyll) llamado <code>jekyll-redirect-from</code> lo hace, y es de los que GitHub Pages permite en su construcción clásica; el <a href="09-github-pages.html">capítulo 9</a> explica qué complementos admite.</p></div><div class="lab" id="06-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Cambia el <code>permalink</code> de un artículo y mira la dirección final y qué enlaces se rompen</h3></div><p class="hint">Elige un artículo y escribe un permalink (o elige uno de los estilos). Verás la dirección que resulta y la carpeta que Jekyll escribe en <code>_site</code>. Después elige cómo están escritos los enlaces al artículo en otras páginas del sitio: a mano o con <code>post_url</code>, y mira cuáles se rompen.</p><style>
+[id="06-lab-1"] .c06a-sel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px;margin-top:10px}
+[id="06-lab-1"] .c06a-sel label{display:grid;gap:4px;font:600 .82rem var(--f-display);color:var(--muted)}
+[id="06-lab-1"] .c06a-sel input[type=text]{font:500 .88rem var(--f-mono);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);width:100%;box-sizing:border-box}
+[id="06-lab-1"] .c06a-res{margin-top:12px;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);min-width:0}
+[id="06-lab-1"] .c06a-url{font:700 1.05rem var(--f-mono);color:var(--accent);overflow-wrap:anywhere}
+[id="06-lab-1"] .c06a-ruta{font:500 .8rem var(--f-mono);color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+[id="06-lab-1"] .c06a-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:12px}
+[id="06-lab-1"] .c06a-cols>div{min-width:0}
+[id="06-lab-1"] table.c06a-t{border-collapse:collapse;width:100%;font:500 .8rem var(--f-mono)}
+[id="06-lab-1"] table.c06a-t td,[id="06-lab-1"] table.c06a-t th{border:1px solid var(--line);padding:3px 6px;text-align:left;overflow-wrap:anywhere}
+[id="06-lab-1"] table.c06a-t th{font-family:var(--f-display);color:var(--muted)}
+[id="06-lab-1"] .c06a-enl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+[id="06-lab-1"] .c06a-enl li{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:500 .78rem var(--f-body);display:grid;gap:2px;min-width:0}
+[id="06-lab-1"] .c06a-enl code{font-size:.74rem;overflow-wrap:anywhere}
+[id="06-lab-1"] .c06a-ok{border-color:var(--good)!important;background:var(--good-soft)}
+[id="06-lab-1"] .c06a-mal{border-color:var(--warm)!important;background:var(--warm-soft)}
+[id="06-lab-1"] .c06a-ok b{color:var(--good)}
+[id="06-lab-1"] .c06a-mal b{color:var(--warm)}
+[id="06-lab-1"] .c06a-rot{font:700 .7rem var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 4px}
+[id="06-lab-1"] .readout.texto{display:block;line-height:1.55}
+</style>
+<p class="hint">Simulado: el laboratorio calcula la dirección con las reglas de la documentación de Jekyll (los marcadores <code>:year</code>, <code>:month</code>, <code>:day</code>, <code>:title</code>, <code>:slug</code>, <code>:categories</code>, <code>:output_ext</code> y los estilos <code>date</code>, <code>pretty</code>, <code>none</code> y <code>ordinal</code>). El permalink original del sitio es <code>/blog/:year/:title/</code>.</p>
+<div class="c06a-sel">
+  <label for="c06a-art"><span>El artículo</span>
+    <select id="c06a-art">
+      <option value="0">2025-03-14-como-ilustre-cuentos-del-rio.md</option>
+      <option value="1">2025-06-02-bocetos-para-mercado-de-flores.md</option>
+      <option value="2">2025-10-20-una-identidad-para-el-cafe-de-la-esquina.md</option>
+    </select></label>
+  <label for="c06a-donde"><span>Dónde escribes el permalink</span>
+    <select id="c06a-donde"><option value="global">En _config.yml (global)</option><option value="fm">En el front matter del artículo</option></select></label>
+  <label for="c06a-pre"><span>Un permalink de ejemplo</span>
+    <select id="c06a-pre">
+      <option value="/blog/:year/:title/">/blog/:year/:title/ (el original)</option>
+      <option value="/:title/">/:title/</option>
+      <option value="/blog/:categories/:slug/">/blog/:categories/:slug/</option>
+      <option value="/blog/:year/:month/:day/:title/">/blog/:year/:month/:day/:title/</option>
+      <option value="/:title.html">/:title.html</option>
+      <option value="date">date (el estilo por defecto)</option>
+      <option value="pretty">pretty</option>
+      <option value="none">none</option>
+      <option value="ordinal">ordinal</option>
+    </select></label>
+  <label for="c06a-txt"><span>O escríbelo tú</span><input id="c06a-txt" type="text" autocomplete="off" spellcheck="false"></label>
+  <label for="c06a-enl"><span>Los enlaces a este artículo, en otras páginas, están escritos…</span>
+    <select id="c06a-enl"><option value="mano">a mano (ruta fija)</option><option value="post_url">con post_url</option></select></label>
+</div>
+<div class="c06a-res" aria-live="polite">
+  <span class="c06a-rot">La dirección que resulta</span>
+  <div class="c06a-url" id="c06a-url"></div>
+  <div class="c06a-ruta" id="c06a-ruta"></div>
+</div>
+<div class="c06a-cols">
+  <div><span class="c06a-rot">Los marcadores de este artículo</span><table class="c06a-t" id="c06a-tab"></table></div>
+  <div><span class="c06a-rot">Los enlaces al artículo</span><ul class="c06a-enl" id="c06a-lista"></ul></div>
+</div>
+<div class="readout texto" id="c06a-out" aria-live="polite"></div></div><figure class="fig fig-comparacion" id="06-diagrama-3"><div class="lienzo"><svg viewBox="0 0 860 340" style="min-width:740px" role="img" aria-label="Tres maneras de decidir una dirección. Tabla de tres columnas. Global en _config.yml: permalink /blog/:year/:title/, vale para todos los artículos y da /blog/2025/como-ilustre-cuentos-del-rio/. A las páginas no les aplica los marcadores, pero como termina en barra las escribe como carpeta con index.html. Front matter: permalink /contacto/, vale para esa página y gana sobre el global. Por defecto: no se escribe nada y los artículos salen como /procesos/2025/03/14/como-ilustre-cuentos-del-rio.html y las páginas como su ruta. Debajo de cada columna, la carpeta que se escribe en _site.">
+<rect x="10" y="10" width="270" height="320" rx="10" class="c-fis"/>
+<text x="145" y="36" class="t t-b k-fis" text-anchor="middle">1 · Global</text>
+<text x="145" y="54" class="t t-s t-m" text-anchor="middle">en _config.yml</text>
+<text x="24" y="86" class="t t-s t-mono">permalink: /blog/:year/:title/</text>
+<text x="24" y="116" class="t t-s t-b">Vale para</text>
+<text x="24" y="132" class="t t-s">todos los artículos</text>
+<text x="24" y="162" class="t t-s t-b">Resultado</text>
+<text x="24" y="178" class="t t-s t-mono">/blog/2025/como-ilustre-</text>
+<text x="24" y="192" class="t t-s t-mono">cuentos-del-rio/</text>
+<text x="24" y="222" class="t t-s t-b">Se escribe en</text>
+<text x="24" y="238" class="t t-s t-mono">_site/blog/2025/como-ilustre-</text>
+<text x="24" y="252" class="t t-s t-mono">cuentos-del-rio/index.html</text>
+<text x="24" y="276" class="t t-s t-m">Las páginas no usan los marcadores,</text>
+<text x="24" y="290" class="t t-s t-m">pero la barra final las vuelve</text>
+<text x="24" y="304" class="t t-s t-m">carpeta aunque no pongas nada.</text>
+<rect x="295" y="10" width="270" height="320" rx="10" class="c-enl"/>
+<text x="430" y="36" class="t t-b k-enl" text-anchor="middle">2 · Front matter</text>
+<text x="430" y="54" class="t t-s t-m" text-anchor="middle">en cada página o artículo</text>
+<text x="309" y="86" class="t t-s t-mono">permalink: /contacto/</text>
+<text x="309" y="116" class="t t-s t-b">Vale para</text>
+<text x="309" y="132" class="t t-s">solo esa página</text>
+<text x="309" y="162" class="t t-s t-b">Resultado</text>
+<text x="309" y="178" class="t t-s t-mono">/contacto/</text>
+<text x="309" y="222" class="t t-s t-b">Se escribe en</text>
+<text x="309" y="238" class="t t-s t-mono">_site/contacto/index.html</text>
+<text x="309" y="290" class="t t-s t-m">Gana sobre el global.</text>
+<rect x="580" y="10" width="270" height="320" rx="10" class="caja"/>
+<text x="715" y="36" class="t t-b" text-anchor="middle">3 · Por defecto</text>
+<text x="715" y="54" class="t t-s t-m" text-anchor="middle">no escribes nada</text>
+<text x="594" y="86" class="t t-s t-mono">permalink: date</text>
+<text x="594" y="116" class="t t-s t-b">Vale para</text>
+<text x="594" y="132" class="t t-s">los artículos; las páginas,</text>
+<text x="594" y="146" class="t t-s">su propia ruta</text>
+<text x="594" y="176" class="t t-s t-b">Resultado</text>
+<text x="594" y="192" class="t t-s t-mono">/procesos/2025/03/14/</text>
+<text x="594" y="206" class="t t-s t-mono">como-ilustre-cuentos-</text>
+<text x="594" y="220" class="t t-s t-mono">del-rio.html</text>
+<text x="594" y="250" class="t t-s t-b">Se escribe en</text>
+<text x="594" y="266" class="t t-s t-mono">_site/procesos/2025/03/14/</text>
+<text x="594" y="280" class="t t-s t-mono">como-ilustre-…rio.html</text>
+</svg></div><figcaption><b>Tres maneras de decidir una dirección.</b> Una tabla de tres columnas. En «Global (<code>_config.yml</code>)», <code>permalink: /blog/:year/:title/</code>, vale para todos los artículos y da <code>/blog/2025/como-ilustre-cuentos-del-rio/</code>; a las páginas no les rellena marcadores, pero, como termina en barra, las escribe como carpeta con <code>index.html</code>. En «Front matter», <code>permalink: /contacto/</code>, vale para esa página y gana sobre el global. En «Por defecto», no se escribe nada y los artículos salen como <code>/procesos/2025/03/14/como-ilustre-cuentos-del-rio.html</code>; las páginas, como su ruta. Debajo de cada columna, la carpeta que se escribe en <code>_site</code>.</figcaption></figure><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Cambia el <code>permalink</code> de un artículo y mira qué enlaces se rompen</h3></div><p>Vas a cambiar la dirección de un artículo y a ver, en <code>_site</code>, que la vieja desaparece. En la carpeta <code>mi-blog</code> de la primera práctica: el artículo de prueba que creaste allí no estorba.</p><ol class="steps"><li><span>En <code>_posts/2025-06-02-bocetos-para-mercado-de-flores.md</code>, al final del texto, agrega dos enlaces al primer artículo: uno con la ruta escrita a mano y otro con <code>post_url</code>:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">Antes pasé por [el libro](/blog/2025/como-ilustre-cuentos-del-rio/), y por [el mismo libro con post_url]({% post_url 2025-03-14-como-ilustre-cuentos-del-rio %}).</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>En el front matter de <code>_posts/2025-03-14-como-ilustre-cuentos-del-rio.md</code>, agrega la línea <code>permalink: /cuentos-del-rio/</code>.</span></li></ol><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>bundle exec jekyll build</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps" start="3" style="counter-reset:st 2"><li><span>Mira dónde quedó el artículo y a dónde apuntan los dos enlaces:</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>Get-ChildItem -Recurse -Filter index.html _site | ForEach-Object { $_.FullName }</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Select-String -Path "_site\blog\2025\bocetos-para-mercado-de-flores\index.html" -Pattern "el libro"</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>find _site -name index.html</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>grep "el libro" _site/blog/2025/bocetos-para-mercado-de-flores/index.html</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> el artículo ahora está en <code>_site/cuentos-del-rio/index.html</code> y ya no existe <code>_site/blog/2025/como-ilustre-cuentos-del-rio/</code>. De los dos enlaces, el de <code>post_url</code> apunta a <code>/cuentos-del-rio/</code> (siguió al artículo) y el escrito a mano sigue en la dirección vieja, que ahora da 404. Quita el <code>permalink</code> para volver al estado inicial.</p></div></section>
+<section><h2>Borradores, categorías y etiquetas</h2><div class="prose"><p>Un <b>borrador</b> (<i>draft</i>) es un artículo que todavía no quieres publicar. Va en la carpeta <code>_drafts/</code>, y su nombre <b>no lleva fecha</b>: <code>_drafts/mi-mesa-de-trabajo.md</code>. Mientras sea un borrador, Jekyll lo ignora al construir el sitio. Para verlo en tu computador, agrega <code>--drafts</code>:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>bundle exec jekyll serve --drafts</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Con ese interruptor, Jekyll lo trata como un artículo y le pone <b>la fecha de modificación del archivo</b>: en la medición de esta máquina, el borrador de Rocío apareció en <code>/blog/2026/mi-mesa-de-trabajo/</code>, con el año en que se modificó el archivo (2026 en la medición), y como el artículo más nuevo de la lista. Para publicarlo, lo mueves a <code>_posts/</code> y le pones la fecha al nombre: <code>_posts/2025-11-12-mi-mesa-de-trabajo.md</code>. En la construcción de GitHub Pages <b>no</b> se usa <code>--drafts</code>: un borrador nunca se publica por accidente.</p><p>Una <b>categoría</b> (<i>category</i>) agrupa artículos por tema amplio: <code>procesos</code>, <code>marca</code>. Una <b>etiqueta</b> (<i>tag</i>) los marca por detalles: <code>acuarela</code>, <code>cartel</code>, <code>tipografia</code>. Las dos van en el front matter, como lista:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">categories: [procesos]</span>
+<span class="ln">tags: [acuarela, libro-infantil]</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Las diferencias que importan:</p><div class="tbl"><table><thead><tr><th></th><th>Categorías</th><th>Etiquetas</th></tr></thead><tbody><tr><td>Cuántas por artículo</td><td>pocas (una o dos)</td><td>las que haga falta</td></tr><tr><td>¿Entran en la dirección?</td><td>solo si el permalink lleva <code>:categories</code></td><td>nunca</td></tr><tr><td>Dónde se recogen en Liquid</td><td><code>site.categories</code></td><td><code>site.tags</code></td></tr><tr><td>Un ejemplo</td><td><code>procesos</code></td><td><code>acuarela</code></td></tr></tbody></table></div><p>Con los tres artículos de Rocío, <code>site.categories</code> tiene dos categorías: <code>procesos</code> con 2 artículos y <code>marca</code> con 1. Así las muestra <code>blog/index.html</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">&lt;ul class="etiquetas" aria-label="Categorías"&gt;</span>
+<span class="ln">  {%- for categoria in site.categories %}</span>
+<span class="ln">  &lt;li&gt;{{ categoria[0] }} ({{ categoria[1].size }})&lt;/li&gt;</span>
+<span class="ln">  {%- endfor %}</span>
+<span class="ln">&lt;/ul&gt;</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>site.categories</code> es una lista de pares: <code>categoria[0]</code> es el nombre y <code>categoria[1]</code>, la lista de artículos. Por eso <code>categoria[1].size</code> es cuántos hay.</p><p>Hay un límite que conviene saber: Jekyll <b>no crea una página por cada categoría o etiqueta</b>. Si quieres <code>/blog/categoria/procesos/</code>, tienes dos caminos. Uno es escribir esa página a mano, con un filtro (<code>site.posts | where_exp: "p", "p.categories contains 'procesos'"</code>). El otro es un complemento como <code>jekyll-archives</code>, que GitHub Pages no admite en la construcción clásica. En la práctica, para un blog de tres o diez artículos, no hace falta.</p></div><figure class="fig fig-esquema" id="06-diagrama-4"><div class="lienzo"><svg viewBox="0 0 860 330" style="min-width:740px" role="img" aria-label="Qué se publica y qué no. Tabla con tres archivos a la izquierda y tres modos de construir arriba. Filas: _posts 2025-03-14-como-ilustre-cuentos-del-rio.md, que aparece en los tres modos; _posts/2027-01-10-un-articulo-del-futuro.md, que solo aparece con --future; _drafts/mi-mesa-de-trabajo.md, que solo aparece con --drafts. Columnas: jekyll build, jekyll serve --drafts y jekyll serve --future. Una nota: la construcción de GitHub Pages usa el modo de la primera columna.">
+<text x="14" y="40" class="t t-xs t-m">ARCHIVO</text>
+<text x="400" y="30" class="t t-s t-b t-mono" text-anchor="middle">jekyll build</text>
+<text x="400" y="46" class="t t-s t-m" text-anchor="middle">(GitHub Pages)</text>
+<text x="560" y="40" class="t t-s t-b t-mono" text-anchor="middle">serve --drafts</text>
+<text x="740" y="40" class="t t-s t-b t-mono" text-anchor="middle">serve --future</text>
+<path d="M10 56H850" class="ln"/>
+<text x="14" y="86" class="t t-s t-mono">_posts/2025-03-14-como-ilustre-…md</text>
+<text x="14" y="104" class="t t-s t-m">artículo con fecha pasada</text>
+<text x="14" y="150" class="t t-s t-mono">_posts/2027-01-10-un-articulo-del-futuro.md</text>
+<text x="14" y="168" class="t t-s t-m">artículo con fecha futura</text>
+<text x="14" y="214" class="t t-s t-mono">_drafts/mi-mesa-de-trabajo.md</text>
+<text x="14" y="232" class="t t-s t-m">borrador, sin fecha en el nombre</text>
+<rect x="378" y="70" width="44" height="40" rx="6" class="c-enl"/><text x="400" y="97" class="t t-b k-enl" text-anchor="middle">sí</text>
+<rect x="538" y="70" width="44" height="40" rx="6" class="c-enl"/><text x="560" y="97" class="t t-b k-enl" text-anchor="middle">sí</text>
+<rect x="718" y="70" width="44" height="40" rx="6" class="c-enl"/><text x="740" y="97" class="t t-b k-enl" text-anchor="middle">sí</text>
+<rect x="378" y="134" width="44" height="40" rx="6" class="caja"/><text x="400" y="161" class="t t-b t-m" text-anchor="middle">no</text>
+<rect x="538" y="134" width="44" height="40" rx="6" class="caja"/><text x="560" y="161" class="t t-b t-m" text-anchor="middle">no</text>
+<rect x="718" y="134" width="44" height="40" rx="6" class="c-enl"/><text x="740" y="161" class="t t-b k-enl" text-anchor="middle">sí</text>
+<rect x="378" y="198" width="44" height="40" rx="6" class="caja"/><text x="400" y="225" class="t t-b t-m" text-anchor="middle">no</text>
+<rect x="538" y="198" width="44" height="40" rx="6" class="c-enl"/><text x="560" y="225" class="t t-b k-enl" text-anchor="middle">sí</text>
+<rect x="718" y="198" width="44" height="40" rx="6" class="caja"/><text x="740" y="225" class="t t-b t-m" text-anchor="middle">no</text>
+<rect x="10" y="262" width="840" height="50" rx="8" class="caja"/>
+<text x="24" y="283" class="t t-s">Con las dos opciones juntas (<tspan class="t-mono">--drafts --future</tspan>) aparecen los tres archivos. La construcción de GitHub Pages usa el modo de la</text>
+<text x="24" y="300" class="t t-s">primera columna: un borrador nunca se publica por accidente, y un artículo con fecha futura espera a que alguien construya el sitio ese día.</text>
+</svg></div><figcaption><b>Qué se publica y qué no.</b> Una tabla con tres carpetas a la izquierda y tres modos de construir arriba. Filas: <code>_posts/2025-03-14-como-ilustre-cuentos-del-rio.md</code> (publicado siempre), <code>_posts/2027-01-10-un-articulo-del-futuro.md</code> (solo con <code>--future</code>, o cuando llegue la fecha y se construya otra vez) y <code>_drafts/mi-mesa-de-trabajo.md</code> (solo con <code>--drafts</code>). Columnas: <code>jekyll build</code>, <code>jekyll serve --drafts</code>, <code>jekyll serve --future</code>. Casillas marcadas muestran qué aparece en cada modo. Al pie, una nota: «la construcción de GitHub Pages usa el modo de la primera columna».</figcaption></figure><figure class="fig fig-esquema" id="06-diagrama-5"><div class="lienzo"><svg viewBox="0 0 860 380" style="min-width:740px" role="img" aria-label="Categorías y etiquetas. Tres artículos en una columna central: Cómo ilustré Cuentos del río, Bocetos para Mercado de flores y Una identidad para El café de la esquina. A la izquierda, dos categorías: procesos, con flechas a los dos primeros artículos, y marca, con una flecha al tercero. A la derecha, seis etiquetas: acuarela y libro-infantil para el primero, cartel y boceto para el segundo, identidad y tipografia para el tercero. Una nota para cada lado: categorías, pocas y amplias, pueden entrar en la dirección; etiquetas, muchas y específicas, nunca entran.">
+<defs>
+<marker id="f06d5-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<text x="30" y="24" class="t t-xs t-m">CATEGORÍAS</text>
+<text x="330" y="24" class="t t-xs t-m">ARTÍCULOS</text>
+<text x="700" y="24" class="t t-xs t-m">ETIQUETAS</text>
+<rect x="10" y="60" width="150" height="40" rx="20" class="c-fis"/>
+<text x="85" y="85" class="t t-b k-fis" text-anchor="middle">procesos (2)</text>
+<rect x="10" y="230" width="150" height="40" rx="20" class="c-fis"/>
+<text x="85" y="255" class="t t-b k-fis" text-anchor="middle">marca (1)</text>
+<rect x="250" y="40" width="360" height="64" rx="8" class="caja"/>
+<text x="262" y="66" class="t t-b">Cómo ilustré Cuentos del río</text>
+<text x="262" y="86" class="t t-s t-m t-mono">2025-03-14</text>
+<rect x="250" y="146" width="360" height="64" rx="8" class="caja"/>
+<text x="262" y="172" class="t t-b">Bocetos para Mercado de flores</text>
+<text x="262" y="192" class="t t-s t-m t-mono">2025-06-02</text>
+<rect x="250" y="252" width="360" height="64" rx="8" class="caja"/>
+<text x="262" y="278" class="t t-b">Una identidad para El café de la esquina</text>
+<text x="262" y="298" class="t t-s t-m t-mono">2025-10-20</text>
+<path d="M160 76L248 68M160 86L248 168M160 252L248 284" class="ln" marker-end="url(#f06d5-a)"/>
+<rect x="690" y="36" width="150" height="28" rx="14" class="c-enl"/><text x="765" y="55" class="t t-s k-enl" text-anchor="middle">acuarela</text>
+<rect x="690" y="72" width="150" height="28" rx="14" class="c-enl"/><text x="765" y="91" class="t t-s k-enl" text-anchor="middle">libro-infantil</text>
+<rect x="690" y="142" width="150" height="28" rx="14" class="c-enl"/><text x="765" y="161" class="t t-s k-enl" text-anchor="middle">cartel</text>
+<rect x="690" y="178" width="150" height="28" rx="14" class="c-enl"/><text x="765" y="197" class="t t-s k-enl" text-anchor="middle">boceto</text>
+<rect x="690" y="248" width="150" height="28" rx="14" class="c-enl"/><text x="765" y="267" class="t t-s k-enl" text-anchor="middle">identidad</text>
+<rect x="690" y="284" width="150" height="28" rx="14" class="c-enl"/><text x="765" y="303" class="t t-s k-enl" text-anchor="middle">tipografia</text>
+<path d="M610 66L688 50M610 80L688 86M610 168L688 156M610 182L688 192M610 274L688 262M610 290L688 298" class="ln" marker-end="url(#f06d5-a)"/>
+<text x="10" y="352" class="t t-s t-b">Categorías</text>
+<text x="10" y="368" class="t t-s t-m">pocas y amplias; pueden entrar en la dirección con :categories</text>
+<text x="450" y="352" class="t t-s t-b">Etiquetas</text>
+<text x="450" y="368" class="t t-s t-m">muchas y específicas; nunca entran en la dirección</text>
+</svg></div><figcaption><b>Categorías y etiquetas.</b> Tres artículos en una columna: «Cómo ilustré Cuentos del río», «Bocetos para Mercado de flores» y «Una identidad para El café de la esquina». A la izquierda, dos categorías (<code>procesos</code> con dos flechas, <code>marca</code> con una). A la derecha, seis etiquetas (<code>acuarela</code>, <code>libro-infantil</code>, <code>cartel</code>, <code>boceto</code>, <code>identidad</code>, <code>tipografia</code>), cada una unida con su artículo. Una nota sobre cada lado: «categorías: pocas, amplias; pueden entrar en la dirección» y «etiquetas: muchas, específicas; nunca entran en la dirección».</figcaption></figure></section>
+<section><h2>Extractos, paginación y lista de artículos</h2><div class="prose"><p>La página <code>blog/index.html</code> muestra los artículos más recientes con un <b>extracto</b> (<i>excerpt</i>): el principio de cada uno. Jekyll lo calcula solo: por defecto, <b>el primer párrafo</b> del artículo, y está en <code>post.excerpt</code>. Es lo que sale en la lista de Rocío bajo cada título:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">&lt;ul class="lista-articulos"&gt;</span>
+<span class="ln">  {%- for post in paginator.posts %}</span>
+<span class="ln">  &lt;li&gt;</span>
+<span class="ln">    &lt;article&gt;</span>
+<span class="ln">      &lt;h2&gt;&lt;a href="{{ post.url | relative_url }}"&gt;{{ post.title }}&lt;/a&gt;&lt;/h2&gt;</span>
+<span class="ln">      &lt;p class="fechas"&gt;&lt;time datetime="{{ post.date | date_to_xmlschema }}"&gt;{{ post.date | date: "%d/%m/%Y" }}&lt;/time&gt;&lt;/p&gt;</span>
+<span class="ln">      {{ post.excerpt }}</span>
+<span class="ln">    &lt;/article&gt;</span>
+<span class="ln">  &lt;/li&gt;</span>
+<span class="ln">  {%- endfor %}</span>
+<span class="ln">&lt;/ul&gt;</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Si el primer párrafo no es buen resumen, defines tú dónde corta, con un marcador. Pones en <code>_config.yml</code> la línea <code>excerpt_separator: </code> y, en el artículo, escribes `` justo después de lo que quieres mostrar: el extracto llega hasta ahí. El marcador es un comentario HTML, así que no se ve en el artículo.</p><p>Y la <b>paginación</b> (<i>pagination</i>) parte la lista en tramos. Con la gema <code>jekyll-paginate</code>, que está en el <code>Gemfile</code> y en la lista de <code>plugins</code> del <code>_config.yml</code>, bastan dos líneas:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">paginate: 2</span>
+<span class="ln">paginate_path: "/blog/pagina:num/"</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>paginate: 2</code> pone dos artículos por página. Con tres artículos salen dos páginas: <code>/blog/</code> con dos y <code>/blog/pagina2/</code> con uno. En <code>blog/index.html</code>, <code>paginator.posts</code> trae los artículos de la página actual, y <code>paginator.page</code>, <code>paginator.total_pages</code>, <code>paginator.previous_page_path</code> y <code>paginator.next_page_path</code> arman la navegación («Más recientes», «Página 1 de 2», «Anteriores»).</p><p>Tres reglas del complemento, de la documentación de Jekyll, que causan casi todos los errores:</p><ul><li><b>Solo funciona desde un <code>index.html</code></b>, no desde un <code>index.md</code>. Por eso <code>blog/index.html</code> es HTML con Liquid, no Markdown.</li><li><b>La página de la lista no lleva <code>permalink</code></b> en su front matter: si lo pones, la paginación se rompe.</li><li><b>Solo pagina artículos</b>, no categorías ni colecciones. Para eso existe <code>jekyll-paginate-v2</code>, que GitHub Pages no admite en la construcción clásica.</li></ul></div><figure class="fig fig-flujo" id="06-diagrama-6"><div class="lienzo"><svg viewBox="0 0 860 360" style="min-width:740px" role="img" aria-label="La paginación con dos artículos por página. A la izquierda, tres artículos ordenados del más nuevo al más viejo: identidad del café de octubre de 2025, bocetos del mercado de junio y cuentos del río de marzo. En el medio, paginate 2 los reparte. A la derecha, dos páginas: /blog/ con los dos más nuevos y un enlace Anteriores, y /blog/pagina2/ con el más viejo y un enlace Más recientes. Debajo de cada página, los valores de paginator: page 1 y 2, total_pages 2, next_page_path y previous_page_path.">
+<defs>
+<marker id="f06d6-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<text x="10" y="20" class="t t-xs t-m">site.posts (DEL MÁS NUEVO AL MÁS VIEJO)</text>
+<rect x="10" y="32" width="250" height="50" rx="8" class="caja"/>
+<text x="22" y="54" class="t t-s t-b">Una identidad para El café…</text>
+<text x="22" y="72" class="t t-s t-m t-mono">20/10/2025</text>
+<rect x="10" y="96" width="250" height="50" rx="8" class="caja"/>
+<text x="22" y="118" class="t t-s t-b">Bocetos para Mercado de flores</text>
+<text x="22" y="136" class="t t-s t-m t-mono">02/06/2025</text>
+<rect x="10" y="160" width="250" height="50" rx="8" class="caja"/>
+<text x="22" y="182" class="t t-s t-b">Cómo ilustré Cuentos del río</text>
+<text x="22" y="200" class="t t-s t-m t-mono">14/03/2025</text>
+<rect x="300" y="86" width="130" height="64" rx="10" class="c-fis"/>
+<text x="365" y="114" class="t t-b t-mono k-fis" text-anchor="middle">paginate: 2</text>
+<text x="365" y="134" class="t t-s t-m" text-anchor="middle">de a dos</text>
+<path d="M260 57L296 108M260 121L296 118M260 185L296 132" class="ln" marker-end="url(#f06d6-a)"/>
+<rect x="480" y="20" width="370" height="150" rx="10" class="c-enl"/>
+<text x="494" y="44" class="t t-b t-mono k-enl">/blog/</text>
+<text x="494" y="66" class="t t-s">1. Una identidad para El café…</text>
+<text x="494" y="84" class="t t-s">2. Bocetos para Mercado de flores</text>
+<text x="494" y="116" class="t t-s t-m">Página 1 de 2 · enlace «Anteriores» →</text>
+<text x="494" y="150" class="t t-s t-mono t-m">page 1 · total_pages 2 · next_page_path /blog/pagina2/</text>
+<rect x="480" y="190" width="370" height="150" rx="10" class="c-enl"/>
+<text x="494" y="214" class="t t-b t-mono k-enl">/blog/pagina2/</text>
+<text x="494" y="236" class="t t-s">1. Cómo ilustré Cuentos del río</text>
+<text x="494" y="286" class="t t-s t-m">← enlace «Más recientes» · Página 2 de 2</text>
+<text x="494" y="320" class="t t-s t-mono t-m">page 2 · total_pages 2 · previous_page_path /blog/</text>
+<path d="M430 110L476 90M430 130L476 240" class="ln" marker-end="url(#f06d6-a)"/>
+<text x="10" y="252" class="t t-s t-b">Solo con un index.html</text>
+<text x="10" y="268" class="t t-s t-m">la lista vive en blog/index.html y no lleva</text>
+<text x="10" y="284" class="t t-s t-m">permalink; Jekyll escribe las páginas de</text>
+<text x="10" y="300" class="t t-s t-m">la 2 en adelante con paginate_path.</text>
+</svg></div><figcaption><b>La paginación con dos artículos por página.</b> A la izquierda, los tres artículos ordenados del más nuevo al más viejo: identidad del café (octubre de 2025), bocetos del mercado (junio) y cuentos del río (marzo). En el medio, <code>paginate: 2</code> los reparte. A la derecha, dos páginas: <code>/blog/</code> con los dos más nuevos y el enlace «Anteriores», y <code>/blog/pagina2/</code> con el más viejo y el enlace «Más recientes». Debajo de cada página, los valores de <code>paginator</code>: <code>page</code> 1 y 2, <code>total_pages</code> 2, <code>next_page_path</code> y <code>previous_page_path</code>.</figcaption></figure><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Cambia cuántos artículos van por página y cuenta las páginas</h3></div><p>Vas a ver cómo <code>paginate</code> reparte los artículos y cómo aparece un borrador con <code>--drafts</code>. Hazla en una copia limpia de <code>cap06_contenido</code>, no en <code>mi-blog</code>: allí ya está el artículo de la primera práctica y cambiaría las cuentas.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>Copy-Item -Recurse cap06_contenido mi-paginas</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd mi-paginas</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cp -r cap06_contenido mi-paginas</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd mi-paginas</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Construye con borradores y mira qué páginas salen:</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>bundle install</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>bundle exec jekyll build --drafts</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-ChildItem -Recurse -Filter index.html _site\blog | ForEach-Object { $_.FullName }</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>bundle install</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>bundle exec jekyll build --drafts</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>find _site/blog -name index.html</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Abre <code>_config.yml</code> y cambia <code>paginate: 2</code> por <code>paginate: 1</code>. Borra la carpeta <code>_site</code> y construye otra vez, ahora sin <code>--drafts</code>.</span></li></ol><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>bundle exec jekyll build</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps" start="3" style="counter-reset:st 2"><li><span>Vuelve a listar los <code>index.html</code> de <code>_site/blog</code>. Luego cambia <code>paginate</code> a <code>5</code>, borra <code>_site</code>, vuelve a construir y lista de nuevo.</span></li></ol><p><b>Qué observar:</b> con <code>--drafts</code> hay cuatro artículos y dos páginas de lista: el borrador de Rocío aparece con el año en que se modificó el archivo en su dirección (<code>/blog/2026/…</code> en la medición de esta máquina). Sin <code>--drafts</code> y con <code>paginate: 1</code>, salen tres páginas (<code>/blog/</code>, <code>/blog/pagina2/</code> y <code>/blog/pagina3/</code>), y cada una dice «Página N de 3». Con <code>paginate: 5</code>, todo cabe en <code>/blog/</code> y no se escribe ninguna página <code>pagina2</code>. Si usas <code>jekyll serve</code> en vez de <code>build</code>, recuerda que <code>_config.yml</code> no se recarga solo: hay que detenerlo y volver a iniciarlo.</p></div></section>
+<section><h2>Imágenes y archivos dentro del contenido</h2><div class="prose"><p>Una imagen dentro de un artículo se escribe en Markdown, con su texto alternativo entre corchetes, y la ruta <b>con el filtro <code>relative_url</code></b>, que viste en el capítulo 4 y que es la defensa contra el error de las rutas (el <a href="09-github-pages.html">capítulo 9</a> lo explica a fondo con <code>baseurl</code>). Así lo hace el artículo de Rocío:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">![Portada de «Cuentos del río»: formas azules y verdes que sugieren agua y piedras]({{ "/assets/img/cuentos-del-rio-600.webp" | relative_url }})</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Observa que Liquid trabaja <b>dentro</b> del Markdown: primero resuelve las llaves, después kramdown convierte la imagen. Una imagen escrita como <code>![…](/assets/img/x.webp)</code> funciona en un sitio de usuario, y se rompe en cuanto el sitio vive bajo una subcarpeta.</p><p>Para dar medidas, cargar perezosa o una clase a la imagen, kramdown deja agregar atributos con llaves, sin escribir el HTML a mano:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">![Cartel del mercado de flores]({{ "/assets/img/mercado-de-flores-600.webp" | relative_url }}){: width="600" height="400" loading="lazy"}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>En el HTML sale <code>&lt;img src="…" alt="…" width="600" height="400" loading="lazy" /&gt;</code>. Verificado en esta máquina. Cómo achicar las imágenes y por qué conviene escribir <code>width</code> y <code>height</code> está en el capítulo <a href="https://aaramirez.github.io/paginas-web/05-texto-color-e-imagenes.html" target="_blank" rel="noopener">Texto, color e imágenes de «Páginas web»</a>.</p><p>¿Dónde guardar los archivos? Tres reglas que se sostienen en sitios grandes:</p><ul><li><b>Todo lo que no es texto va en <code>assets/</code></b>: <code>assets/img/</code> para imágenes y <code>assets/files/</code> para documentos descargables (un PDF de portafolio, por ejemplo). Jekyll copia tal cual, a <code>_site/assets/…</code>, los archivos que <b>no</b> tienen front matter.</li><li><b>Los nombres, en minúsculas, sin espacios y sin tildes</b>: <code>cuentos-del-rio-600.webp</code>. En tu computador <code>Foto.jpg</code> y <code>foto.jpg</code> pueden ser el mismo archivo; en el servidor, no.</li><li><b>Enlaza a un documento con <code>relative_url</code></b> o con la etiqueta <code>link</code>: <code>[descargar el portafolio]({{ "/assets/files/portafolio.pdf" | relative_url }})</code>. Con <code>{% link assets/files/portafolio.pdf %}</code>, Jekyll además comprueba que el archivo existe: si lo escribes mal, la construcción falla en vez de dejar un enlace roto.</li></ul><p>Y un cuidado con las imágenes de un blog: cada una pesa, y todas se descargan. Con <code>loading="lazy"</code> el navegador baja solo las que ve.</p></div><div class="ml"><b>En la práctica</b><p>Este mismo sitio, aaramirez.github.io, se construye con Jekyll desde 2015 y usa justo esta mecánica con una variante: <code>permalink: none</code> en su configuración, que deja los artículos con direcciones del estilo <code>/categoría/título.html</code>, y <code>future: true</code>, que publica los artículos aunque su fecha sea posterior. Es una decisión de ese sitio, y su propia configuración la explica en un comentario: las direcciones de los artículos no cambian. Es la regla del capítulo, aplicada: la dirección de una página se elige una vez y se deja.</p></div></section>
+<section><h2>Lo que te llevas</h2><div class="prose"><p><b>El contenido en Markdown, sin HTML de presentación adentro.</b> Jekyll convierte con kramdown (modo GFM por defecto) el texto de una página o artículo y lo escribe en el layout. Los artículos viven en <code>_posts/</code> con el nombre <code>AAAA-MM-DD-titulo.md</code>; los borradores, en <code>_drafts/</code> sin fecha y con <code>--drafts</code>; las categorías son pocas y amplias; las etiquetas, muchas y específicas. El permalink se decide en un solo lugar (el global para los artículos; para las páginas, conviene fijarlo en su front matter) y cambiarlo rompe los enlaces escritos a mano, así que se enlaza con <code>post_url</code> o <code>link</code>. El extracto es el primer párrafo, y la paginación, de <code>jekyll-paginate</code>, solo funciona desde un <code>index.html</code>. Las imágenes van en <code>assets/</code> y se enlazan con <code>relative_url</code>. En el capítulo siguiente, los datos que no son un artículo: el catálogo de proyectos, el menú y los talleres.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué tiene que cumplir el nombre de un archivo para que Jekyll lo trate como artículo?</summary><p>Estar dentro de <code>_posts/</code> y empezar con la fecha <code>AAAA-MM-DD-</code> seguida del título del archivo y la extensión, por ejemplo <code>2025-03-14-como-ilustre-cuentos-del-rio.md</code>.</p></details><details><summary>¿De dónde sale el <code>2025</code> y el <code>como-ilustre-cuentos-del-rio</code> en la dirección <code>/blog/2025/como-ilustre-cuentos-del-rio/</code>?</summary><p>De los marcadores <code>:year</code> (la fecha del nombre del archivo) y <code>:title</code> (el título del nombre del archivo) del permalink global <code>/blog/:year/:title/</code>.</p></details><details><summary>Pones <code>permalink: /contacto/</code> en <code>contacto.md</code>. ¿En qué carpeta de <code>_site</code> queda y por qué no lleva <code>.html</code>?</summary><p>En <code>_site/contacto/index.html</code>. El servidor entrega <code>index.html</code> cuando la dirección termina en <code>/</code>, así que la dirección se ve sin extensión.</p></details><details><summary>Cambiaste la dirección de un artículo y un enlace tuyo a él, escrito a mano, da 404. ¿Cómo se evita en adelante?</summary><p>Enlazando con <code>{% post_url … %}</code> o <code>{% link … %}</code>, que devuelven la dirección vigente, o no cambiando nunca la dirección (y, si hace falta, dejando un aviso con <code>jekyll-redirect-from</code>).</p></details><details><summary>¿Qué fecha tiene un borrador de <code>_drafts/</code> cuando lo ves con <code>--drafts</code>?</summary><p>La fecha de modificación del archivo, porque su nombre no lleva fecha.</p></details><details><summary>Pusiste <code>permalink</code> en el front matter de <code>blog/index.html</code> y la paginación dejó de funcionar. ¿Por qué?</summary><p>Porque <code>jekyll-paginate</code> necesita que la página de la lista no tenga permalink propio: la dirección de las páginas siguientes la calcula con <code>paginate_path</code>.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es YAML y por qué las listas del front matter se pueden escribir como <code>[a, b]</code> o una por línea con guion?<small>Pista: busca «YAML flow sequence» y «YAML block sequence».</small></li><li>¿Qué es CommonMark y en qué se diferencia de GFM y de kramdown?<small>Pista: busca «CommonMark spec» y «GitHub Flavored Markdown spec».</small></li><li>¿Qué es una dirección canónica (<code>rel="canonical"</code>) y por qué importa si una misma página se puede abrir con dos direcciones?<small>Pista: busca «canonical URL» en la documentación de Google Search Central.</small></li><li>¿Qué es WebP y por qué los navegadores lo aceptan hoy?<small>Pista: busca «WebP image format» y «Can I use WebP».</small></li><li>¿Qué es un <b>código de estado HTTP</b> como el 404 o el 301, y qué diferencia hay entre una redirección permanente y una temporal?<small>Pista: busca «HTTP status codes MDN» y «301 vs 302».</small></li><li>¿Qué es una fecha en formato ISO 8601, como <code>2025-10-20T00:00:00-05:00</code>, y qué es el <code>-05:00</code> del final?<small>Pista: busca «ISO 8601 offset».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://jekyllrb.com/docs/posts/" target="_blank" rel="noopener">Posts <small>artículos, borradores, extractos y categorías en la documentación de Jekyll, en inglés</small></a><a class="vid" href="https://jekyllrb.com/docs/permalinks/" target="_blank" rel="noopener">Permalinks <small>todos los marcadores y los estilos con nombre, en inglés</small></a><a class="vid" href="https://jekyllrb.com/docs/pagination/" target="_blank" rel="noopener">Pagination <small>cómo se configura <code>jekyll-paginate</code> y sus límites, en inglés</small></a><a class="vid" href="https://kramdown.gettalong.org/syntax.html" target="_blank" rel="noopener">Syntax de kramdown <small>la referencia completa de la sintaxis, en inglés</small></a><a class="vid" href="https://docs.github.com/es/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax" target="_blank" rel="noopener">Guía de Markdown de GitHub <small>la sintaxis básica de GFM, en español</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="06-lab-2"]');
+  if(!raiz)return;
+  const $=s=>raiz.querySelector(s);
+  const EJ={
+    basico:'# Cómo ilustré Cuentos del río\n\nEmpezó con una pregunta sencilla: ¿cómo se dibuja el agua *sin* dibujar cada gota? La respuesta fueron **manchas grandes** de acuarela.\n\n## Lo que usé\n\n- papel de algodón\n- acuarelas azules y verdes\n  - un pincel ancho\n\n1. Bocetos pequeños\n2. Manchas de fondo\n3. Figuras al final\n\n> La imprenta convierte los azules en algo más oscuro.\n\nMira el proyecto en [Cuentos del río](/proyectos/) y la imagen:\n\n![Portada de «Cuentos del río»](/assets/img/cuentos-del-rio-600.webp)\n',
+    ext:'## Tabla y código\n\n| Proyecto | Año |\n|---|---|\n| Cuentos del río | 2024 |\n| Mercado de flores | 2025 |\n\n```yaml\ntitle: "Mi artículo"\ntags: [acuarela]\n```\n\nUn párrafo con clase y con un id.\n{: .destacado #nota}\n\nUn texto con nota al pie.[^1] Y ~~un error tachado~~.\n\nAcuarela\n: Pintura con pigmentos disueltos en agua.\n\n<div class="aviso" markdown="1">\nDentro de este `div` el **Markdown sí se convierte**.\n</div>\n\n[^1]: La nota al pie sale al final del artículo.\n',
+    no:'Una dirección suelta: https://jekyllrb.com\n\nUna dirección con ángulos: <https://jekyllrb.com>\n\n<div class="aviso">**Esto no se convierte** porque el div no dice markdown="1".</div>\n\nPrimera línea\nsegunda línea del mismo párrafo\n\nHTML de presentación metido en el contenido: <font color="red">texto rojo</font> y <span style="margin:20px">con margen</span>.\n'
+  };
+  const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const slug=t=>t.toLowerCase().replace(/<[^>]+>/g,'').replace(/[^\p{L}\p{N}\s-]/gu,'').trim().replace(/\s/g,'-');
+  function atributos(ial){
+    const a=[];const cls=[];let id='';
+    (ial.match(/\.[\w-]+|#[\w-]+|[\w-]+="[^"]*"/g)||[]).forEach(x=>{
+      if(x[0]==='.')cls.push(x.slice(1));else if(x[0]==='#')id=x.slice(1);else a.push(x);
+    });
+    return (cls.length?' class="'+cls.join(' ')+'"':'')+(id?' id="'+id+'"':'')+(a.length?' '+a.join(' '):'');
+  }
+  function tipografia(t){
+    return t.replace(/\.\.\./g,'…').replace(/---/g,'—').replace(/--/g,'–')
+      .replace(/(^|[\s(\[])"/g,'$1“').replace(/"/g,'”').replace(/(^|[\s(\[])'/g,'$1‘').replace(/'/g,'’');
+  }
+  function inline(t,notas){
+    const guard=[];
+    t=t.replace(/`([^`]+)`/g,(m,c)=>{guard.push('<code class="language-plaintext highlighter-rouge">'+esc(c)+'</code>');return '\u0001'+(guard.length-1)+'\u0002';});
+    t=t.replace(/\[\^(\w+)\]/g,(m,n)=>{if(notas.indexOf(n)<0)notas.push(n);const i=notas.indexOf(n)+1;return '<sup id="fnref:'+n+'"><a href="#fn:'+n+'" class="footnote" rel="footnote" role="doc-noteref">'+i+'</a></sup>';});
+    t=t.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g,'<img src="$2" alt="$1" />');
+    t=t.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,'<a href="$2">$1</a>');
+    t=t.replace(/&lt;(https?:\/\/[^&\s]+)&gt;/g,'<a href="$1">$1</a>').replace(/<(https?:\/\/[^>\s]+)>/g,'<a href="$1">$1</a>');
+    t=t.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?!\*)/g,'$1<em>$2</em>').replace(/~~([^~]+)~~/g,'<del>$1</del>');
+    t=t.split(/(<[^>]+>)/).map((p,i)=>i%2?p:tipografia(p)).join('');
+    return t.replace(/\u0001(\d+)\u0002/g,(m,i)=>guard[+i]);
+  }
+  function bloques(lineas,notas,defs){
+    const out=[];let i=0;
+    const esTabla=(a,b)=>a&&b&&a.indexOf('|')>=0&&/^\s*\|?[\s:|-]+\|[\s:|-]*$/.test(b);
+    while(i<lineas.length){
+      let l=lineas[i];
+      if(!l.trim()){i++;continue;}
+      let m;
+      if((m=l.match(/^```\s*(\w*)\s*$/))){
+        const cod=[];i++;
+        while(i<lineas.length&&!/^```\s*$/.test(lineas[i])){cod.push(lineas[i]);i++;}
+        i++;
+        out.push('<div class="language-'+(m[1]||'plaintext')+' highlighter-rouge"><pre><code>'+esc(cod.join('\n'))+'\n</code></pre></div>');continue;
+      }
+      if((m=l.match(/^\[\^(\w+)\]:\s*(.*)$/))){defs[m[1]]=m[2];i++;continue;}
+      if((m=l.match(/^(#{1,6})\s+(.*?)\s*#*\s*$/))){
+        const n=m[1].length;const tx=inline(m[2],notas);
+        out.push('<h'+n+' id="'+slug(m[2])+'">'+tx+'</h'+n+'>');i++;
+        if(i<lineas.length&&/^\{:\s*[^}]*\}\s*$/.test(lineas[i])){const a=atributos(lineas[i].replace(/^\{:|\}\s*$/g,''));out[out.length-1]=out[out.length-1].replace(/^<h(\d) id="([^"]*)"/,(x,h,id)=>'<h'+h+a.replace(/ id="[^"]*"/,'')+' id="'+(a.match(/ id="([^"]*)"/)||[0,id])[1]+'"');i++;}
+        continue;
+      }
+      if(/^\s*([-*_])(\s*\1){2,}\s*$/.test(l)){out.push('<hr />');i++;continue;}
+      if(/^>/.test(l)){
+        const q=[];while(i<lineas.length&&/^>/.test(lineas[i])){q.push(lineas[i].replace(/^>\s?/,''));i++;}
+        out.push('<blockquote>\n'+bloques(q,notas,defs).join('\n')+'\n</blockquote>');continue;
+      }
+      if(esTabla(l,lineas[i+1])){
+        const filas=[];const cab=l;i+=2;
+        while(i<lineas.length&&lineas[i].indexOf('|')>=0&&lineas[i].trim()){filas.push(lineas[i]);i++;}
+        const cel=s=>s.trim().replace(/^\||\|$/g,'').split('|').map(c=>inline(c.trim(),notas));
+        out.push('<table>\n<thead><tr>'+cel(cab).map(c=>'<th>'+c+'</th>').join('')+'</tr></thead>\n<tbody>\n'+filas.map(f=>'<tr>'+cel(f).map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('\n')+'\n</tbody>\n</table>');continue;
+      }
+      if(/^\s*([-*+]|\d+\.)\s+/.test(l)){
+        const items=[];
+        const mismo=(x)=>{const q=x.match(/^(\s*)([-*+]|\d+\.)\s+/);return !!q&&(q[1].length>0||/\d/.test(q[2])===/\d/.test(l.trim()[0]));};
+        while(i<lineas.length&&/^\s*([-*+]|\d+\.)\s+/.test(lineas[i])&&mismo(lineas[i])){
+          const mm=lineas[i].match(/^(\s*)([-*+]|\d+\.)\s+(.*)$/);
+          items.push({n:mm[1].length,o:/\d/.test(mm[2]),t:mm[3]});i++;
+          while(i<lineas.length&&!lineas[i].trim()&&i+1<lineas.length&&/^\s*([-*+]|\d+\.)\s+/.test(lineas[i+1])&&mismo(lineas[i+1]))i++;
+        }
+        let k=0;
+        const lista=(nivel)=>{
+          const ord=items[k].o;let h='<'+(ord?'ol':'ul')+'>\n';
+          while(k<items.length&&items[k].n>=nivel){
+            if(items[k].n>nivel){h=h.replace(/<\/li>\n$/,'\n')+lista(items[k].n)+'</li>\n';continue;}
+            h+='<li>'+inline(items[k].t,notas)+'</li>\n';k++;
+          }
+          return h+'</'+(ord?'ol':'ul')+'>\n';
+        };
+        out.push(lista(items[0].n).trim());continue;
+      }
+      if(/^<(div|section|aside|figure|table|p|ul|ol|blockquote)\b/i.test(l)){
+        const h=[];while(i<lineas.length&&lineas[i].trim()){h.push(lineas[i]);i++;}
+        const txt=h.join('\n');const md=txt.match(/^<(\w+)([^>]*?)\s+markdown="1"([^>]*)>\n?([\s\S]*?)\n?<\/\1>$/);
+        if(md){out.push('<'+md[1]+md[2]+md[3]+'>\n'+bloques(md[4].split('\n'),notas,defs).join('\n')+'\n</'+md[1]+'>');}
+        else out.push(txt);
+        continue;
+      }
+      // párrafo (con lista de definiciones o atributos al final)
+      const p=[];
+      while(i<lineas.length&&lineas[i].trim()&&!/^(#{1,6}\s|```|>|\s*([-*+]|\d+\.)\s)/.test(lineas[i])&&!/^\[\^\w+\]:/.test(lineas[i])&&!/^\{:/.test(lineas[i])){p.push(lineas[i]);i++;if(/^:\s/.test(lineas[i]||'')){break;}}
+      if(i<lineas.length&&/^:\s+/.test(lineas[i])&&p.length===1){
+        const dd=[];while(i<lineas.length&&/^:\s+/.test(lineas[i])){dd.push(lineas[i].replace(/^:\s+/,''));i++;}
+        out.push('<dl>\n<dt>'+inline(p[0],notas)+'</dt>\n'+dd.map(d=>'<dd>'+inline(d,notas)+'</dd>').join('\n')+'\n</dl>');continue;
+      }
+      let a='';
+      if(i<lineas.length&&/^\{:\s*[^}]*\}\s*$/.test(lineas[i])){a=atributos(lineas[i].replace(/^\{:|\}\s*$/g,''));i++;}
+      out.push('<p'+a+'>'+inline(p.join('\n'),notas)+'</p>');
+    }
+    return out;
+  }
+  function convertir(txt){
+    const notas=[],defs={};
+    const out=bloques(txt.replace(/\r/g,'').split('\n'),notas,defs);
+    if(notas.length){
+      out.push('<div class="footnotes" role="doc-endnotes">\n<ol>\n'+notas.map(n=>'<li id="fn:'+n+'">\n<p>'+inline(defs[n]||'',[])+' <a href="#fnref:'+n+'" class="reversefootnote" role="doc-backlink">&#8617;</a></p>\n</li>').join('\n')+'\n</ol>\n</div>');
+    }
+    return out.join('\n\n');
+  }
+  function pintar(){
+    const txt=$('#c06b-ed').value;
+    let html='';
+    try{html=convertir(txt);}catch(e){html='<p>Error del laboratorio: '+esc(String(e.message))+'</p>';}
+    $('#c06b-html').textContent=html;
+    $('#c06b-vista').srcdoc='<!doctype html><meta charset="utf-8"><style>:root{color-scheme:light dark}body{font:15px/1.55 system-ui,sans-serif;margin:10px}table{border-collapse:collapse}td,th{border:1px solid #8886;padding:3px 8px}img{max-width:100%;background:#8883;min-height:20px;display:inline-block}blockquote{margin:8px 0;padding-left:12px;border-left:3px solid #8886}pre{background:#8882;padding:6px;overflow:auto}code{font-family:ui-monospace,monospace}.destacado{background:#fd06;padding:2px 6px}.aviso{border:1px solid #c80;padding:4px 8px}.footnotes{font-size:.85em;border-top:1px solid #8886}</style><body>'+html;
+    const cuenta=r=>(html.match(r)||[]).length;
+    const av=[];
+    const sinHtml=txt.replace(/```[\s\S]*?```/g,'').replace(/`[^`]*`/g,'');
+    if(/(^|[\s(])https?:\/\/[^\s)>]+/.test(sinHtml.replace(/\]\([^)]*\)/g,'').replace(/<https?:[^>]*>/g,'')))av.push('<b>Dirección suelta:</b> kramdown no la vuelve enlace. Escríbela como <code>&lt;https://…&gt;</code> o <code>[texto](https://…)</code>.');
+    if(/<div[^>]*>[^<]*\*\*[^<]*<\/div>/.test(html)&&!/markdown="1"/.test(txt))av.push('<b>Bloque HTML sin <code>markdown="1"</code>:</b> lo de adentro queda sin convertir (los asteriscos se ven tal cual).');
+    if(/style="|<font/i.test(txt))av.push('<b>HTML de presentación en el contenido:</b> <code>style</code> y <code>&lt;font&gt;</code> atan el texto a un diseño. Usa una clase (<code>{: .destacado}</code>) y defínela en la hoja de estilos.');
+    $('#c06b-out').innerHTML='<b>Resultado:</b> '+cuenta(/<h[1-6] /g)+' títulos (cada uno con su <code>id</code>), '+cuenta(/<p[ >]/g)+' párrafos, '+cuenta(/<li>/g)+' elementos de lista, '+cuenta(/<table>/g)+' tablas, '+cuenta(/<a /g)+' enlaces y '+cuenta(/<img /g)+' imágenes. '+(av.length?av.join(' '):'El texto no lleva HTML de presentación ni direcciones sueltas.');
+  }
+  function cargar(k){
+    $('#c06b-ed').value=EJ[k];
+    raiz.querySelectorAll('#c06b-ej button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===k)));
+    pintar();
+  }
+  $('#c06b-ej').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)cargar(b.dataset.v);});
+  $('#c06b-ed').addEventListener('input',()=>{raiz.querySelectorAll('#c06b-ej button').forEach(b=>b.setAttribute('aria-pressed','false'));pintar();});
+  cargar('basico');
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="06-lab-1"]');
+  if(!raiz)return;
+  const $=s=>raiz.querySelector(s);
+  const ARTS=[
+    {f:'2025-03-14-como-ilustre-cuentos-del-rio',titulo:'Cómo ilustré Cuentos del río',cats:['procesos']},
+    {f:'2025-06-02-bocetos-para-mercado-de-flores',titulo:'Bocetos para Mercado de flores',cats:['procesos']},
+    {f:'2025-10-20-una-identidad-para-el-cafe-de-la-esquina',titulo:'Una identidad para El café de la esquina',cats:['marca']}
+  ];
+  const ESTILOS={date:'/:categories/:year/:month/:day/:title:output_ext',pretty:'/:categories/:year/:month/:day/:title/',none:'/:categories/:title:output_ext',ordinal:'/:categories/:year/:y_day/:title:output_ext'};
+  const ORIGINAL='/blog/:year/:title/';
+  const pad=n=>String(n).padStart(2,'0');
+  function datos(a){
+    const m=a.f.match(/^(\d{4})-(\d{2})-(\d{2})-(.*)$/);
+    const d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3]));
+    const ini=Date.UTC(+m[1],0,0);
+    const yd=Math.round((d.getTime()-ini)/86400000);
+    return {':year':m[1],':short_year':m[1].slice(2),':month':m[2],':i_month':String(+m[2]),':day':m[3],':i_day':String(+m[3]),':y_day':String(yd).padStart(3,'0'),':title':m[4],':slug':m[4].toLowerCase().replace(/[^a-z0-9]+/g,'-'),':categories':a.cats.join('/'),':output_ext':'.html'};
+  }
+  function calcular(patron,a){
+    const v=datos(a);
+    let u=patron.replace(/:(short_year|year|i_month|month|i_day|day|y_day|title|slug|categories|output_ext)\b/g,(x)=>v[x]!==undefined?v[x]:x);
+    u=u.replace(/\/{2,}/g,'/');
+    if(u[0]!=='/')u='/'+u;
+    return u;
+  }
+  function ruta(u){return '_site'+(/\/$/.test(u)?u+'index.html':u);}
+  function pintar(){
+    const a=ARTS[+$('#c06a-art').value];
+    let pat=$('#c06a-txt').value.trim()||ORIGINAL;
+    const donde=$('#c06a-donde').value;
+    const avisos=[];
+    let efectivo=pat;
+    if(ESTILOS[pat]){
+      if(donde==='fm'){avisos.push('<b>Los estilos con nombre (<code>'+pat+'</code>) solo valen en <code>_config.yml</code>.</b> En el front matter no se reconocen: Jekyll escribiría la dirección literal. Aquí se muestra el global equivalente: '+ESTILOS[pat]+'.');}
+      efectivo=ESTILOS[pat];
+    }
+    const nueva=calcular(efectivo,a);
+    const vieja=calcular(ORIGINAL,a);
+    $('#c06a-url').textContent=nueva;
+    $('#c06a-ruta').textContent='Jekyll escribe: '+ruta(nueva);
+    const v=datos(a);
+    const filas=[[':year',v[':year']],[':month',v[':month']],[':day',v[':day']],[':y_day',v[':y_day']],[':title',v[':title']],[':slug',v[':slug']],[':categories',v[':categories']],[':output_ext',v[':output_ext']]];
+    $('#c06a-tab').innerHTML='<tr><th>marcador</th><th>valor</th></tr>'+filas.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('');
+    const cambio=nueva!==vieja;
+    const modo=$('#c06a-enl').value;
+    const enlaces=[
+      {donde:'index.md',cod:modo==='mano'?'[Cómo lo hice]('+vieja+')':'[Cómo lo hice]({% post_url '+a.f+' %})',sigue:modo==='post_url'},
+      {donde:'otro artículo del blog',cod:modo==='mano'?'<a href="'+vieja+'">…</a>':'{% post_url '+a.f+' %}',sigue:modo==='post_url'},
+      {donde:'el enlace que un lector guardó o compartió (fuera de tu sitio)',cod:vieja,sigue:false}
+    ];
+    $('#c06a-lista').innerHTML=enlaces.map(e=>{
+      const ok=!cambio||e.sigue;
+      const apunta=e.sigue?nueva:vieja;
+      return '<li class="'+(ok?'c06a-ok':'c06a-mal')+'"><span><b>'+(ok?'funciona':'da 404')+'</b> · '+e.donde+'</span><code>'+e.cod.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</code><code>→ '+apunta+'</code></li>';
+    }).join('');
+    let msg='';
+    if(!cambio)msg='La dirección es <b>la original</b>: ningún enlace se rompe. Cambia el permalink y vuelve a mirar los enlaces.';
+    else{
+      const rotos=enlaces.filter(e=>!e.sigue).length;
+      msg='<b>La dirección cambió</b> de <code>'+vieja+'</code> a <code>'+nueva+'</code>. '+rotos+' de 3 enlaces dan 404. ';
+      msg+=modo==='post_url'?'Los enlaces con <code>post_url</code> siguieron al artículo; el que ya circulaba fuera de tu sitio, no. Para ese queda un aviso en la dirección vieja (<code>jekyll-redirect-from</code>).':'Los enlaces escritos a mano apuntan a la dirección vieja. Con <code>post_url</code> los de tu sitio se actualizan solos; los de afuera, no.';
+    }
+    if(!/\/$/.test(nueva)&&!/\.html$/.test(nueva))avisos.push('La dirección no termina en <code>/</code> ni en <code>.html</code>: Jekyll escribe un archivo sin extensión y el servidor puede entregarlo como descarga.');
+    if(/\/$/.test(nueva))avisos.push('Termina en <code>/</code>: es una <b>dirección limpia</b>, con una carpeta y un <code>index.html</code> adentro.');
+    $('#c06a-out').innerHTML=msg+' '+avisos.join(' ');
+  }
+  ['#c06a-art','#c06a-donde','#c06a-enl'].forEach(s=>$(s).addEventListener('change',pintar));
+  $('#c06a-pre').addEventListener('change',()=>{$('#c06a-txt').value=$('#c06a-pre').value;pintar();});
+  $('#c06a-txt').addEventListener('input',pintar);
+  $('#c06a-txt').value=ORIGINAL;
+  pintar();
+})();
+</script>
+</body>
+</html>

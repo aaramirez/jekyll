@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El primer sitio · Sitios con Jekyll y GitHub Pages · Sitios con Jekyll y GitHub Pages</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Cómo se hace un sitio estático con Jekyll, cómo se publica gratis en GitHub Pages y qué pedirle a un asistente de IA para que genere páginas con una estructura que se pueda mantener.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="instalar-y-primer-sitio">
+<header class="topbar"><a class="brand" href="index.html">Sitios con <b>Jekyll</b></a><span class="eyebrow">Curso visual e interactivo · Desarrollo de software</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 02 DE 16</span><h1>Instalar Jekyll y el primer sitio</h1><p class="lede">Antes de pasar el portafolio de Rocío a Jekyll hay que tener Jekyll en el computador. Este capítulo instala Ruby, Bundler y Jekyll en Windows, macOS y Linux con los comandos de la documentación oficial, crea el primer sitio con jekyll new y lo mira en el navegador con un servidor local que se regenera al guardar. También explica el Gemfile y por qué conviene que tu computador use la misma versión de Jekyll que GitHub, qué hacer si no quieres instalar nada y cómo leer los errores más comunes.</p><p class="descargas"><a href="02-instalar-y-primer-sitio.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><div class="prose"><p>En el capítulo anterior viste por qué un generador. Ahora lo instalas y creas un sitio de prueba. La carpeta de este capítulo, <code>cap02_primer_sitio/</code>, es exactamente lo que crea el comando <code>jekyll new</code> con el tema por omisión, sin tocar: sirve de punto de partida y de comparación para lo que sigue. Todas las carpetas del curso (<code>cap02_primer_sitio/</code> a <code>cap16_proyecto_final/</code>) vienen en un solo archivo, <code>https://aaramirez.github.io/jekyll/portafolio.zip</code>.</p><p>Una advertencia honesta antes de empezar: la instalación de Ruby es la parte menos amable del curso. Es un paso que haces una vez, y casi todos los problemas del curso viven aquí. Por eso el capítulo termina con una sección de errores y cómo leerlos. Y si prefieres no instalar nada, hay un camino que lo evita (el de la quinta sección).</p></div></section>
+<section><h2>Ruby y Bundler: lo justo para usarlos, con los comandos de cada sistema operativo</h2><div class="prose"><p>Jekyll está escrito en <b>Ruby</b> (un lenguaje de programación), y se distribuye como una <b>gema</b> (<i>gem</i>): un paquete de Ruby, como una aplicación de tu teléfono pero para este lenguaje. Para usarlo necesitas tres piezas, y nada más:</p><ul><li><b>Ruby</b>, el lenguaje y su intérprete. Jekyll 4.4 pide Ruby 2.7 o más nuevo, según su documentación; en el curso usamos Ruby 3.x.</li><li><b>RubyGems</b> (el programa <code>gem</code>), el instalador de gemas. Viene con Ruby.</li><li><b>Bundler</b> (el programa <code>bundle</code>), que lee un archivo de lista de compras llamado <code>Gemfile</code> y se asegura de que tu sitio use <b>exactamente</b> las versiones de gemas que tú anotaste. Sin Bundler, cada computador usaría las que tenga a mano.</li></ul></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en una receta de cocina. Ruby es la cocina, las gemas son los ingredientes que compras en el mercado, y Bundler es quien lee la receta (el <code>Gemfile</code>) y trae la marca y la cantidad exactas, para que el plato salga igual en tu casa, en la de tu vecino y en la cocina de GitHub.</p></div><div class="prose"><p>Para Jekyll también hacen falta las <b>herramientas de compilación</b> (un compilador de C y <code>make</code>) porque algunas gemas traen partes escritas en C que se arman al instalarlas (por eso a veces ves el aviso «with native extensions», con extensiones nativas). Cada sistema las trae de una forma distinta, y esa es la diferencia entre los comandos de abajo.</p><p>Estos comandos son los de la documentación oficial de Jekyll (jekyllrb.com/docs/installation); la única variante es el instalador de Windows con <code>winget</code> (<i>Windows Package Manager</i>, el instalador de programas de Windows por línea de comandos), cuyo identificador se comprobó con <code>winget search</code> en esta máquina. Elige la pestaña de tu sistema y ejecútalos uno por uno.</p><p><b>Windows.</b> La documentación recomienda RubyInstaller, un instalador de Ruby que incluye el kit de desarrollo (<i>DevKit</i>). Puedes bajarlo de rubyinstaller.org («Ruby+Devkit») o instalarlo con <code>winget</code>. Cuando <code>winget</code> termine, <b>cierra la terminal y abre una nueva</b>, para que Windows vea el cambio en el <code>PATH</code> (la lista de carpetas donde busca programas). Recién entonces ejecuta <code>ridk install</code> (el programa del kit), que abre un menú: elige la opción que instala MSYS2 (un entorno de herramientas de Linux para Windows) y su cadena de herramientas MINGW (el compilador de C), que es la que Jekyll necesita. Después, instala Jekyll.</p><div class="cmds"><div class="cmd-panel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>winget install RubyInstallerTeam.RubyWithDevKit.3.3</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ridk install</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>gem install jekyll bundler</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>macOS.</b> El sistema trae un Ruby, pero la documentación de Jekyll recomienda no usarlo y, en su lugar, instalar uno propio con un administrador de versiones. Su guía usa <b>Homebrew</b> (el instalador de programas de macOS) y <b>chruby</b> con <b>ruby-install</b>.</p><div class="cmds"><div class="cmd-panel" data-so="mac"><p class="cmd-nota">macOS</p><div class="cmd-l"><code>/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>brew install chruby ruby-install</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ruby-install ruby 3.3.4</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>echo "source $(brew --prefix)/opt/chruby/share/chruby/chruby.sh" &gt;&gt; ~/.zshrc</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>echo "source $(brew --prefix)/opt/chruby/share/chruby/auto.sh" &gt;&gt; ~/.zshrc</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>echo "chruby ruby-3.3.4" &gt;&gt; ~/.zshrc</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>gem install jekyll bundler</code><button type="button" class="copiar">Copiar</button></div></div></div><p>(Cierra la terminal y ábrela de nuevo antes del último comando. Si usas Bash, cambia <code>~/.zshrc</code> por <code>~/.bash_profile</code>. La documentación de Jekyll usa como ejemplo una versión más nueva, <code>3.4.1</code>: cualquier Ruby 3 reciente sirve; aquí se usa 3.3 para coincidir con el que usa GitHub.)</p><p><b>Linux.</b> Instala Ruby con las herramientas de compilación usando el gestor de paquetes de tu distribución:</p><div class="cmds"><div class="cmd-panel" data-so="linux"><p class="cmd-nota">Linux (Ubuntu y Debian)</p><p class="cmd-nota">Linux (Fedora)</p><div class="cmd-l"><code>sudo apt-get install ruby-full build-essential zlib1g-dev</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>sudo dnf install ruby ruby-devel openssl-devel redhat-rpm-config gcc-c++ @development-tools</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Y, para no instalar gemas como administrador (la documentación lo desaconseja), configura una carpeta de gemas en tu usuario y después instala Jekyll y Bundler:</p><div class="cmds"><div class="cmd-panel" data-so="linux"><p class="cmd-nota">Linux</p><div class="cmd-l"><code>echo '# Install Ruby Gems to ~/gems' &gt;&gt; ~/.bashrc</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>echo 'export GEM_HOME="$HOME/gems"' &gt;&gt; ~/.bashrc</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>echo 'export PATH="$HOME/gems/bin:$PATH"' &gt;&gt; ~/.bashrc</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source ~/.bashrc</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>gem install jekyll bundler</code><button type="button" class="copiar">Copiar</button></div></div></div></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Comprueba tu instalación</h3></div><p>Vas a pedirle a cada programa que diga su versión. Solo lee: no instala ni cambia nada.</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>ruby -v</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>gem -v</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>bundle -v</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>jekyll -v</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Abre una terminal nueva y ejecuta los cuatro comandos, uno por uno.</span></li><li><span>Compara cada versión con lo que pide el curso: Ruby 3 y Jekyll 4.4. En esta máquina (Windows con RubyInstaller) la respuesta fue la de abajo; la tuya tendrá otros números según lo que instalaste:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">ruby 3.0.4p208 (2022-04-12 revision 3fa771dded) [x64-mingw32]</span>
+<span class="ln">3.2.33</span>
+<span class="ln">Bundler version 2.5.23</span>
+<span class="ln">jekyll 4.4.1</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><b>Qué observar:</b> cada comando imprime una versión y ningún error. Si alguno dice «no se reconoce» o <code>command not found</code>, la terminal no encuentra el programa: ciérrala, abre otra y, si sigue igual, mira la tabla de errores al final del capítulo.</p></div><div class="prose"><p>Una nota sobre lo que se ejecutó aquí: en esta máquina (Windows) se probaron <code>jekyll new</code>, <code>bundle exec jekyll build</code> y <code>serve</code>, y los demás comandos de Windows se comprobaron solo con <code>winget search</code>. Los comandos de macOS y Linux son los de la documentación de Jekyll y no se ejecutaron en este computador. Si algo no coincide con tu sistema, la fuente que manda es jekyllrb.com/docs/installation.</p></div><figure class="fig fig-arquitectura" id="02-diagrama-1"><div class="lienzo"><svg viewBox="0 0 860 380" style="min-width:760px" role="img" aria-label="Las piezas que se instalan, de abajo hacia arriba. Una pila de cuatro capas. Abajo, las herramientas de compilación del sistema: en Windows el kit DevKit de RubyInstaller con ridk install, en macOS Homebrew y en Linux build-essential o el grupo de desarrollo. Encima, Ruby y RubyGems, el programa gem. Encima, Bundler, el programa bundle. Arriba, Jekyll y sus complementos como gemas. A la derecha, el Gemfile entra a Bundler con la lista de gemas y Bundler escribe el Gemfile.lock con las versiones exactas. A la izquierda, una nota: lo de la pila se instala una vez por computador, y el Gemfile es por sitio.">
+<defs>
+<marker id="f02d1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<text x="14" y="52" class="t t-s t-b">La pila se instala</text>
+<text x="14" y="68" class="t t-s t-b">una vez por computador.</text>
+<text x="14" y="104" class="t t-s t-m">El Gemfile es de cada sitio:</text>
+<text x="14" y="120" class="t t-s t-m">dice qué versiones usa.</text>
+<rect x="190" y="24" width="380" height="62" rx="8" class="c-apl"/>
+<text x="380" y="50" class="t t-b k-apl" text-anchor="middle">Jekyll y sus complementos</text>
+<text x="380" y="70" class="t t-s t-m" text-anchor="middle">gemas: jekyll, minima, jekyll-feed…</text>
+<rect x="190" y="96" width="380" height="62" rx="8" class="c-tra"/>
+<text x="380" y="122" class="t t-b k-tra" text-anchor="middle">Bundler (el programa bundle)</text>
+<text x="380" y="142" class="t t-s t-m" text-anchor="middle">instala lo que dice el Gemfile</text>
+<rect x="190" y="168" width="380" height="62" rx="8" class="c-red"/>
+<text x="380" y="194" class="t t-b k-red" text-anchor="middle">Ruby y RubyGems (el programa gem)</text>
+<text x="380" y="214" class="t t-s t-m" text-anchor="middle">el lenguaje y el instalador de gemas</text>
+<rect x="190" y="240" width="380" height="120" rx="8" class="c-fis"/>
+<text x="380" y="266" class="t t-b k-fis" text-anchor="middle">Herramientas de compilación</text>
+<text x="380" y="290" class="t t-s" text-anchor="middle">Windows: el DevKit (ridk install)</text>
+<text x="380" y="308" class="t t-s" text-anchor="middle">macOS: Homebrew, que instala lo necesario</text>
+<text x="380" y="326" class="t t-s" text-anchor="middle">Linux: build-essential o @development-tools</text>
+<rect x="640" y="96" width="210" height="62" rx="8" class="caja"/>
+<text x="745" y="122" class="t t-s t-b t-mono" text-anchor="middle">Gemfile</text>
+<text x="745" y="142" class="t t-s t-m" text-anchor="middle">la lista de gemas que pides</text>
+<path d="M638 127H574" class="ln" marker-end="url(#f02d1-a)"/>
+<rect x="640" y="190" width="210" height="62" rx="8" class="caja"/>
+<text x="745" y="216" class="t t-s t-b t-mono" text-anchor="middle">Gemfile.lock</text>
+<text x="745" y="236" class="t t-s t-m" text-anchor="middle">las versiones exactas</text>
+<path d="M574 150H606V221H636" class="ln" marker-end="url(#f02d1-a)"/>
+<text x="612" y="268" class="t t-xs t-m">BUNDLER LO ESCRIBE;</text>
+<text x="612" y="282" class="t t-xs t-m">VA EN GIT</text>
+</svg></div><figcaption><b>Las piezas que se instalan, de abajo hacia arriba.</b> Una pila de cuatro capas. Abajo, el sistema operativo con sus herramientas de compilación (en Windows, el kit DevKit de RubyInstaller; en macOS, las herramientas de línea de comandos y Homebrew; en Linux, <code>build-essential</code> o el grupo de desarrollo). Encima, Ruby y RubyGems (el programa <code>gem</code>). Encima, Bundler (el programa <code>bundle</code>). Arriba, Jekyll y sus complementos como gemas. A la derecha, una flecha del <code>Gemfile</code> a Bundler, que anota las versiones exactas en <code>Gemfile.lock</code>. A la izquierda, la nota: «se instala una vez por computador; el Gemfile es por sitio».</figcaption></figure></section>
+<section><h2><code>jekyll new</code> y lo que crea</h2><div class="prose"><p>Con Jekyll instalado, crear un sitio es un comando. Ve a una carpeta de trabajo (por ejemplo, tu carpeta personal) y ejecuta <code>jekyll new primer-sitio</code>. Jekyll crea la carpeta <code>primer-sitio</code>, escribe los archivos iniciales y además corre por ti <code>bundle install</code>, que descarga las gemas que el <code>Gemfile</code> pide. En esta máquina, ese comando tardó unos 11,5 segundos con las gemas ya en caché (medido con <code>time</code>; la primera vez, con descargas, será más):</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">Running bundle install in C:/Users/tu-nombre/primer-sitio...</span>
+<span class="ln">  Bundler: Fetching gem metadata from https://rubygems.org/...........</span>
+<span class="ln">  Bundler: Resolving dependencies...</span>
+<span class="ln">  Bundler: Bundle complete! 7 Gemfile dependencies, 40 gems now installed.</span>
+<span class="ln">  Bundler: Use `bundle info [gemname]` to see where a bundled gem is installed.</span>
+<span class="ln">New jekyll site installed in C:/Users/tu-nombre/primer-sitio.</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Lo que aparece en la carpeta, contado archivo por archivo (es lo que trae <code>cap02_primer_sitio/</code>):</p><div class="tbl"><table><thead><tr><th>Archivo o carpeta</th><th>Para qué sirve</th></tr></thead><tbody><tr><td><code>_config.yml</code></td><td>La configuración del sitio: título, descripción, tema y complementos. Un archivo de texto en un formato llamado <b>YAML</b> (<i>YAML Ain't Markup Language</i>), de líneas <code>clave: valor</code>. Lo ves a fondo en el capítulo 3.</td></tr><tr><td><code>index.markdown</code></td><td>La página de inicio. Empieza con una ficha entre dos líneas <code>---</code> (el <b>front matter</b>, el capítulo 3) que dice qué plantilla usar.</td></tr><tr><td><code>about.markdown</code></td><td>Otra página, con su dirección (<code>permalink: /about/</code>).</td></tr><tr><td><code>_posts/2026-12-12-welcome-to-jekyll.markdown</code></td><td>Un artículo de ejemplo. El nombre empieza con la fecha: <code>AÑO-MES-DÍA-título</code>.</td></tr><tr><td><code>404.html</code></td><td>La página que se muestra cuando una dirección no existe.</td></tr><tr><td><code>Gemfile</code> y <code>Gemfile.lock</code></td><td>La lista de gemas y la lista exacta de lo que quedó instalado.</td></tr><tr><td><code>.gitignore</code></td><td>Le dice a Git (<i>sistema de control de versiones</i>) qué carpetas no guardar (<code>_site</code>, <code>.jekyll-cache</code>, <code>vendor</code>…).</td></tr></tbody></table></div><p>Fíjate también en lo que <b>no</b> está. No hay carpeta <code>_layouts</code>, ni <code>_includes</code>, ni <code>_sass</code>, ni CSS. Todo eso lo trae el tema, que es una gema llamada <b>minima</b> y vive fuera de tu carpeta. Para ver dónde, ejecuta <code>bundle info minima</code> dentro del sitio: en esta máquina respondió <code>* minima (2.5.2)</code> y una ruta dentro de las gemas de Ruby, con sus <code>_layouts</code> (<code>default</code>, <code>home</code>, <code>page</code> y <code>post</code>), sus <code>_includes</code> y sus <code>_sass</code>. Cuando quieras cambiar el aspecto, copias uno de esos archivos a tu carpeta y el tuyo gana (lo ves en el capítulo 8). Este curso empieza desde cero, sin tema, justamente para que veas cada pieza.</p></div><figure class="fig fig-esquema" id="02-diagrama-2"><div class="lienzo"><svg viewBox="0 0 860 400" style="min-width:760px" role="img" aria-label="Lo que crea jekyll new. A la izquierda, el árbol de la carpeta primer-sitio con siete entradas: _config.yml, la configuración; _posts, los artículos; 404.html, la página de error; about.markdown, una página; index.markdown, el inicio; Gemfile, las gemas pedidas; y Gemfile.lock, las gemas instaladas. A la derecha, una caja punteada con lo que vive dentro de la gema minima, fuera de tu carpeta: _layouts con default, home, page y post; _includes con head, header y footer; y _sass. Una flecha punteada desde _config.yml, que dice theme: minima, llega a esa caja: el tema aporta lo que no ves.">
+<defs>
+<marker id="f02d2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<rect x="10" y="10" width="450" height="380" rx="10" class="caja"/>
+<text x="26" y="38" class="t t-b t-mono">primer-sitio/</text>
+<g class="t t-s t-mono">
+<text x="46" y="72">_config.yml</text><text x="46" y="110">_posts/</text><text x="46" y="148">404.html</text><text x="46" y="186">about.markdown</text><text x="46" y="224">index.markdown</text><text x="46" y="262">Gemfile</text><text x="46" y="300">Gemfile.lock</text>
+</g>
+<g class="t t-s t-m">
+<text x="190" y="72">configuración del sitio</text><text x="190" y="110">artículos con fecha</text><text x="190" y="148">la página de error</text><text x="190" y="186">una página (/about/)</text><text x="190" y="224">la página de inicio</text><text x="190" y="262">las gemas que pides</text><text x="190" y="300">las gemas instaladas</text>
+</g>
+<path d="M36 82V300" class="ln"/>
+<g class="ln"><path d="M36 68H42M36 106H42M36 144H42M36 182H42M36 220H42M36 258H42M36 296H42"/></g>
+<text x="26" y="350" class="t t-s t-m">Siete entradas; el resto lo trae el tema.</text>
+<rect x="520" y="60" width="330" height="270" rx="10" style="fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:6 4"/>
+<text x="535" y="84" class="t t-s t-b">Dentro de la gema minima,</text>
+<text x="535" y="100" class="t t-s t-b">fuera de tu carpeta</text>
+<rect x="540" y="116" width="290" height="78" rx="6" class="c-apl"/>
+<text x="552" y="136" class="t t-s t-mono t-b">_layouts/</text>
+<text x="552" y="154" class="t t-s t-m">default, home, page, post</text>
+<rect x="540" y="204" width="290" height="62" rx="6" class="c-red"/>
+<text x="552" y="224" class="t t-s t-mono t-b">_includes/</text>
+<text x="552" y="242" class="t t-s t-m">head, header, footer…</text>
+<rect x="540" y="276" width="290" height="40" rx="6" class="c-tra"/>
+<text x="552" y="300" class="t t-s t-mono t-b">_sass/   <tspan class="t-m" style="font-family:var(--f-display)">los estilos</tspan></text>
+<path d="M186 66C250 20 450 20 516 84" class="ln ln-d" marker-end="url(#f02d2-a)"/>
+<text x="330" y="30" class="t t-s t-mono" text-anchor="middle">theme: minima</text>
+</svg></div><figcaption><b>Lo que crea <code>jekyll new</code>.</b> Dos columnas. A la izquierda, el árbol de la carpeta <code>primer-sitio/</code> con sus siete entradas: <code>_config.yml</code>, <code>_posts/</code>, <code>404.html</code>, <code>about.markdown</code>, <code>index.markdown</code>, <code>Gemfile</code> y <code>Gemfile.lock</code>, cada una con una etiqueta de una línea (configuración, artículos, página de error, página, inicio, gemas pedidas, gemas instaladas). A la derecha, otra caja en línea punteada, «dentro de la gema minima, fuera de tu carpeta», con <code>_layouts/</code>, <code>_includes/</code> y <code>_sass/</code>. Una flecha punteada de <code>_config.yml</code> (<code>theme: minima</code>) a esa caja dice «el tema aporta lo que no ves».</figcaption></figure></section>
+<section><h2><code>bundle exec jekyll serve</code>: el sitio en tu computador y la recarga en vivo</h2><div class="prose"><p>Para ver el sitio, no hace falta publicarlo: Jekyll trae un servidor propio. Entra en la carpeta del sitio y ejecuta <code>bundle exec jekyll serve</code>. Al terminar de construir (<i>build</i>: armar el sitio completo en la carpeta <code>_site</code>), imprime la dirección donde escucha, <code>http://127.0.0.1:4000/</code> (también funciona <code>http://localhost:4000/</code>). Ábrela en el navegador: ahí está tu primer sitio. <code>127.0.0.1</code> es la dirección de <b>tu propio computador</b> y <code>4000</code> el <b>puerto</b> (la «puerta» por la que escucha). Nadie más en internet puede verlo.</p><p>¿Por qué <code>bundle exec</code> delante? Porque le dice a Bundler: «ejecuta Jekyll con las versiones del <code>Gemfile.lock</code> de esta carpeta, no con las que haya instaladas por ahí». Sin esas dos palabras, el sistema puede usar otra versión de Jekyll y verás errores que no tienen nada que ver con tu sitio.</p><p>El servidor hace dos cosas. La primera es <b>construir</b> el sitio a una carpeta llamada <code>_site</code> (el capítulo 3 explica qué contiene). La segunda es <b>vigilar</b> tus archivos: cada vez que guardas uno, Jekyll vuelve a construir <b>el sitio completo</b>; en uno chico, eso tarda décimas de segundo. (La opción <code>--incremental</code> reconstruye solo lo cambiado, pero es experimental y el curso no la usa.) En la prueba, al añadir una línea a <code>about.markdown</code> con el servidor encendido, Jekyll escribió en su registro <code>Regenerating: 1 file(s) changed</code> y, en el siguiente renglón, <code>about.markdown</code> y <code>...done in 0.1567114 seconds</code>: una décima de segundo, y la página nueva ya respondía. La construcción inicial del sitio de ejemplo fue de 1,3 a 1,5 segundos en las tres veces que se midió.</p><p>Dos advertencias que ahorran frustración:</p><ul><li><b>El navegador no se recarga solo.</b> Jekyll regenera los archivos, pero tú tienes que refrescar la pestaña (F5). Hay una opción, <code>--livereload</code>, que recarga la pestaña por ti, y la documentación de Jekyll la describe, pero depende de una gema (<i>EventMachine</i>) con una parte compilada. En esta máquina (Windows con Ruby 3.0.4) falló con <code>Unable to load the EventMachine C extension</code> y el servidor no arrancó. Si te pasa, no pierdes nada: deja el servidor sin esa opción y refresca a mano.</li><li><b><code>_config.yml</code> no se vuelve a leer solo.</b> Lo dice el mismo archivo, en un comentario cerca del inicio: si lo cambias, detén el servidor (Ctrl+C en la terminal) y vuelve a arrancarlo.</li></ul><p>Otras opciones útiles de <code>serve</code>, de la misma documentación: <code>--port 4001</code> si el 4000 está ocupado, <code>--drafts</code> para ver también los borradores (capítulo 6) y <code>--open-url</code> para abrir el navegador al arrancar. Para detener el servidor, Ctrl+C. Para construir <b>sin</b> servidor, solo <code>bundle exec jekyll build</code>: en esta máquina, el comando completo (arrancar Ruby y construir el sitio de ejemplo) tardó unos 4,2 segundos en total.</p></div><figure class="fig fig-flujo" id="02-diagrama-3"><div class="lienzo"><svg viewBox="0 0 860 440" style="min-width:760px" role="img" aria-label="Lo que pasa cuando guardas un archivo con jekyll serve encendido. Cuatro participantes: tu editor, la carpeta del sitio, Jekyll y el navegador. Uno: guardas about.markdown en el editor. Dos: Jekyll, que vigila la carpeta, ve el cambio. Tres: Jekyll vuelve a construir el sitio completo y lo escribe en la carpeta _site. Cuatro: tú refrescas el navegador con F5. Cinco: el navegador pide la página a 127.0.0.1:4000. Seis: Jekyll responde con la versión nueva. Una barra a la derecha marca una décima de segundo junto a los pasos dos y tres, y una nota dice que con livereload el paso cuatro es automático.">
+<defs>
+<marker id="f02d3-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="f02d3-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker>
+</defs>
+<rect x="30" y="12" width="120" height="44" rx="8" class="d-casa"/><text x="90" y="39" class="t t-s t-b k-casa" text-anchor="middle">Tu editor</text>
+<rect x="215" y="12" width="150" height="44" rx="8" class="caja"/><text x="290" y="31" class="t t-s t-b" text-anchor="middle">Carpeta del sitio</text><text x="290" y="47" class="t t-xs t-m" text-anchor="middle">Y SU _SITE</text>
+<rect x="430" y="12" width="140" height="44" rx="8" class="c-red"/><text x="500" y="39" class="t t-s t-b k-red" text-anchor="middle">Jekyll (serve)</text>
+<rect x="630" y="12" width="120" height="44" rx="8" class="d-inet"/><text x="690" y="39" class="t t-s t-b k-inet" text-anchor="middle">Navegador</text>
+<path d="M90 56V420M290 56V420M500 56V420M690 56V420" class="vida"/>
+<path d="M90 100H286" class="ln" style="stroke:var(--accent)" marker-end="url(#f02d3-c)"/>
+<text x="100" y="92" class="t t-s t-b">① guardas about.markdown</text>
+<path d="M496 150H294" class="ln" marker-end="url(#f02d3-a)"/>
+<text x="304" y="142" class="t t-s">② ve que el archivo cambió</text>
+<path d="M496 200H294" class="ln" marker-end="url(#f02d3-a)"/>
+<text x="304" y="192" class="t t-s">③ reconstruye el sitio y lo</text>
+<text x="304" y="216" class="t t-s">escribe en _site/ (0,16 s)</text>
+<path d="M830 262H694" class="ln" style="stroke:var(--accent)" marker-end="url(#f02d3-c)"/>
+<text x="826" y="254" class="t t-s t-b" text-anchor="end">④ tú: F5</text>
+<path d="M690 304H504" class="ln" marker-end="url(#f02d3-a)"/>
+<text x="680" y="296" class="t t-s t-mono" text-anchor="end">⑤ GET 127.0.0.1:4000/about/</text>
+<path d="M500 354H686" class="ln" style="stroke:var(--accent)" marker-end="url(#f02d3-c)"/>
+<text x="510" y="346" class="t t-s t-b">⑥ la página nueva</text>
+<rect x="790" y="120" width="18" height="110" rx="4" class="c-red"/>
+<text x="780" y="168" class="t t-xs k-red" text-anchor="end">UNA</text>
+<text x="780" y="181" class="t t-xs k-red" text-anchor="end">DÉCIMA</text>
+<text x="780" y="194" class="t t-xs k-red" text-anchor="end">DE SEGUNDO</text>
+<rect x="520" y="378" width="320" height="42" rx="6" style="fill:var(--warm-soft);stroke:var(--warm);stroke-dasharray:4 4"/>
+<text x="680" y="396" class="t t-s" text-anchor="middle">Con --livereload, el paso ④ es automático</text>
+<text x="680" y="411" class="t t-s t-m" text-anchor="middle">(si tu sistema la soporta)</text>
+</svg></div><figcaption><b>Lo que pasa cuando guardas un archivo con <code>jekyll serve</code> encendido.</b> Cuatro participantes de izquierda a derecha: tu editor, la carpeta del sitio, Jekyll (el servidor) y el navegador. El tiempo corre hacia abajo. ① Tú guardas <code>about.markdown</code> en el editor. ② Jekyll, que vigila la carpeta, ve el cambio. ③ Jekyll vuelve a construir el sitio completo y lo escribe en <code>_site/</code>. ④ Tú refrescas el navegador (F5). ⑤ El navegador pide la página a <code>127.0.0.1:4000</code> y recibe la versión nueva. Una barra a la derecha marca «una décima de segundo» junto a los pasos ② y ③, y una nota sobre ④: «con <code>--livereload</code> este paso es automático».</figcaption></figure><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Crea tu primer sitio y míralo en el navegador</h3></div><p>Vas a crear un sitio nuevo con <code>jekyll new</code>, encender el servidor local, cambiar un texto y ver cómo se regenera. Necesitas Jekyll instalado (la sección anterior). No publica nada: todo queda en tu computador y la carpeta se puede borrar al final.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>cd "$HOME"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>jekyll new primer-sitio</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd primer-sitio</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>bundle info minima</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>bundle exec jekyll serve</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd ~</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>jekyll new primer-sitio</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd primer-sitio</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>bundle info minima</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>bundle exec jekyll serve</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Cuando el servidor diga <code>Server running...</code>, abre <code>http://localhost:4000/</code> en el navegador. Haz clic en «About» y en el título del artículo de ejemplo.</span></li><li><span>Sin detener el servidor, abre <code>about.markdown</code> con tu editor de texto, cambia una frase y guarda. Mira la terminal y después refresca la pestaña del navegador.</span></li><li><span>Cambia ahora el <code>title</code> de <code>_config.yml</code>, guarda y refresca: ¿cambió el título del sitio? Detén el servidor con Ctrl+C, vuelve a arrancarlo con el último comando y refresca otra vez.</span></li><li><span>Cuando termines, detén el servidor con Ctrl+C.</span></li></ol><p><b>Qué observar:</b> al guardar <code>about.markdown</code>, la terminal imprime <code>Regenerating: 1 file(s) changed</code> con el nombre del archivo y un <code>...done in</code> de décimas de segundo; al refrescar, ves tu frase. Con <code>_config.yml</code>, en cambio, no pasa nada hasta que reinicias el servidor: es el comportamiento que el propio archivo anuncia. <code>bundle info minima</code> te mostró la carpeta oculta donde vive el tema, con los <code>_layouts</code> que tu sitio usa sin tenerlos. Si <code>jekyll new</code> o <code>bundle exec jekyll serve</code> falla, la última sección te dice cómo leer el mensaje.</p></div><div class="lab" id="02-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>La terminal simulada: corre cada comando y mira qué aparece</h3></div><p class="hint">Es un simulador (no ejecuta nada de verdad): sus respuestas son las de una corrida real en Windows, recortadas. Corre los comandos en orden, con los botones o escribiéndolos, y mira a la derecha cómo crecen las carpetas. Prueba también a equivocarte: ejecutar <code>bundle exec jekyll build</code> fuera de la carpeta del sitio, o <code>cd primer-sitio</code> antes de <code>jekyll new</code>. El botón «Edita about.markdown» simula cambiar un archivo con el servidor encendido.</p><style>
+[id="02-lab-1"] .c02a-ctls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px 16px;align-items:end}
+[id="02-lab-1"] .c02a-ctls label{display:grid;gap:4px;font:600 .82rem var(--f-display);color:var(--muted)}
+[id="02-lab-1"] .c02a-chk{display:flex!important;gap:6px;align-items:center;font:500 .84rem var(--f-display)!important;color:var(--ink)!important}
+[id="02-lab-1"] .c02a-cols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px;align-items:start}
+@media (max-width:760px){[id="02-lab-1"] .c02a-cols{grid-template-columns:minmax(0,1fr)}}
+[id="02-lab-1"] .c02a-term{background:var(--ink);color:var(--card);border-radius:10px;padding:10px 12px;font:500 .76rem/1.45 var(--f-mono);height:340px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-variant-ligatures:none}
+[id="02-lab-1"] .c02a-term .c02a-cmd{color:var(--good-soft);font-weight:700}
+[id="02-lab-1"] .c02a-term .c02a-err{color:var(--warm-soft)}
+[id="02-lab-1"] .c02a-term .c02a-nota{opacity:.7;font-style:italic}
+[id="02-lab-1"] .c02a-linea{display:grid;grid-template-columns:1fr auto auto;gap:6px;margin-top:8px}
+[id="02-lab-1"] .c02a-linea input{font:500 .85rem var(--f-mono);padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);min-width:0}
+[id="02-lab-1"] .c02a-sug{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+[id="02-lab-1"] .c02a-sug button{font:500 .72rem var(--f-mono);padding:4px 7px;overflow-wrap:anywhere;text-align:left}
+[id="02-lab-1"] .c02a-sug button.c02a-hecho{opacity:.55}
+[id="02-lab-1"] .c02a-arbol{border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:8px 10px;font:500 .78rem/1.5 var(--f-mono);height:340px;overflow:auto}
+[id="02-lab-1"] .c02a-arbol div{white-space:pre;overflow-wrap:normal}
+[id="02-lab-1"] .c02a-arbol .c02a-nuevo{color:var(--good);font-weight:700}
+[id="02-lab-1"] .c02a-arbol .c02a-aqui{background:var(--accent-soft);border-radius:4px}
+[id="02-lab-1"] .c02a-arbol h4{margin:0 0 4px;font:700 .72rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+[id="02-lab-1"] .readout.texto{display:block;line-height:1.55}
+</style>
+<p class="hint">Simulado: no ejecuta nada de verdad. Los mensajes son los de una corrida real en Windows (Ruby 3.0.4, Jekyll 4.4.1), recortados, con la ruta acortada a <code>C:/Users/tu-nombre</code>. En tu computador cambiarán las versiones, las rutas y los tiempos.</p>
+<div class="c02a-ctls">
+  <label>Tu terminal
+    <select id="c02a-shell">
+      <option value="ps">PowerShell (Windows)</option>
+      <option value="sh">Terminal (macOS y Linux)</option>
+    </select>
+  </label>
+  <label class="c02a-chk"><input type="checkbox" id="c02a-ruby" checked> Ruby y Bundler ya están instalados</label>
+</div>
+<div class="c02a-cols">
+  <div>
+    <div class="c02a-term" id="c02a-term" role="log" aria-label="Terminal simulada" aria-live="polite" tabindex="0"></div>
+    <form class="c02a-linea" id="c02a-form" autocomplete="off">
+      <input id="c02a-in" type="text" spellcheck="false" aria-label="Escribe un comando" placeholder="Escribe un comando o usa los botones">
+      <button type="submit" class="primary">Ejecutar</button>
+      <button type="button" id="c02a-ctrlc" title="Detiene el servidor">Ctrl+C</button>
+    </form>
+    <div class="c02a-sug" id="c02a-sug" aria-label="Comandos sugeridos"></div>
+    <div class="btns" style="margin-top:8px">
+      <button type="button" id="c02a-edit">Edita about.markdown</button>
+      <button type="button" id="c02a-reini">Empezar de cero</button>
+    </div>
+  </div>
+  <div class="c02a-arbol" id="c02a-arbol" aria-label="Carpetas y archivos"></div>
+</div>
+<div class="readout texto" id="c02a-out" aria-live="polite"></div></div></section>
+<section><h2>El <code>Gemfile</code> y la gema <code>github-pages</code>: la misma versión que usa GitHub</h2><div class="prose"><p>El <code>Gemfile</code> que creó <code>jekyll new</code> dice, en lo esencial:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">source "https://rubygems.org"</span>
+<span class="ln">gem "jekyll", "~&gt; 4.4.1"</span>
+<span class="ln">gem "minima", "~&gt; 2.5"</span>
+<span class="ln">group :jekyll_plugins do</span>
+<span class="ln">  gem "jekyll-feed", "~&gt; 0.12"</span>
+<span class="ln">end</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Cada línea <code>gem</code> dice qué gema usar y, con <code>~&gt;</code>, qué versiones aceptas. <code>~&gt; 4.4.1</code> quiere decir «4.4.1 o una versión posterior de la rama 4.4», pero no la 4.5. El <code>Gemfile.lock</code>, que Bundler escribe solo, anota la versión exacta de cada gema (aquí, 39 entradas en su sección <code>GEM</code>, con Jekyll 4.4.1 entre ellas; el aviso «40 gems now installed» de <code>jekyll new</code> cuenta además a Bundler) y la versión de Bundler que lo generó. <b>Ese archivo sí se guarda en Git</b>, porque es lo que hace que tu computador, el de un colega y el servidor construyan con lo mismo. (Los archivos <code>Gemfile</code> y <code>Gemfile.lock</code> no se publican en el sitio: Jekyll los deja fuera por omisión.)</p><p>Aquí aparece un detalle que te puede costar horas si no lo sabes. La construcción clásica de GitHub Pages (la que corre sola cuando subes tus archivos, sin configurar nada) <b>no usa la última versión de Jekyll</b>. Usa un paquete de gemas congeladas llamado <code>github-pages</code>, que fija cada versión. Lo que usa hoy se consulta en <code>https://pages.github.com/versions.json</code>: el 12 de diciembre de 2026 decía <code>jekyll: 3.10.0</code>, <code>kramdown: 2.4.0</code>, <code>liquid: 4.0.4</code>, <code>jekyll-seo-tag: 2.8.0</code>, <code>jekyll-feed: 0.17.0</code> y <code>ruby: 3.3.4</code>, con el archivo modificado por última vez el 13 de agosto de 2025. La gema <code>github-pages</code> en RubyGems (233 al 3 de noviembre de 2026) también pide <code>jekyll = 3.10.0</code>.</p><p>La consecuencia es doble:</p><ul><li>Tu computador, con <code>jekyll new</code> de hoy, tiene Jekyll <b>4.4.1</b>. GitHub, en la construcción clásica, tiene <b>3.10.0</b>. Casi todo lo que verás en el curso funciona igual en las dos, pero no todo (por ejemplo, el capítulo 8 usa un convertidor de <b>Sass</b>, <i>Syntactically Awesome Style Sheets</i>, un lenguaje que se convierte en CSS, más nuevo).</li><li>Hay dos maneras de resolverlo. La primera, usar la misma versión que GitHub <b>localmente</b>: en el <code>Gemfile</code> se comenta la línea <code>gem "jekyll"</code> y se activa <code>gem "github-pages", group: :jekyll_plugins</code> (el propio <code>Gemfile</code> que crea <code>jekyll new</code> trae esa línea comentada y lo explica). La segunda, que es la que usa el portafolio de Rocío desde el capítulo 9, es <b>construir con GitHub Actions</b> (<i>acciones de GitHub</i>, el servicio de GitHub que ejecuta tareas automáticas sobre tu repositorio): tú decides la versión, la de tu <code>Gemfile</code>, y GitHub solo publica el resultado.</li></ul></div><figure class="fig fig-comparacion" id="02-diagrama-4"><div class="lienzo"><svg viewBox="0 0 860 390" style="min-width:760px" role="img" aria-label="Dos versiones de Jekyll, dos maneras de cerrar la brecha. Arriba, dos columnas: tu computador, con jekyll new de hoy, Jekyll 4.4.1; y GitHub Pages con la construcción clásica, Jekyll 3.10.0, consultado el 12 de diciembre de 2026 en pages.github.com/versions.json. Debajo, dos salidas. Salida A: el Gemfile usa la gema github-pages y tu computador queda con Jekyll 3.10.0, igual que GitHub pero atado a su versión. Salida B: construir con GitHub Actions desde el capítulo 9 y usar Jekyll 4.4.1 en los dos lados, con la versión que tú eliges. Una línea al pie dice que el portafolio de Rocío usa la salida B.">
+<defs>
+<marker id="f02d4-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<rect x="10" y="10" width="390" height="100" rx="10" class="c-apl"/>
+<text x="205" y="38" class="t t-s t-b k-apl" text-anchor="middle">Tu computador</text>
+<text x="205" y="68" class="t t-b" text-anchor="middle" style="font-size:22px">Jekyll 4.4.1</text>
+<text x="205" y="92" class="t t-s t-m" text-anchor="middle">con jekyll new de hoy</text>
+<rect x="460" y="10" width="390" height="100" rx="10" class="c-fis"/>
+<text x="655" y="38" class="t t-s t-b k-fis" text-anchor="middle">GitHub Pages, construcción clásica</text>
+<text x="655" y="68" class="t t-b" text-anchor="middle" style="font-size:22px">Jekyll 3.10.0</text>
+<text x="655" y="92" class="t t-s t-m" text-anchor="middle">versions.json, 12 de diciembre de 2026</text>
+<path d="M404 60H456" class="ln ln-d" marker-end="url(#f02d4-a)"/>
+<path d="M456 60H404" class="ln ln-d" marker-end="url(#f02d4-a)"/>
+<text x="430" y="50" class="t t-xs t-m" text-anchor="middle">≠</text>
+<path d="M205 114V160" class="ln" marker-end="url(#f02d4-a)"/>
+<path d="M655 114V160" class="ln" marker-end="url(#f02d4-a)"/>
+<text x="215" y="144" class="t t-s t-m">dos formas de cerrar la brecha</text>
+<rect x="10" y="164" width="390" height="140" rx="10" class="caja"/>
+<text x="205" y="190" class="t t-b" text-anchor="middle">A. La gema github-pages en tu Gemfile</text>
+<text x="205" y="216" class="t t-s" text-anchor="middle">tu computador queda con Jekyll 3.10.0,</text>
+<text x="205" y="232" class="t t-s" text-anchor="middle">igual que GitHub</text>
+<text x="205" y="260" class="t t-s t-m" text-anchor="middle">Cuidado: tu sitio queda atado a las</text>
+<text x="205" y="276" class="t t-s t-m" text-anchor="middle">versiones que GitHub congela</text>
+<rect x="460" y="164" width="390" height="140" rx="10" class="c-enl"/>
+<text x="655" y="190" class="t t-b k-enl" text-anchor="middle">B. Construir con GitHub Actions</text>
+<text x="655" y="216" class="t t-s" text-anchor="middle">Jekyll 4.4.1 en tu computador y en el</text>
+<text x="655" y="232" class="t t-s" text-anchor="middle">servidor, con la versión de tu Gemfile</text>
+<text x="655" y="260" class="t t-s t-m" text-anchor="middle">Tú eliges la versión y los complementos</text>
+<text x="655" y="276" class="t t-s t-m" text-anchor="middle">(capítulo 9)</text>
+<text x="430" y="342" class="t t-s t-b" text-anchor="middle">El portafolio de Rocío usa la salida B.</text>
+<text x="430" y="362" class="t t-s t-m" text-anchor="middle">El sitio de este curso, aaramirez.github.io, usa la construcción clásica.</text>
+</svg></div><figcaption><b>Dos versiones de Jekyll, dos maneras de cerrar la brecha.</b> Arriba, dos columnas: «Tu computador: <code>jekyll new</code> de hoy, Jekyll 4.4.1» y «GitHub Pages, construcción clásica: Jekyll 3.10.0 (consultado el 12 de diciembre de 2026)». Debajo, dos salidas. Salida A: «el <code>Gemfile</code> usa <code>github-pages</code> y tu computador queda con Jekyll 3.10.0» (misma versión, pero atada a la de GitHub). Salida B: «construir con GitHub Actions desde el capítulo 9 y usar Jekyll 4.4.1 en los dos lados» (tú decides la versión). Una línea de «lo que el curso usa»: portafolio de Rocío con Jekyll 4.4.1 y Actions.</figcaption></figure><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>La versión de tu computador y la de GitHub</h3></div><p>Vas a comparar la versión de Jekyll que tienes con la que usa la construcción clásica de GitHub Pages. Solo lee y no instala nada.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>cd "$HOME\primer-sitio"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>bundle exec jekyll -v</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>(curl.exe -s https://pages.github.com/versions.json | ConvertFrom-Json).jekyll</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd ~/primer-sitio</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>bundle exec jekyll -v</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl -s https://pages.github.com/versions.json | grep -o '"jekyll":"[^"]*"'</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>El segundo comando muestra la versión de tu sitio.</span></li><li><span>El tercero pide el archivo público de versiones de GitHub Pages y muestra la de Jekyll. Si prefieres el navegador, abre <code>https://pages.github.com/versions.json</code> y busca <code>"jekyll"</code>.</span></li><li><span>Abre también el <code>Gemfile</code> de <code>primer-sitio</code> y busca la línea que menciona <code>github-pages</code>.</span></li></ol><p><b>Qué observar:</b> el 12 de diciembre de 2026, en esta máquina, tu Jekyll era <code>4.4.1</code> y el de GitHub, <code>3.10.0</code>: una diferencia de versión mayor. La línea de <code>github-pages</code> en el <code>Gemfile</code> está comentada con <code>#</code>: es la opción A de la figura. El archivo <code>versions.json</code> cambia cuando GitHub actualiza sus gemas, así que tu consulta puede dar otro número.</p></div></section>
+<section><h2>El camino sin instalar nada: editar en GitHub y dejar que Pages construya</h2><div class="prose"><p>Hay un camino que evita Ruby por completo, y vale la pena conocerlo, porque a veces es lo que necesitas (editar desde un computador prestado, desde la tablet, o probar la idea antes de instalar). Con una cuenta gratuita de GitHub, creas un repositorio llamado <code>TU-USUARIO.github.io</code>, agregas archivos desde el navegador (el botón «Add file» y «Create new file») y activas GitHub Pages desde la rama. GitHub construye el sitio con Jekyll <b>por ti</b>, en sus servidores, cada vez que guardas un archivo: no hay Ruby, ni Bundler, ni <code>bundle exec</code> en tu máquina. Los detalles (el nombre exacto del repositorio, los pasos de «Settings → Pages», cuánto tarda) están en el capítulo 9, y la edición en línea con un editor completo también está disponible con la tecla <code>.</code> en un repositorio, según la documentación de GitHub.</p><p>Este camino tiene un costo: el ciclo de cambio es largo (guardas, esperas que GitHub construya, miras) y los errores se leen en una página de la web, no en tu terminal. Por eso conviene tener Jekyll también en local: el servidor responde en décimas de segundo, y cuando algo falla, el mensaje aparece al lado de lo que escribiste. Como regla: el camino sin instalar sirve para empezar y para arreglos chicos; el local, para trabajar de verdad.</p></div><figure class="fig fig-comparacion" id="02-diagrama-5"><div class="lienzo"><svg viewBox="0 0 860 380" style="min-width:760px" role="img" aria-label="Dos caminos para ver tu sitio. Primera fila, en tu computador: instalas Ruby y Jekyll una vez; editas un archivo; jekyll serve regenera en una décima de segundo; refrescas el navegador. Bueno: rápido y con los errores a la vista. Malo: hay que instalar. Segunda fila, solo en GitHub: una cuenta gratuita y un repositorio; editas un archivo en la web; GitHub construye en sus servidores, hasta 10 minutos según su documentación; abres la dirección pública. Bueno: no instalas nada. Malo: lento, y los errores se leen en una página de la web.">
+<defs>
+<marker id="f02d5-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<rect x="10" y="10" width="840" height="170" rx="10" class="d-casa"/>
+<text x="24" y="38" class="t t-b k-casa">En tu computador</text>
+<rect x="24" y="52" width="180" height="62" rx="8" class="caja"/><text x="114" y="78" class="t t-s t-b" text-anchor="middle">Instalas Ruby y Jekyll</text><text x="114" y="96" class="t t-s t-m" text-anchor="middle">(una sola vez)</text>
+<path d="M208 83H236" class="ln" marker-end="url(#f02d5-a)"/>
+<rect x="240" y="52" width="180" height="62" rx="8" class="caja"/><text x="330" y="78" class="t t-s t-b" text-anchor="middle">Editas un archivo</text><text x="330" y="96" class="t t-s t-m" text-anchor="middle">con tu editor</text>
+<path d="M424 83H452" class="ln" marker-end="url(#f02d5-a)"/>
+<rect x="456" y="52" width="190" height="62" rx="8" class="c-red"/><text x="551" y="78" class="t t-s t-b k-red" text-anchor="middle">jekyll serve regenera</text><text x="551" y="96" class="t t-s t-m" text-anchor="middle">una décima de segundo</text>
+<path d="M650 83H678" class="ln" marker-end="url(#f02d5-a)"/>
+<rect x="682" y="52" width="156" height="62" rx="8" class="caja"/><text x="760" y="78" class="t t-s t-b" text-anchor="middle">Refrescas</text><text x="760" y="96" class="t t-s t-m" text-anchor="middle">el navegador</text>
+<text x="24" y="140" class="t t-s"><tspan class="t-b" style="fill:var(--good)">Bueno:</tspan> rápido, y los errores salen en tu terminal.</text>
+<text x="24" y="160" class="t t-s"><tspan class="t-b" style="fill:var(--warm)">Malo:</tspan> hay que instalar Ruby y las herramientas de compilación.</text>
+<rect x="10" y="196" width="840" height="170" rx="10" class="d-inet"/>
+<text x="24" y="224" class="t t-b k-inet">Solo en GitHub</text>
+<rect x="24" y="238" width="180" height="62" rx="8" class="caja"/><text x="114" y="264" class="t t-s t-b" text-anchor="middle">Cuenta y repositorio</text><text x="114" y="282" class="t t-s t-m" text-anchor="middle">gratuitos</text>
+<path d="M208 269H236" class="ln" marker-end="url(#f02d5-a)"/>
+<rect x="240" y="238" width="180" height="62" rx="8" class="caja"/><text x="330" y="264" class="t t-s t-b" text-anchor="middle">Editas un archivo</text><text x="330" y="282" class="t t-s t-m" text-anchor="middle">en la página web</text>
+<path d="M424 269H452" class="ln" marker-end="url(#f02d5-a)"/>
+<rect x="456" y="238" width="190" height="62" rx="8" class="c-fis"/><text x="551" y="264" class="t t-s t-b k-fis" text-anchor="middle">GitHub construye</text><text x="551" y="282" class="t t-s t-m" text-anchor="middle">hasta 10 minutos</text>
+<path d="M650 269H678" class="ln" marker-end="url(#f02d5-a)"/>
+<rect x="682" y="238" width="156" height="62" rx="8" class="caja"/><text x="760" y="264" class="t t-s t-b" text-anchor="middle">Abres la dirección</text><text x="760" y="282" class="t t-s t-m" text-anchor="middle">pública</text>
+<text x="24" y="326" class="t t-s"><tspan class="t-b" style="fill:var(--good)">Bueno:</tspan> no instalas nada; sirve desde cualquier computador.</text>
+<text x="24" y="346" class="t t-s"><tspan class="t-b" style="fill:var(--warm)">Malo:</tspan> es lento y los errores se leen en una página web.</text>
+</svg></div><figcaption><b>Dos caminos para ver tu sitio.</b> Dos filas con sus pasos y su tiempo de espera. Primera fila, «En tu computador»: instalas Ruby y Jekyll una vez; editas un archivo; <code>bundle exec jekyll serve</code> regenera en una décima de segundo; refrescas el navegador. Segunda fila, «Solo en GitHub»: cuenta gratuita y repositorio; editas un archivo en la web; GitHub construye en sus servidores; esperas (según su documentación, hasta 10 minutos) y abres la dirección pública. Cada fila lleva a la derecha un recuadro con lo bueno y lo malo: el primero, rápido y con errores a la vista, pero con instalación; el segundo, sin instalación, pero lento y con errores en una página de la web.</figcaption></figure></section>
+<section><h2>Errores comunes al instalar y cómo leerlos</h2><div class="prose"><p>Un error de Jekyll es largo y asusta, pero se lee con una regla: <b>busca la primera línea que diga qué pasó</b>, normalmente la que empieza con el tipo de error (<code>Liquid Exception</code>, de <b>Liquid</b>, el lenguaje de plantillas de Jekyll; <code>YAML Exception</code>, <code>Could not locate…</code>) y nombra un archivo. Las líneas que empiezan con <code>from ...</code> son el rastro interno de Ruby (<i>backtrace</i>): no hace falta leerlas, y Jekyll las oculta salvo que le pidas <code>--trace</code>. Estos son los que se vieron al preparar el capítulo, con sus mensajes reales (las rutas se acortan):</p><div class="tbl"><table><thead><tr><th>Lo que ves</th><th>Qué significa</th><th>Qué hacer</th></tr></thead><tbody><tr><td><code>jekyll</code> o <code>ruby</code> «no se reconoce» o <code>command not found</code></td><td>La terminal no encuentra Ruby: no está instalado o el <code>PATH</code> no se actualizó</td><td>Cierra la terminal y abre una nueva; en Windows, reinicia si sigue igual (lo dice la documentación). Ejecuta <code>ruby -v</code> para comprobar</td></tr><tr><td><code>Could not locate Gemfile or .bundle/ directory</code></td><td>Estás en una carpeta que no es un sitio Jekyll</td><td><code>cd</code> a la carpeta que tiene el <code>Gemfile</code> y repite</td></tr><tr><td><code>Gem::Ext::BuildError: ERROR: Failed to build gem native extension</code>, con líneas <code>checking for openssl/ssl.h... no</code> y al final <code>An error occurred while installing openssl (4.0.2)</code></td><td>Una gema necesita compilar código en C y faltan las herramientas o las bibliotecas (<i>headers</i>); a veces la gema es demasiado nueva para tu Ruby</td><td>Mira el nombre de la gema en la última línea. Instala las herramientas de compilación de la primera sección y, si sigue, actualiza Ruby. En esta máquina salió al probar <code>github-pages</code> con Ruby 3.0.4</td></tr><tr><td><code>Your user account isn't allowed to install to the system RubyGems</code></td><td>Estás intentando instalar gemas en el Ruby del sistema</td><td>No uses <code>sudo</code>: instala un Ruby propio (chruby, RubyInstaller) o configura <code>GEM_HOME</code> como en la sección de Linux</td></tr><tr><td><code>YAML Exception reading ...: mapping values are not allowed in this context at line 2 column 12</code></td><td>El front matter de <b>una página</b> tiene un error de YAML: aquí, un título con dos puntos sin comillas. Jekyll avisa y sigue con las demás páginas</td><td>Mira el archivo y la línea que nombra; pon comillas al valor: <code>title: "Roto: sin cerrar"</code></td></tr><tr><td><code>...\_config.yml): mapping values are not allowed in this context at line 1 column 12 (Psych::SyntaxError)</code></td><td><b><code>_config.yml</code></b> tiene un error de YAML (aquí, el mismo título sin comillas) y Jekyll se detiene: no construye nada</td><td>Corrige la línea que nombra, igual que arriba: <code>title: "Roto: sin cerrar"</code></td></tr><tr><td><code>Liquid Exception: Liquid syntax error (line 1): Unknown tag 'si'</code></td><td>Escribiste <code>{% si %}</code> y Liquid no conoce esa etiqueta</td><td>Revisa el nombre de la etiqueta (<code>if</code>, <code>for</code>, <code>assign</code>…). El capítulo 4 las enseña</td></tr><tr><td><code>Liquid Exception: Could not locate the included file 'no-existe.html' in any of [...]</code></td><td>Un <code>include</code> apunta a un archivo que no está en <code>_includes</code></td><td>Revisa el nombre y la carpeta</td></tr><tr><td><code>Unable to load the EventMachine C extension</code></td><td><code>--livereload</code> no pudo cargar su parte compilada</td><td>Arranca <code>serve</code> sin esa opción</td></tr><tr><td><code>Build Warning: Layout 'noexiste' requested in … does not exist</code></td><td>El front matter pide un layout que no existe</td><td>Es un aviso, no un error: la página se construye sin plantilla. Corrige el nombre de <code>layout</code></td></tr></tbody></table></div><p>Dos más, sin mensaje que citar. Si Jekyll dice <code>Configuration file: (INVALID)</code> y «Using defaults», tu <code>_config.yml</code> es YAML válido pero no es una lista de <code>clave: valor</code> (por ejemplo, tiene solo texto suelto), y Jekyll lo ignoró entero: míralo. Y si el puerto 4000 está ocupado por otro programa, arranca con <code>--port 4001</code>.</p></div><figure class="fig fig-flujo" id="02-diagrama-6"><div class="lienzo"><svg viewBox="0 0 860 370" style="min-width:760px" role="img" aria-label="Cómo leer un error de Jekyll. A la izquierda, cuatro pasos de arriba hacia abajo: uno, busca la primera línea que diga qué pasó; dos, anota el archivo y la línea; tres, ignora las líneas que empiezan con from, que son el rastro interno de Ruby; cuatro, corrige y vuelve a construir, con una flecha de regreso al primer paso. A la derecha, un ejemplo real: la línea Liquid Exception: Liquid syntax error (line 1): Unknown tag 'si' in t.md, resaltada; el nombre del archivo y la línea, marcados; y tres líneas from con rutas de Ruby, atenuadas.">
+<defs>
+<marker id="f02d6-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<rect x="10" y="10" width="380" height="72" rx="8" class="c-enl"/>
+<text x="26" y="40" class="t t-b">1</text><text x="50" y="40" class="t t-s t-b">Busca la primera línea</text><text x="50" y="58" class="t t-s">que diga qué pasó</text>
+<rect x="10" y="102" width="380" height="72" rx="8" class="c-red"/>
+<text x="26" y="132" class="t t-b">2</text><text x="50" y="132" class="t t-s t-b">Anota el archivo y la línea</text><text x="50" y="150" class="t t-s">que nombra el mensaje</text>
+<rect x="10" y="194" width="380" height="72" rx="8" class="caja"/>
+<text x="26" y="224" class="t t-b">3</text><text x="50" y="224" class="t t-s t-b">Ignora las líneas «from …»</text><text x="50" y="242" class="t t-s">son el rastro interno de Ruby</text>
+<rect x="10" y="286" width="380" height="72" rx="8" class="c-fis"/>
+<text x="26" y="316" class="t t-b">4</text><text x="50" y="316" class="t t-s t-b">Corrige y vuelve a construir</text><text x="50" y="334" class="t t-s">si sigue fallando, otra vez al paso 1</text>
+<path d="M200 82V100M200 174V192M200 266V284" class="ln" marker-end="url(#f02d6-a)"/>
+<path d="M390 322H410V46H396" class="ln ln-d" marker-end="url(#f02d6-a)"/>
+<rect x="450" y="10" width="400" height="348" rx="8" class="caja"/>
+<text x="466" y="34" class="t t-xs t-m">UN ERROR REAL (EN ESTA MÁQUINA)</text>
+<rect x="460" y="48" width="380" height="64" rx="5" class="c-enl"/>
+<text x="470" y="68" class="t t-s t-mono">Liquid Exception: Liquid syntax</text>
+<text x="470" y="84" class="t t-s t-mono">error (line 1): Unknown tag 'si'</text>
+<text x="470" y="100" class="t t-s t-mono">in t.md</text>
+<rect x="520" y="138" width="130" height="24" rx="4" class="c-red"/>
+<text x="585" y="154" class="t t-s t-mono" text-anchor="middle">t.md · línea 1</text>
+<path d="M585 138V116" class="ln" marker-end="url(#f02d6-a)"/>
+<g class="apagado">
+<text x="470" y="204" class="t t-s t-mono">from C:/Ruby30-x64/lib/ruby/gems/</text>
+<text x="470" y="222" class="t t-s t-mono">  3.0.0/gems/mercenary-0.4.0/lib/…</text>
+<text x="470" y="244" class="t t-s t-mono">from C:/Ruby30-x64/lib/ruby/gems/</text>
+<text x="470" y="262" class="t t-s t-mono">  3.0.0/gems/jekyll-4.4.1/exe/…</text>
+<text x="470" y="284" class="t t-s t-mono">from C:/Ruby30-x64/bin/jekyll:25</text>
+</g>
+<text x="466" y="338" class="t t-s t-m">Más detalle: añade --trace al comando.</text>
+</svg></div><figcaption><b>Cómo leer un error de Jekyll.</b> Un diagrama de pasos de arriba hacia abajo con un ejemplo real al lado. Primer paso: «Busca la primera línea que diga qué pasó», con el ejemplo <code>Liquid Exception: Liquid syntax error (line 1): Unknown tag 'si' in t.md</code>. Segundo paso: «Anota el archivo y la línea», con el recuadro <code>t.md, línea 1</code> marcado. Tercer paso: «Ignora las líneas <code>from ...</code>: son el rastro interno», con un bloque de tres líneas <code>from ...rb:</code> en gris atenuado. Cuarto paso: «Corrige y vuelve a construir», que cierra el ciclo con una flecha de regreso al primero.</figcaption></figure><div class="ml"><b>En la práctica</b><p>Equipos que mantienen un sitio con Jekyll rara vez dejan cada instalación al azar. Anotan la versión de Ruby en el repositorio (en un archivo <code>.ruby-version</code> o en el flujo de GitHub Actions), guardan el <code>Gemfile.lock</code> y piden a quien llegue que ejecute <code>bundle install</code> y <code>bundle exec jekyll serve</code>: los mismos dos comandos de este capítulo. Cuando algo falla en una máquina y funciona en otra, casi siempre es una diferencia de versión: por eso el <code>Gemfile.lock</code> es el archivo que no se borra.</p></div></section>
+<section><h2>Lo que te llevas</h2><div class="prose"><p><b>Probar en local con las mismas versiones que en producción.</b> Jekyll es una gema de Ruby: se instala con Ruby, RubyGems y Bundler, con los comandos de cada sistema, y se usa dentro de cada sitio con <code>bundle exec</code>. <code>jekyll new nombre</code> crea un sitio mínimo con un tema; <code>bundle exec jekyll serve</code> lo sirve en <code>http://localhost:4000/</code> y regenera en décimas de segundo cuando guardas un archivo, menos <code>_config.yml</code>, que exige reiniciar el servidor. El <code>Gemfile</code> lista las gemas y el <code>Gemfile.lock</code>, que va en Git, fija las versiones exactas. La construcción clásica de GitHub Pages usa Jekyll 3.10.0 (según <code>versions.json</code>, 12 de diciembre de 2026) y la tuya, probablemente 4.4: se cierra la brecha con la gema <code>github-pages</code> o, mejor, construyendo con GitHub Actions. Y un error de Jekyll se lee de arriba abajo: la primera línea que dice qué pasó, y el archivo y la línea que nombra.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué es una gema y para qué sirve Bundler?</summary><p>Una gema es un paquete de Ruby, como Jekyll o un tema. Bundler lee el <code>Gemfile</code> e instala exactamente las versiones que pide, para que el sitio se construya igual en cualquier computador.</p></details><details><summary>¿Para qué se escribe <code>bundle exec</code> antes de <code>jekyll serve</code>?</summary><p>Para que Jekyll corra con las versiones del <code>Gemfile.lock</code> de esa carpeta y no con las que estén instaladas en el sistema.</p></details><details><summary>Cambias el <code>title</code> en <code>_config.yml</code> con el servidor encendido y la página no cambia. ¿Qué haces?</summary><p>Detienes el servidor (Ctrl+C) y lo vuelves a arrancar: Jekyll no vuelve a leer <code>_config.yml</code> mientras corre.</p></details><details><summary>¿Por qué tu sitio local y el publicado por la construcción clásica de GitHub Pages pueden comportarse distinto?</summary><p>Porque tu Jekyll es más nuevo (4.4.1 en esta prueba) y GitHub, con la gema <code>github-pages</code>, usa uno más viejo (3.10.0). Se arregla usando <code>github-pages</code> en tu <code>Gemfile</code> o construyendo con GitHub Actions.</p></details><details><summary>¿Qué línea de un error de Jekyll lees primero y cuáles ignoras?</summary><p>Lees la primera que dice el tipo de error y nombra un archivo y una línea (por ejemplo, <code>Liquid Exception: … Unknown tag 'si' in t.md</code>). Ignoras las que empiezan con <code>from</code>, que son el rastro interno.</p></details><details><summary>Si no quieres instalar Ruby, ¿qué alternativa tienes y cuál es su costo?</summary><p>Crear el repositorio en GitHub y editar desde el navegador: GitHub construye el sitio con Jekyll por ti. El costo es que cada cambio tarda más en verse y los errores se leen en una página web.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es el <code>PATH</code> en macOS y Linux y cómo se edita?<small>Pista: busca «PATH environment variable bash zsh».</small></li><li>¿Qué es un administrador de versiones de Ruby (chruby, rbenv, rvm) y qué problema resuelve frente a instalar un solo Ruby?<small>Pista: busca «ruby version manager comparison».</small></li><li>¿Cuándo conviene fijar una versión con <code>=</code> en vez de <code>~&gt;</code> en un <code>Gemfile</code>?<small>Pista: busca «Bundler gemfile version pinning».</small></li><li>¿Qué es WSL (<i>Windows Subsystem for Linux</i>) y cuándo conviene para instalar Jekyll en Windows?<small>Pista: busca «Jekyll on WSL».</small></li><li>¿Qué es un puerto de red y por qué Jekyll usa el 4000?<small>Pista: busca «qué es un puerto TCP».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://jekyllrb.com/docs/installation/" target="_blank" rel="noopener">Instalación de Jekyll <small>los requisitos y las guías por sistema operativo (macOS, Ubuntu, otros Linux, Windows), en inglés</small></a><a class="vid" href="https://jekyllrb.com/docs/installation/windows/" target="_blank" rel="noopener">Jekyll en Windows <small>la instalación con RubyInstaller y sus advertencias, en inglés</small></a><a class="vid" href="https://jekyllrb.com/docs/structure/" target="_blank" rel="noopener">Estructura de directorios <small>qué es cada carpeta y archivo de un sitio, en inglés</small></a><a class="vid" href="https://pages.github.com/versions/" target="_blank" rel="noopener">Versiones de dependencias de GitHub Pages <small>qué versión de Jekyll y de cada gema usa la construcción clásica, en inglés</small></a><a class="vid" href="https://docs.github.com/es/pages/setting-up-a-github-pages-site-with-jekyll/about-github-pages-and-jekyll" target="_blank" rel="noopener">Acerca de GitHub Pages y Jekyll <small>cómo construye GitHub tu sitio, en español</small></a><a class="vid" href="https://bundler.io/" target="_blank" rel="noopener">Bundler <small>el sitio oficial del administrador de dependencias, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="02-lab-1"]');
+  if(!raiz)return;
+  const $=s=>raiz.querySelector(s);
+  const RUTA='C:/Users/tu-nombre/';
+  const SUG=['ruby -v','bundle -v','gem install jekyll bundler','jekyll new primer-sitio','cd primer-sitio','ls','bundle info minima','bundle exec jekyll build','bundle exec jekyll serve','bundle exec jekyll serve --livereload'];
+  const NUEVO_SITIO=()=>({'.gitignore':1,'404.html':1,'Gemfile':1,'Gemfile.lock':1,'_config.yml':1,'_posts':{'2026-12-12-welcome-to-jekyll.markdown':1},'about.markdown':1,'index.markdown':1});
+  let fs, cwd, corriendo, puerto, usados, nuevos, cuenta;
+  function reiniciar(){
+    fs={};cwd=[];corriendo=false;puerto=4000;usados=new Set();nuevos=new Set();cuenta=0;
+    $('#c02a-term').textContent='';
+    nota('Terminal simulada. Estás en tu carpeta de trabajo, que está vacía. Prueba el primer botón de abajo.');
+    pintar();
+    explicar('Empieza por <code>ruby -v</code>: comprueba que Ruby está instalado. Después, <code>jekyll new primer-sitio</code>.');
+  }
+  const prompt=()=>($('#c02a-shell').value==='ps'?'PS '+RUTA.replace(/\/$/,'')+(cwd.length?'/'+cwd.join('/'):'')+'> ':'~'+(cwd.length?'/'+cwd.join('/'):'')+' $ ');
+  function linea(txt,cls){const d=document.createElement('div');if(cls)d.className=cls;d.textContent=txt;$('#c02a-term').append(d);$('#c02a-term').scrollTop=1e9;}
+  function nota(t){linea(t,'c02a-nota');}
+  function salida(t){t.split('\n').forEach(l=>linea(l));}
+  function error(t){t.split('\n').forEach(l=>linea(l,'c02a-err'));}
+  function dir(){let d=fs;for(const p of cwd)d=d[p];return d;}
+  const esSitio=()=>!!(cwd.length&&fs[cwd[0]]&&fs[cwd[0]]['Gemfile']);
+  function noEncontrado(c){
+    return $('#c02a-shell').value==='ps'?c+" : The term '"+c+"' is not recognized as the name of a cmdlet, function, script file, or operable program.":'bash: '+c+': command not found';
+  }
+  function ejecutar(txt){
+    txt=txt.trim().replace(/\s+/g,' ');
+    if(!txt)return;
+    linea(prompt()+txt,'c02a-cmd');
+    nuevos=new Set();
+    if(corriendo){
+      error('Esta terminal está ocupada por el servidor. Pulsa Ctrl+C para detenerlo (o abre otra terminal para otros comandos).');
+      explicar('Mientras <code>jekyll serve</code> corre, la terminal queda ocupada: ahí aparece su registro. Para escribir otro comando, detén el servidor con Ctrl+C.');
+      pintar();return;
+    }
+    const ruby=$('#c02a-ruby').checked;
+    const a=txt.split(' ');
+    const marca=()=>{usados.add(txt);};
+    let msg='';
+    if(['ruby','gem','bundle','jekyll'].includes(a[0])&&!ruby){
+      error(noEncontrado(a[0]));
+      msg='<span class="warn">La terminal no encuentra <code>'+a[0]+'</code>.</span> Es el error más común después de instalar: Ruby no está instalado, o la terminal se abrió antes y no ve el cambio del <code>PATH</code>. Cierra la terminal y abre una nueva; si sigue igual, repite la instalación.';
+    }else if(txt==='ruby -v'){
+      salida('ruby 3.0.4p208 (2022-04-12 revision 3fa771dded) [x64-mingw32]');marca();
+      msg='Ruby respondió con su versión. Jekyll 4.4 pide Ruby 2.7 o más nuevo.';
+    }else if(txt==='gem -v'){salida('3.2.33');marca();msg='La versión de RubyGems, el instalador de gemas.';
+    }else if(txt==='bundle -v'){salida('Bundler version 2.5.23');marca();msg='Bundler está instalado: leerá el <code>Gemfile</code> de cada sitio.';
+    }else if(txt==='jekyll -v'||txt==='bundle exec jekyll -v'){
+      if(a[0]==='bundle'&&!esSitio()){error('Could not locate Gemfile or .bundle/ directory');msg=falta();}
+      else{salida('jekyll 4.4.1');marca();msg='Jekyll respondió con su versión.';}
+    }else if(txt==='gem install jekyll bundler'){
+      salida('Fetching jekyll-4.4.1.gem\n(…salida recortada…)\nSuccessfully installed jekyll-4.4.1\nSuccessfully installed bundler-2.5.23');marca();
+      msg='Esto se hace <b>una vez por computador</b>. En Linux, si instalas sin configurar <code>GEM_HOME</code>, puede salir «Your user account isn\'t allowed to install to the system RubyGems»: no uses <code>sudo</code>, configura la carpeta de gemas de tu usuario.';
+    }else if(/^jekyll new \S+$/.test(txt)){
+      const n=a[2];
+      if(cwd.length){error('Ya estás dentro de un sitio. Sal con cd .. y vuelve a probar.');msg='Crea los sitios nuevos en tu carpeta de trabajo, no dentro de otro.';}
+      else if(fs[n]){error('Conflict: '+RUTA+n+' exists and is not empty.\nEnsure '+RUTA+n+' is empty or else try again with `--force` to proceed and overwrite any files.');msg='Jekyll no pisa una carpeta que ya existe.';}
+      else{
+        salida('Running bundle install in '+RUTA+n+'...\n  Bundler: Fetching gem metadata from https://rubygems.org/...........\n  Bundler: Resolving dependencies...\n  Bundler: Bundle complete! 7 Gemfile dependencies, 40 gems now installed.\n  Bundler: Use `bundle info [gemname]` to see where a bundled gem is installed.\nNew jekyll site installed in '+RUTA+n+'.');
+        fs[n]=NUEVO_SITIO();nuevos.add(n);marca();
+        msg='<b>Apareció la carpeta <code>'+n+'/</code></b> con siete entradas y un <code>Gemfile.lock</code> que ya fija las versiones. Mira el árbol de la derecha. En esta máquina tardó unos 11,5 s. Entra con <code>cd '+n+'</code>.';
+      }
+    }else if(a[0]==='cd'&&a.length===2){
+      const t=a[1];
+      if(t==='..'){if(cwd.length)cwd.pop();msg='Subiste una carpeta.';}
+      else if(t==='~'||t==='/'){cwd=[];msg='Volviste a tu carpeta de trabajo.';}
+      else{
+        const d=dir();
+        if(d[t]&&typeof d[t]==='object'){cwd.push(t);marca();msg='Estás dentro de <code>'+t+'/</code>. Aquí es donde corren <code>bundle exec jekyll …</code>.';}
+        else{error($('#c02a-shell').value==='ps'?"cd : Cannot find path '"+RUTA+t+"' because it does not exist.":'bash: cd: '+t+': No such file or directory');msg='<span class="warn">No existe esa carpeta aquí.</span> Si todavía no corriste <code>jekyll new</code>, la carpeta no existe.';}
+      }
+    }else if(a[0]==='ls'||a[0]==='dir'){
+      const todo=a.includes('-a')||a.includes('-Force');
+      const d=dir();const ks=Object.keys(d).filter(k=>todo||k[0]!=='.').sort();
+      salida(ks.length?ks.map(k=>typeof d[k]==='object'?k+'/':k).join('\n'):'(vacío)');
+      msg='Lista de lo que hay en la carpeta actual.'+(todo?'':' Los archivos que empiezan con punto, como <code>.jekyll-cache</code>, no salen sin <code>ls -a</code>.');
+    }else if(txt==='bundle info minima'){
+      if(!esSitio()){error('Could not locate Gemfile or .bundle/ directory');msg=falta();}
+      else{salida('  * minima (2.5.2)\n\tSummary: A beautiful, minimal theme for Jekyll.\n\tHomepage: https://github.com/jekyll/minima\n\tPath: C:/Ruby30-x64/lib/ruby/gems/3.0.0/gems/minima-2.5.2');marca();msg='Aquí vive el tema: <b>fuera</b> de tu carpeta, en las gemas de Ruby. Por eso tu sitio no tiene <code>_layouts</code> ni CSS.';}
+    }else if(txt==='bundle install'){
+      if(!esSitio()){error('Could not locate Gemfile or .bundle/ directory');msg=falta();}
+      else{salida('Bundle complete! 7 Gemfile dependencies, 40 gems now installed.\nUse `bundle info [gemname]` to see where a bundled gem is installed.');msg='Instaló lo que pide el <code>Gemfile</code>; <code>jekyll new</code> ya lo había hecho.';}
+    }else if(/^bundle exec jekyll build$/.test(txt)){
+      if(!esSitio()){error('Could not locate Gemfile or .bundle/ directory');msg=falta();}
+      else{
+        const base=RUTA+cwd[0];
+        salida('Configuration file: '+base+'/_config.yml\n            Source: '+base+'\n       Destination: '+base+'/_site\n Incremental build: disabled. Enable with --incremental\n      Generating... \n       Jekyll Feed: Generating feed for posts\n                    done in 1.453 seconds.\n Auto-regeneration: disabled. Use --watch to enable.');
+        const s=fs[cwd[0]];
+        s['_site']={'404.html':1,'about':{'index.html':1},'assets':{'main.css':1,'main.css.map':1,'minima-social-icons.svg':1},'feed.xml':1,'index.html':1,'jekyll':{'update':{'2026':{'12':{'12':{'welcome-to-jekyll.html':1}}}}}};
+        s['.jekyll-cache']={'Jekyll':{'Cache':1}};
+        nuevos.add('_site');nuevos.add('.jekyll-cache');marca();
+        msg='<b>Apareció <code>_site/</code></b>: el sitio terminado, con <code>about/index.html</code> y <code>feed.xml</code> que tú no escribiste (los generó el tema y el complemento <code>jekyll-feed</code>). Construir tardó 1,4 s; el comando completo, unos 4 s en esta máquina.';
+      }
+    }else if(/^bundle exec jekyll serve( --port \d+)?( --livereload)?$/.test(txt)||txt==='bundle exec jekyll serve --livereload --port 4001'){
+      if(!esSitio()){error('Could not locate Gemfile or .bundle/ directory');msg=falta();}
+      else if(txt.includes('--livereload')){
+        const base=RUTA+cwd[0];
+        salida('Configuration file: '+base+'/_config.yml\n            Source: '+base+'\n       Destination: '+base+'/_site\n Incremental build: disabled. Enable with --incremental\n      Generating... \n       Jekyll Feed: Generating feed for posts\n                    done in 0.92 seconds.\n Auto-regeneration: enabled for \''+base+'\'\nUnable to load the EventMachine C extension; To use the pure-ruby reactor, require \'em/pure_ruby\'\n      Jekyll 4.4.1   Please append `--trace` to the `serve` command\n                     for any additional information or backtrace.');
+        msg='<span class="warn">Con <code>--livereload</code> el servidor no arrancó.</span> Esto fue lo que pasó en la máquina donde se probó (Windows con Ruby 3.0.4): la recarga en vivo depende de una gema con una parte compilada. No pierdes nada: arranca sin esa opción y refresca el navegador con F5.';
+      }else{
+        const m=txt.match(/--port (\d+)/);puerto=m?m[1]:4000;
+        const base=RUTA+cwd[0];
+        salida('Configuration file: '+base+'/_config.yml\n            Source: '+base+'\n       Destination: '+base+'/_site\n Incremental build: disabled. Enable with --incremental\n      Generating... \n       Jekyll Feed: Generating feed for posts\n                    done in 1.261 seconds.\n Auto-regeneration: enabled for \''+base+'\'\n    Server address: http://127.0.0.1:'+puerto+'/\n  Server running... press ctrl-c to stop.');
+        const s=fs[cwd[0]];
+        if(!s['_site']){s['_site']={'404.html':1,'about':{'index.html':1},'assets':{'main.css':1},'feed.xml':1,'index.html':1};nuevos.add('_site');}
+        if(!s['.jekyll-cache']){s['.jekyll-cache']={'Jekyll':{'Cache':1}};nuevos.add('.jekyll-cache');}
+        corriendo=true;marca();
+        msg='<b>El servidor está corriendo.</b> Abre <code>http://localhost:'+puerto+'/</code> en el navegador. La terminal queda ocupada con su registro: pulsa «Edita about.markdown» para ver cómo regenera, y Ctrl+C para detenerlo.';
+      }
+    }else if(txt==='clear'||txt==='cls'){$('#c02a-term').textContent='';msg='Limpiaste la pantalla; el estado sigue igual.';
+    }else if(txt==='help'||txt==='ayuda'){salida('Comandos que entiende el simulador:\n'+SUG.join('\n')+'\ncd .., ls, ls -a, jekyll -v, gem -v, bundle install, clear');msg='Esos son todos.';
+    }else{
+      error('El simulador no conoce ese comando. Prueba con uno de los botones.');
+      msg='Ese comando no está en el simulador. Usa los botones de abajo o escribe <code>help</code>.';
+    }
+    if(txt.startsWith('bundle exec jekyll')&&!esSitio()&&!msg)msg=falta();
+    explicar(msg);
+    pintar();
+  }
+  function falta(){return '<span class="warn">Jekyll busca un <code>Gemfile</code> en la carpeta donde estás y no lo encuentra.</span> Estás en una carpeta que no es un sitio. Entra con <code>cd primer-sitio</code> (o el nombre que le hayas puesto, si ya hiciste <code>jekyll new</code>) y repite.';}
+  function explicar(t){$('#c02a-out').innerHTML=t||'';}
+  function arbol(o,pref,aqui,ruta,lineas){
+    const ks=Object.keys(o).sort((x,y)=>{const dx=typeof o[x]==='object',dy=typeof o[y]==='object';return dx===dy?(x<y?-1:1):(dx?1:-1);});
+    ks.forEach((k,i)=>{
+      const ult=i===ks.length-1;
+      const esD=typeof o[k]==='object';
+      const r=ruta.concat(k);
+      const aq=aqui.length>=r.length&&r.every((x,j)=>aqui[j]===x);
+      lineas.push({t:pref+(ult?'└─ ':'├─ ')+k+(esD?'/':''),nuevo:nuevos.has(k)&&r.length<=2,aqui:aq&&r.length===aqui.length});
+      if(esD&&o[k]!==1&&r.length<3)arbol(o[k],pref+(ult?'   ':'│  '),aqui,r,lineas);
+    });
+  }
+  function pintar(){
+    const cont=$('#c02a-arbol');cont.textContent='';
+    const h=document.createElement('h4');h.textContent='Tu carpeta de trabajo';cont.append(h);
+    const ls=[{t:'~/',nuevo:false,aqui:cwd.length===0}];
+    arbol(fs,'',cwd,[],ls);
+    if(!Object.keys(fs).length)ls.push({t:'   (vacía)'});
+    ls.forEach(l=>{const d=document.createElement('div');d.textContent=l.t;if(l.nuevo)d.className='c02a-nuevo';else if(l.aqui)d.className='c02a-aqui';cont.append(d);});
+    const sug=$('#c02a-sug');sug.textContent='';
+    SUG.forEach(c=>{const b=document.createElement('button');b.type='button';b.textContent=c;if(usados.has(c))b.className='c02a-hecho';b.addEventListener('click',()=>{$('#c02a-in').value='';ejecutar(c);});sug.append(b);});
+    $('#c02a-edit').disabled=!corriendo;
+    $('#c02a-ctrlc').disabled=!corriendo;
+  }
+  $('#c02a-form').addEventListener('submit',e=>{e.preventDefault();const v=$('#c02a-in').value;$('#c02a-in').value='';ejecutar(v);});
+  $('#c02a-ctrlc').addEventListener('click',()=>{
+    if(!corriendo)return;
+    linea('^C','c02a-cmd');corriendo=false;
+    explicar('Detuviste el servidor. La carpeta <code>_site/</code> se queda con la última construcción. Ya puedes escribir otro comando.');
+    pintar();
+  });
+  $('#c02a-edit').addEventListener('click',()=>{
+    if(!corriendo)return;
+    cuenta++;
+    const t=new Date(),p=n=>String(n).padStart(2,'0');
+    const hora=t.getFullYear()+'-'+p(t.getMonth()+1)+'-'+p(t.getDate())+' '+p(t.getHours())+':'+p(t.getMinutes())+':'+p(t.getSeconds());
+    salida('      Regenerating: 1 file(s) changed at '+hora+'\n                    about.markdown\n       Jekyll Feed: Generating feed for posts\n                    ...done in 0.1567114 seconds.');
+    explicar('Cambio número '+cuenta+': Jekyll vio que <code>about.markdown</code> cambió y volvió a construir el sitio completo en <b>una décima de segundo</b> (<code>--incremental</code> reconstruiría solo lo cambiado, pero es experimental). Refresca el navegador (F5) para ver la página nueva. Un cambio en <code>_config.yml</code>, en cambio, <b>no</b> se regenera: habría que detener el servidor y arrancarlo de nuevo.');
+  });
+  $('#c02a-reini').addEventListener('click',reiniciar);
+  $('#c02a-shell').addEventListener('change',()=>{pintar();});
+  $('#c02a-ruby').addEventListener('change',()=>{explicar($('#c02a-ruby').checked?'Ruby y Bundler instalados: los comandos responden.':'Simulas un computador sin Ruby: los comandos de Ruby dan «not found».');});
+  reiniciar();
+})();
+</script>
+</body>
+</html>

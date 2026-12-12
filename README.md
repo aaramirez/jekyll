@@ -4,7 +4,7 @@ Cómo se hace un sitio estático con Jekyll, cómo se publica gratis en GitHub P
 
 **Ver en línea:** https://aaramirez.github.io/jekyll/
 
-Este repositorio solo tiene el sitio generado. El curso está en preparación: la tabla de contenido ya está publicada para revisión.
+Este repositorio solo tiene el sitio generado. Curso completo: 16 capítulos con laboratorios interactivos, diagramas, prácticas y el proyecto de ejemplo `portafolio.zip`.
 
 | # | Capítulo |
 |---|---|

@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Datos y colecciones · Sitios con Jekyll y GitHub Pages · Sitios con Jekyll y GitHub Pages</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Cómo se hace un sitio estático con Jekyll, cómo se publica gratis en GitHub Pages y qué pedirle a un asistente de IA para que genere páginas con una estructura que se pueda mantener.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="datos-y-colecciones">
+<header class="topbar"><a class="brand" href="index.html">Sitios con <b>Jekyll</b></a><span class="eyebrow">Curso visual e interactivo · Desarrollo de software</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 07 DE 16</span><h1>Datos y colecciones</h1><p class="lede">Un portafolio tiene listas: los proyectos, el menú, los enlaces a redes, los talleres. Si cada lista está escrita dentro de una página, cambiar un dato es buscarlo en varios archivos. Este capítulo mueve esas listas a archivos de datos que Jekyll lee y recorre, y a colecciones para lo que necesita su propia página, como un taller. Termina con una regla para elegir y con un caso real: el índice de cursos de este mismo sitio sale de un solo archivo que escribe un programa.</p><p class="descargas"><a href="07-datos-y-colecciones.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><div class="prose"><p>En el capítulo 4, la lista de proyectos de Rocío vivía en el front matter de <code>proyectos.html</code>. Funcionaba, pero esa lista era un secreto de una sola página. El inicio quiere mostrar un proyecto destacado y repite su título a mano. La introducción de <code>proyectos.html</code> quiere decir cuántos proyectos hay. Si mañana Rocío agrega uno, tendría que acordarse de tres lugares.</p><p>La solución es sacar la lista a un archivo propio, que todas las páginas leen. Es lo que hace una base de datos en una aplicación: un solo lugar donde vive cada dato. Y para lo que <b>no es un dato sino un texto con su propia página</b> (un taller, con su descripción, su fecha y sus cupos), Jekyll ofrece las colecciones.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en la recepción de un hotel. Hay una lista de habitaciones con su número, su piso y su precio: una tabla que se consulta desde el mostrador, desde la web y desde el cartel del ascensor, y que se actualiza en un solo lugar. Eso es un archivo de datos. Y hay también una carpeta con la ficha completa de cada salón de eventos, con fotos, planos y condiciones: cada ficha es un documento con su propia página. Eso es una colección.</p></div><div class="prose"><p>La carpeta de este capítulo es <code>cap07_datos_y_colecciones/</code>. Respecto de <code>cap06_contenido/</code>, agrega <code>_data/</code> con <code>proyectos.yml</code>, <code>menu.yml</code> y <code>redes.yml</code>; la colección <code>talleres</code> con su layout <code>taller</code> y dos talleres; y <code>defaults</code> en <code>_config.yml</code>.</p></div></section>
+<section><h2><code>_data</code>: YAML, JSON y CSV como fuente única</h2><div class="prose"><p>Todo archivo que pongas en la carpeta <code>_data/</code> queda disponible en Liquid dentro de <code>site.data</code>, con el nombre del archivo (sin la extensión). Jekyll lee cuatro formatos: <b>YAML</b> (<i>YAML Ain't Markup Language</i>, formato de datos legible para personas; <code>.yml</code> o <code>.yaml</code>), <b>JSON</b> (<i>JavaScript Object Notation</i>, notación de objetos de JavaScript: llaves, comillas y comas), <b>CSV</b> (<i>Comma-Separated Values</i>, valores separados por comas: una tabla en texto) y <b>TSV</b> (<i>Tab-Separated Values</i>, lo mismo, separado por tabuladores). Los CSV y TSV deben tener una primera fila con los nombres de las columnas.</p><p>Dos de los archivos de Rocío:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln"># _data/menu.yml: el menú del sitio. Es la única fuente: la cabecera lo recorre y nadie más lo escribe.</span>
+<span class="ln">- titulo: Inicio</span>
+<span class="ln">  url: /</span>
+<span class="ln">- titulo: Proyectos</span>
+<span class="ln">  url: /proyectos/</span>
+<span class="ln">- titulo: Blog</span>
+<span class="ln">  url: /blog/</span>
+<span class="ln">- titulo: Talleres</span>
+<span class="ln">  url: /talleres/</span>
+<span class="ln">- titulo: Contacto</span>
+<span class="ln">  url: /contacto/</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln"># _data/redes.yml: enlaces a redes. El pie los recorre.</span>
+<span class="ln">- nombre: GitHub</span>
+<span class="ln">  url: https://github.com/rocio-andrade-ejemplo</span>
+<span class="ln">- nombre: Instagram</span>
+<span class="ln">  url: https://www.instagram.com/rocio.andrade.ejemplo/</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Un archivo así se lee como <code>site.data.menu</code> y <code>site.data.redes</code>. Y si pones los archivos en una subcarpeta, cada nivel entra en el nombre: <code>_data/rocio/redes.yml</code> se lee como <code>site.data.rocio.redes</code>.</p><p>El formato <b>YAML</b>, el que usa Rocío, tiene tres piezas:</p><ul><li><b>Una lista</b>: cada elemento empieza con un guion y un espacio (<code>- </code>).</li><li><b>Un registro</b>, con claves y valores: <code>titulo: Cuentos del río</code>. Una clave, dos puntos y un espacio.</li><li><b>La indentación</b>: los campos de un mismo elemento se alinean con dos espacios; es lo que dice qué pertenece a qué. <b>Nunca con tabuladores</b>: YAML no los acepta.</li></ul><p>Un texto que lleve dos puntos, comillas, un guion al inicio o caracteres como <code>#</code> o <code>:</code>, va entre comillas dobles: <code>resumen: "Doce ilustraciones: un libro sobre un río"</code>. Y los años o cifras no llevan comillas, porque así son números. Un cuidado: en YAML 1.1, que es el que lee Ruby, las palabras <code>yes</code>, <code>no</code>, <code>on</code> y <code>off</code> sin comillas se leen como verdadero y falso, y <code>no</code> como código de país en un archivo se convierte en <code>false</code>. Si un dato puede ser una de esas palabras, va entre comillas.</p><p>Una convención útil para los archivos que escribes tú: un comentario en la primera línea que diga para qué sirve y quién lo lee. Dentro de seis meses lo agradecerás.</p></div><figure class="fig fig-esquema" id="07-diagrama-1"><div class="lienzo"><svg xml:space="preserve" viewBox="0 0 860 360" style="min-width:740px" role="img" aria-label="Una fuente, varios lectores. Al centro, el archivo _data/proyectos.yml con sus tres proyectos. A la derecha, tres lugares que lo leen: proyectos.html, el catálogo con las tarjetas; index.md, el proyecto destacado filtrado por slug; y el texto N proyectos de la introducción, con site.data.proyectos.size. A la izquierda, una sola mano edita el archivo. Una nota dice: agregar o cambiar un proyecto es tocar una línea de un archivo; las tres páginas se actualizan solas.">
+<defs>
+<marker id="f07d1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<rect x="10" y="130" width="150" height="70" rx="10" class="c-fis"/>
+<text x="85" y="158" class="t t-b k-fis" text-anchor="middle">Aquí se edita</text>
+<text x="85" y="178" class="t t-s" text-anchor="middle">una sola vez</text>
+<path d="M160 165H250" class="ln" marker-end="url(#f07d1-a)"/>
+<rect x="254" y="30" width="270" height="270" rx="10" class="c-enl"/>
+<text x="268" y="56" class="t t-b t-mono k-enl">_data/proyectos.yml</text>
+<text x="268" y="86" class="t t-s t-mono">- titulo: Cuentos del río</text>
+<text x="268" y="102" class="t t-s t-mono">  anio: 2024</text>
+<text x="268" y="118" class="t t-s t-mono">  estado: publicado</text>
+<text x="268" y="144" class="t t-s t-mono">- titulo: Mercado de flores</text>
+<text x="268" y="160" class="t t-s t-mono">  anio: 2025</text>
+<text x="268" y="176" class="t t-s t-mono">  estado: publicado</text>
+<text x="268" y="202" class="t t-s t-mono">- titulo: El café de la esquina</text>
+<text x="268" y="218" class="t t-s t-mono">  anio: 2025</text>
+<text x="268" y="234" class="t t-s t-mono">  estado: publicado</text>
+<text x="268" y="270" class="t t-s t-m">se lee como site.data.proyectos</text>
+<path d="M524 80H590M524 165H590M524 250H590" class="ln" marker-end="url(#f07d1-a)"/>
+<rect x="594" y="40" width="256" height="82" rx="8" class="caja"/>
+<text x="606" y="62" class="t t-s t-b t-mono">proyectos.html</text>
+<text x="606" y="80" class="t t-s">el catálogo: una tarjeta por</text>
+<text x="606" y="96" class="t t-s">proyecto, con sort y reverse</text>
+<text x="606" y="112" class="t t-s t-mono t-m">{% for p in ordenados %}</text>
+<rect x="594" y="132" width="256" height="66" rx="8" class="caja"/>
+<text x="606" y="154" class="t t-s t-b t-mono">index.md</text>
+<text x="606" y="172" class="t t-s">el proyecto destacado:</text>
+<text x="606" y="188" class="t t-s t-mono t-m">where: "slug", "cuentos-del-rio"</text>
+<rect x="594" y="208" width="256" height="82" rx="8" class="caja"/>
+<text x="606" y="230" class="t t-s t-b">la introducción</text>
+<text x="606" y="248" class="t t-s">«3 proyectos, con lo que…»</text>
+<text x="606" y="266" class="t t-s t-mono t-m">site.data.proyectos.size</text>
+<text x="10" y="330" class="t t-s t-b">Agregar o cambiar un proyecto es tocar una línea de un archivo:</text>
+<text x="10" y="346" class="t t-s t-m">las tres páginas se actualizan solas.</text>
+</svg></div><figcaption><b>Una fuente, varios lectores.</b> Al centro, el archivo <code>_data/proyectos.yml</code> con sus tres proyectos. A la derecha, tres lugares que lo leen: <code>proyectos.html</code> (el catálogo, con las tarjetas), <code>index.md</code> (el proyecto destacado, filtrado por <code>slug</code>) y el texto «N proyectos» de la introducción (<code>site.data.proyectos.size</code>). A la izquierda, las flechas hacia el archivo desde una sola mano: «aquí se edita». Una nota dice: «agregar o cambiar un proyecto es tocar una línea de un archivo; las tres páginas se actualizan solas».</figcaption></figure><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Agrega un proyecto al archivo de datos y rómpelo a propósito</h3></div><p>Vas a ver que una línea en <code>_data/proyectos.yml</code> cambia el catálogo y la cuenta, y a leer el mensaje que da Jekyll cuando el YAML está mal. Necesitas la carpeta <code>cap07_datos_y_colecciones/</code> del proyecto <code>portafolio</code>.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>Copy-Item -Recurse cap07_datos_y_colecciones mi-catalogo</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd mi-catalogo</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cp -r cap07_datos_y_colecciones mi-catalogo</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd mi-catalogo</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Abre <code>_data/proyectos.yml</code> y agrega al final este proyecto de prueba (mantén la indentación: dos espacios, sin tabuladores):</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">- titulo: "Taller de prueba"</span>
+<span class="ln">  slug: taller-de-prueba</span>
+<span class="ln">  tipo: "Prueba"</span>
+<span class="ln">  anio: 2026</span>
+<span class="ln">  estado: publicado</span>
+<span class="ln">  imagen: cuentos-del-rio-600.webp</span>
+<span class="ln">  alt: "Imagen de prueba"</span>
+<span class="ln">  resumen: "Una entrada nueva solo para ver crecer el catálogo."</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>bundle install</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>bundle exec jekyll build</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Cuenta las tarjetas y busca la cuenta de la introducción:</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>(Select-String -Path _site\proyectos\index.html -Pattern 'class="tarjeta"').Count</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Select-String -Path _site\proyectos\index.html -Pattern "proyectos, con"</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>grep -c 'class="tarjeta"' _site/proyectos/index.html</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>grep "proyectos, con" _site/proyectos/index.html</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps" start="3" style="counter-reset:st 2"><li><span>Ahora rompe el YAML: en el proyecto que agregaste, borra las comillas de cierre de la línea <code>tipo: "Prueba"</code> (déjala como <code>tipo: "Prueba</code>) y vuelve a construir. Después arréglala.</span></li></ol><p><b>Qué observar:</b> con el cuarto proyecto, hay cuatro tarjetas y la introducción dice «4 proyectos»: no tocaste <code>proyectos.html</code>. Con las comillas rotas, Jekyll se detiene y escribe un error de YAML del estilo <code>did not find expected key while parsing a block mapping at line 26 column 3 (Psych::SyntaxError)</code> (así salió en esta máquina). Fíjate en que la línea que señala no es la del error: es donde empieza el elemento que no pudo leer. La pista está <b>arriba</b> de la línea que dice. Los errores de YAML son los más comunes al editar datos: comillas sin cerrar, una indentación de más o un tabulador.</p></div></section>
+<section><h2>Generar una sección completa desde un archivo de datos: el catálogo de proyectos</h2><div class="prose"><p>Con el archivo en su lugar, la página del catálogo se reduce a un recorrido. Esto es <code>proyectos.html</code> en esta carpeta, después de sacar los datos:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">---</span>
+<span class="ln">layout: pagina</span>
+<span class="ln">title: Proyectos · Rocío Andrade</span>
+<span class="ln">permalink: /proyectos/</span>
+<span class="ln">---</span>
+<span class="ln"></span>
+<span class="ln">&lt;h1&gt;Proyectos&lt;/h1&gt;</span>
+<span class="ln">&lt;p&gt;{{ site.data.proyectos.size }} proyectos, con lo que pedía el cliente y lo que entregué.&lt;/p&gt;</span>
+<span class="ln"></span>
+<span class="ln">&lt;ul class="proyectos"&gt;</span>
+<span class="ln">  {%- assign ordenados = site.data.proyectos | sort: "anio" | reverse %}</span>
+<span class="ln">  {%- for p in ordenados %}</span>
+<span class="ln">    {% include tarjeta-proyecto.html proyecto=p %}</span>
+<span class="ln">  {%- endfor %}</span>
+<span class="ln">&lt;/ul&gt;</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Es el mismo código del capítulo 5: cambió una sola línea, el origen de la lista (<code>site.data.proyectos</code> en vez de <code>page.proyectos</code>). Y todo el trabajo de diseño sigue en <code>tarjeta-proyecto.html</code>. La separación es total:</p><div class="tbl"><table><thead><tr><th>Pieza</th><th>Se edita para…</th></tr></thead><tbody><tr><td><code>_data/proyectos.yml</code></td><td>agregar, quitar o corregir un proyecto</td></tr><tr><td><code>_includes/tarjeta-proyecto.html</code></td><td>cambiar cómo se ve una tarjeta</td></tr><tr><td><code>proyectos.html</code></td><td>cambiar el orden o el texto de la página</td></tr></tbody></table></div><p>Los filtros de Liquid que viste en el <a href="04-liquid.html">capítulo 4</a> sirven aquí para todo lo demás. Por ejemplo, el proyecto destacado del inicio sale de <code>index.md</code> con una sola línea:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">{%- assign destacado = site.data.proyectos | where: "slug", "cuentos-del-rio" | first %}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Y de ahí el pie de foto toma <code>{{ destacado.titulo }}</code> y <code>{{ destacado.anio }}</code>. Otra variante, que usarás el día que haya proyectos en curso: <code>where: "estado", "publicado"</code> deja solo los terminados.</p><p>Una advertencia de la medición de esta máquina: <code>sort: "anio"</code> ordena por año, pero <b>entre dos proyectos del mismo año, el orden no está garantizado</b>. Con los tres proyectos de Rocío, los dos de 2025 salieron como «Mercado de flores» y después «El café de la esquina». Si el orden entre iguales te importa, agrega un campo (<code>orden: 1</code>) y ordena por él.</p></div><figure class="fig fig-esquema" id="07-diagrama-2"><div class="lienzo"><svg xml:space="preserve" viewBox="0 0 860 380" style="min-width:740px" role="img" aria-label="De una fila del archivo a una tarjeta. A la izquierda, una entrada de _data/proyectos.yml con sus ocho campos: titulo, slug, tipo, anio, estado, imagen, alt y resumen. A la derecha, la tarjeta con cada parte señalada por su campo: la imagen con imagen y alt, la insignia En curso con estado, el título con su id con titulo y slug, el texto 2025 Cartel con anio y tipo, y el párrafo con resumen. Las flechas van del campo a la parte de la tarjeta.">
+<defs>
+<marker id="f07d2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<rect x="10" y="10" width="340" height="250" rx="10" class="c-enl"/>
+<text x="24" y="34" class="t t-b t-mono k-enl">una entrada de proyectos.yml</text>
+<text x="24" y="64" class="t t-s t-mono">- titulo: "Mercado de flores"</text>
+<text x="24" y="86" class="t t-s t-mono">  slug: mercado-de-flores</text>
+<text x="24" y="108" class="t t-s t-mono">  tipo: "Cartel"</text>
+<text x="24" y="130" class="t t-s t-mono">  anio: 2025</text>
+<text x="24" y="152" class="t t-s t-mono">  estado: publicado</text>
+<text x="24" y="174" class="t t-s t-mono">  imagen: mercado-de-flores-600.webp</text>
+<text x="24" y="196" class="t t-s t-mono">  alt: "Cartel del mercado de flores…"</text>
+<text x="24" y="218" class="t t-s t-mono">  resumen: "El cartel de un mercado…"</text>
+<text x="24" y="246" class="t t-s t-m">ocho campos, ocho datos</text>
+<rect x="520" y="10" width="330" height="250" rx="10" class="caja"/>
+<rect x="534" y="24" width="302" height="74" rx="6" class="c-fis"/>
+<text x="685" y="66" class="t t-s" text-anchor="middle">imagen del cartel</text>
+<rect x="534" y="108" width="130" height="22" rx="11" class="c-apl" style="stroke-dasharray:4 3"/>
+<text x="599" y="123" class="t t-s k-apl" text-anchor="middle">En curso (si aplica)</text>
+<text x="534" y="154" class="t t-b">Mercado de flores</text>
+<text x="534" y="174" class="t t-s t-m">2025 · Cartel</text>
+<text x="534" y="198" class="t t-s">El cartel de un mercado de flores</text>
+<text x="534" y="212" class="t t-s">de barrio, impreso en gran formato…</text>
+<path d="M350 174C420 174 440 60 530 60" class="ln" marker-end="url(#f07d2-a)"/>
+<path d="M350 152C420 152 450 118 530 118" class="ln ln-d" marker-end="url(#f07d2-a)"/>
+<path d="M350 64C430 64 450 154 530 154" class="ln" marker-end="url(#f07d2-a)"/>
+<path d="M350 130C430 130 450 174 530 174" class="ln" marker-end="url(#f07d2-a)"/>
+<path d="M350 218C430 218 450 205 530 205" class="ln" marker-end="url(#f07d2-a)"/>
+<text x="360" y="296" class="t t-s t-b">imagen y alt</text><text x="470" y="296" class="t t-s t-m">→ la imagen y su texto alternativo</text>
+<text x="360" y="314" class="t t-s t-b">estado</text><text x="470" y="314" class="t t-s t-m">→ la insignia, solo si dice en-curso</text>
+<text x="360" y="332" class="t t-s t-b">titulo y slug</text><text x="470" y="332" class="t t-s t-m">→ el h2 y su id</text>
+<text x="360" y="350" class="t t-s t-b">anio y tipo</text><text x="470" y="350" class="t t-s t-m">→ la línea de fecha</text>
+<text x="360" y="368" class="t t-s t-b">resumen</text><text x="470" y="368" class="t t-s t-m">→ el párrafo</text>
+</svg></div><figcaption><b>De una fila del archivo a una tarjeta.</b> A la izquierda, una entrada de <code>_data/proyectos.yml</code> con sus ocho campos: <code>titulo</code>, <code>slug</code>, <code>tipo</code>, <code>anio</code>, <code>estado</code>, <code>imagen</code>, <code>alt</code> y <code>resumen</code>. A la derecha, la tarjeta con cada parte señalada por su campo: la imagen (<code>imagen</code> y <code>alt</code>), la insignia «En curso» (<code>estado</code>), el <code>h2</code> con su <code>id</code> (<code>titulo</code> y <code>slug</code>), «2025 · Cartel» (<code>anio</code> y <code>tipo</code>) y el párrafo (<code>resumen</code>). Las flechas van del campo a la parte de la tarjeta.</figcaption></figure><div class="lab" id="07-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Edita el archivo de datos y mira cómo el catálogo se redibuja: agrega, cambia el estado y ordena</h3></div><p class="hint">Edita el YAML de la izquierda, o usa los botones para agregar un proyecto o cambiar el estado del último. A la derecha, el catálogo se redibuja con el mismo include del capítulo 5. Cambia cómo se ordena y si muestras solo los publicados, y mira la línea de Liquid que corresponde. Prueba también romper el YAML.</p><style>
+[id="07-lab-1"] .c07a-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;margin-top:10px;align-items:start}
+[id="07-lab-1"] .c07a-grid>div{min-width:0}
+[id="07-lab-1"] textarea.c07a-ed{width:100%;box-sizing:border-box;min-height:330px;resize:vertical;font:500 .74rem/1.5 var(--f-mono);padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);white-space:pre}
+[id="07-lab-1"] .c07a-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+[id="07-lab-1"] .c07a-ctl label{display:flex;gap:6px;align-items:center;font:600 .82rem var(--f-display)}
+[id="07-lab-1"] .c07a-rot{font:700 .7rem var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 4px}
+[id="07-lab-1"] .c07a-cat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
+[id="07-lab-1"] .c07a-tar{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden;min-width:0}
+[id="07-lab-1"] .c07a-img{height:70px;display:grid;place-items:center;font:600 .66rem var(--f-mono);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5);text-align:center;padding:2px;overflow-wrap:anywhere}
+[id="07-lab-1"] .c07a-tx{padding:8px 10px}
+[id="07-lab-1"] .c07a-tx h4{margin:0 0 2px;font:700 .98rem Georgia,serif}
+[id="07-lab-1"] .c07a-tx p{margin:2px 0 0;font-size:.8rem}
+[id="07-lab-1"] .c07a-tx .c07a-f{color:var(--muted);font-size:.78rem}
+[id="07-lab-1"] .c07a-ins{display:inline-block;margin:0 0 3px!important;padding:0 8px;border-radius:999px;background:var(--accent);color:var(--card);font:600 .7rem var(--f-display)}
+[id="07-lab-1"] .c07a-cod{margin:6px 0 0;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);overflow:auto;font:500 .72rem/1.5 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere}
+[id="07-lab-1"] .c07a-err{border:1.5px solid var(--warm);background:var(--warm-soft);border-radius:8px;padding:8px 10px;font:500 .8rem var(--f-body)}
+[id="07-lab-1"] .readout.texto{display:block;line-height:1.55}
+</style>
+<p class="hint">Simulado: un lector de YAML mínimo, escrito para este laboratorio, lee una lista de proyectos con campos de una línea (el formato de <code>_data/proyectos.yml</code>) y las tarjetas repiten el include <code>tarjeta-proyecto.html</code>. El mensaje de error real de Jekyll es otro (viene de Ruby); aquí solo se marca la línea.</p>
+<div class="c07a-grid">
+  <div>
+    <label class="c07a-rot" for="c07a-ed">_data/proyectos.yml</label>
+    <textarea class="c07a-ed" id="c07a-ed" spellcheck="false"></textarea>
+    <div class="c07a-ctl" role="group" aria-label="Acciones sobre el archivo">
+      <button type="button" id="c07a-add">Agregar un proyecto</button>
+      <button type="button" id="c07a-est">Cambiar el estado del último</button>
+      <button type="button" id="c07a-rompe">Romper el YAML</button>
+      <button type="button" id="c07a-reset">Volver al original</button>
+    </div>
+  </div>
+  <div>
+    <div class="c07a-ctl">
+      <label for="c07a-orden">Orden <select id="c07a-orden"><option value="anio-desc">año, del más nuevo (sort + reverse)</option><option value="anio-asc">año, del más viejo (sort)</option><option value="titulo">título (sort)</option><option value="archivo">el del archivo (sin sort)</option></select></label>
+      <label><input type="checkbox" id="c07a-pub"> Solo los publicados (where)</label>
+    </div>
+    <span class="c07a-rot">El catálogo</span>
+    <p id="c07a-intro" style="margin:0 0 6px;font-size:.88rem"></p>
+    <div class="c07a-cat" id="c07a-cat"></div>
+    <span class="c07a-rot" style="margin-top:10px">La línea de Liquid que lo hace</span>
+    <pre class="c07a-cod" id="c07a-liquid"></pre>
+  </div>
+</div>
+<div class="readout texto" id="c07a-out" aria-live="polite"></div></div></section>
+<section><h2>Colecciones: proyectos, cursos o recetas con su propia carpeta</h2><div class="prose"><p>Un archivo de datos sirve para filas cortas. ¿Y un taller, con una descripción de varios párrafos, una fecha, un lugar y una página propia donde la gente lo lea? Escribirlo dentro de un YAML sería incómodo, y Markdown es justo para eso. Para esto existe una <b>colección</b> (<i>collection</i>): un grupo de documentos del mismo tipo, cada uno en su archivo, en una carpeta con guion bajo y el nombre de la colección.</p><p>Los pasos para la colección <code>talleres</code> son tres.</p><p><b>1. Declararla en <code>_config.yml</code>:</b></p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">collections:</span>
+<span class="ln">  talleres:</span>
+<span class="ln">    output: true</span>
+<span class="ln">    permalink: /talleres/:name/</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>output: true</code> le dice a Jekyll que escriba una página por cada documento (sin eso, los documentos solo existen como datos y no tienen dirección). <code>permalink</code> define la dirección, con los marcadores de las colecciones: <code>:name</code> es el nombre del archivo en minúsculas y con guiones, y <code>:path</code> incluye subcarpetas.</p><p><b>2. Un archivo por documento</b>, en <code>_talleres/</code>, con su ficha. Este es <code>_talleres/acuarela-para-principiantes.md</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">---</span>
+<span class="ln">title: "Acuarela para principiantes"</span>
+<span class="ln">fecha: 2027-02-06</span>
+<span class="ln">duracion_horas: 8</span>
+<span class="ln">cupos: 12</span>
+<span class="ln">lugar: "Medellín"</span>
+<span class="ln">---</span>
+<span class="ln"></span>
+<span class="ln">Un taller de un día para perderle el miedo al agua y al papel. Aprenderás a mezclar colores…</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><b>3. Un layout</b> para mostrar cada taller, <code>_layouts/taller.html</code>, que hereda de <code>base</code> como los demás y muestra la ficha: título, fecha, duración, cupos y lugar, y después el texto (<code>{{ content }}</code>). La lista de todos vive en <code>talleres.html</code>, que recorre <code>site.talleres</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">&lt;ul class="lista-articulos"&gt;</span>
+<span class="ln">  {%- assign talleres = site.talleres | sort: "fecha" %}</span>
+<span class="ln">  {%- for taller in talleres %}</span>
+<span class="ln">  &lt;li&gt;</span>
+<span class="ln">    &lt;h2&gt;&lt;a href="{{ taller.url | relative_url }}"&gt;{{ taller.title }}&lt;/a&gt;&lt;/h2&gt;</span>
+<span class="ln">    &lt;p class="fechas"&gt;{{ taller.fecha | date: "%d/%m/%Y" }} · {{ taller.duracion_horas }} horas · {{ taller.lugar }}&lt;/p&gt;</span>
+<span class="ln">    {{ taller.excerpt }}</span>
+<span class="ln">  &lt;/li&gt;</span>
+<span class="ln">  {%- endfor %}</span>
+<span class="ln">&lt;/ul&gt;</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Dos nombres de campos conviene entender. Los campos de la ficha (<code>fecha</code>, <code>cupos</code>) llegan al layout como <code>page.fecha</code> y <code>page.cupos</code>, y a la lista como <code>taller.fecha</code>. Y el campo se llama <b><code>fecha</code>, no <code>date</code>, a propósito</b>: <code>date</code> en un documento de una colección es un campo que Jekyll entiende, y si está en el futuro, el documento <b>no se publica</b> (la documentación de colecciones tiene la opción <code>future</code> para cambiarlo). Lo comprobé en esta máquina: con <code>date: 2027-02-06</code> en el taller de acuarela, la construcción solo escribió el otro taller; con <code>--future</code> aparecieron los dos. Los talleres son del futuro por definición, así que Rocío usa un nombre propio.</p><p>¿En qué se diferencian las colecciones de los artículos? Los artículos son la colección <code>posts</code>, que Jekyll trae lista, con fecha en el nombre del archivo, ordenados del más nuevo al más viejo y con categorías y etiquetas. Tus colecciones son lo mismo en general: una carpeta, un layout, una lista; pero sin la fecha obligatoria en el nombre ni el orden por fecha.</p><p>Una regla para elegir entre las tres formas de guardar contenido:</p><div class="tbl"><table><thead><tr><th>Si lo que tienes es…</th><th>Úsalo como</th><th>Ejemplo en el sitio de Rocío</th></tr></thead><tbody><tr><td>Filas cortas que se muestran en varios lugares</td><td><b>Datos</b> (<code>_data/</code>)</td><td>el menú, las redes, los proyectos</td></tr><tr><td>Textos con su propia página, sin fecha de publicación</td><td><b>Colección</b></td><td>los talleres</td></tr><tr><td>Textos con fecha, que se ordenan en el tiempo</td><td><b>Artículos</b> (<code>_posts/</code>)</td><td>el blog</td></tr><tr><td>Un texto único con su dirección</td><td><b>Página</b></td><td>el contacto, la privacidad</td></tr></tbody></table></div></div><figure class="fig fig-comparacion" id="07-diagrama-3"><div class="lienzo"><svg viewBox="0 0 860 380" style="min-width:740px" role="img" aria-label="Datos, colección o artículos. Tres columnas con la carpeta y un ejemplo del sitio de Rocío. Datos: carpeta _data, un archivo YAML, filas cortas, sin página propia, ejemplo proyectos.yml leído como site.data.proyectos. Colección: carpeta _talleres, un archivo Markdown por documento con su página en /talleres/:name/, ejemplo site.talleres. Artículos: carpeta _posts, nombre con fecha, ordenados por fecha, con categorías y etiquetas, ejemplo site.posts. Debajo de cada columna, la pregunta que lo decide: es una fila, tiene su propia página, tiene fecha.">
+<rect x="10" y="10" width="270" height="310" rx="10" class="c-enl"/>
+<text x="145" y="38" class="t t-b k-enl" text-anchor="middle">Datos</text>
+<text x="145" y="56" class="t t-s t-mono" text-anchor="middle">_data/</text>
+<text x="24" y="90" class="t t-s">• un archivo YAML, JSON o CSV</text>
+<text x="24" y="110" class="t t-s">• filas cortas</text>
+<text x="24" y="130" class="t t-s">• no tiene página propia</text>
+<text x="24" y="150" class="t t-s">• se muestra donde tú quieras</text>
+<text x="24" y="190" class="t t-s t-b">Ejemplo</text>
+<text x="24" y="208" class="t t-s t-mono">proyectos.yml</text>
+<text x="24" y="226" class="t t-s t-mono">site.data.proyectos</text>
+<text x="24" y="256" class="t t-s t-m">También: menu.yml, redes.yml</text>
+<rect x="295" y="10" width="270" height="310" rx="10" class="c-fis"/>
+<text x="430" y="38" class="t t-b k-fis" text-anchor="middle">Colección</text>
+<text x="430" y="56" class="t t-s t-mono" text-anchor="middle">_talleres/</text>
+<text x="309" y="90" class="t t-s">• un archivo Markdown por documento</text>
+<text x="309" y="110" class="t t-s">• con ficha y texto largo</text>
+<text x="309" y="130" class="t t-s">• con output: true, una página</text>
+<text x="309" y="150" class="t t-s">  en /talleres/:name/</text>
+<text x="309" y="190" class="t t-s t-b">Ejemplo</text>
+<text x="309" y="208" class="t t-s t-mono">acuarela-para-principiantes.md</text>
+<text x="309" y="226" class="t t-s t-mono">site.talleres</text>
+<text x="309" y="256" class="t t-s t-m">Se declara en _config.yml</text>
+<rect x="580" y="10" width="270" height="310" rx="10" class="c-apl"/>
+<text x="715" y="38" class="t t-b k-apl" text-anchor="middle">Artículos</text>
+<text x="715" y="56" class="t t-s t-mono" text-anchor="middle">_posts/</text>
+<text x="594" y="90" class="t t-s">• nombre con fecha: AAAA-MM-DD-</text>
+<text x="594" y="110" class="t t-s">• ordenados por fecha</text>
+<text x="594" y="130" class="t t-s">• con categorías y etiquetas</text>
+<text x="594" y="150" class="t t-s">• una lista paginada</text>
+<text x="594" y="190" class="t t-s t-b">Ejemplo</text>
+<text x="594" y="208" class="t t-s t-mono">2025-03-14-como-ilustre-…md</text>
+<text x="594" y="226" class="t t-s t-mono">site.posts</text>
+<text x="594" y="256" class="t t-s t-m">Ya viene con Jekyll</text>
+<text x="145" y="350" class="t t-b k-enl" text-anchor="middle">¿Es una fila?</text>
+<text x="430" y="350" class="t t-b k-fis" text-anchor="middle">¿Tiene su propia página?</text>
+<text x="715" y="350" class="t t-b k-apl" text-anchor="middle">¿Tiene fecha?</text>
+</svg></div><figcaption><b>Datos, colección o artículos.</b> Tres columnas con la carpeta y un ejemplo del sitio de Rocío. Datos: carpeta <code>_data/</code>, un archivo YAML, filas cortas, sin página propia, ejemplo <code>proyectos.yml</code> leído como <code>site.data.proyectos</code>. Colección: carpeta <code>_talleres/</code>, un archivo Markdown por documento con su página en <code>/talleres/:name/</code>, ejemplo <code>site.talleres</code>. Artículos: carpeta <code>_posts/</code>, nombre con fecha, ordenados por fecha, con categorías y etiquetas, ejemplo <code>site.posts</code>. Debajo de cada columna, la pregunta que lo decide: «¿es una fila?», «¿tiene su propia página?» y «¿tiene fecha?».</figcaption></figure><div class="lab" id="07-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Datos o colección: clasifica diez contenidos y mira la estructura de carpetas que resulta</h3></div><p class="hint">Para cada contenido del sitio de Rocío, elige dónde vive: datos, colección, artículos o página. A la derecha crece el árbol de carpetas con tus decisiones, y cada elección se comenta con la regla que la sostiene.</p><style>
+[id="07-lab-2"] .c07b-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px;margin-top:10px;align-items:start}
+[id="07-lab-2"] .c07b-grid>div{min-width:0}
+[id="07-lab-2"] .c07b-fila{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card);margin-bottom:8px;display:grid;gap:4px}
+[id="07-lab-2"] .c07b-fila b{font:700 .88rem var(--f-display)}
+[id="07-lab-2"] .c07b-fila small{font:500 .76rem var(--f-body);color:var(--muted)}
+[id="07-lab-2"] .c07b-fila select{width:100%}
+[id="07-lab-2"] .c07b-fila.c07b-ok{border-color:var(--good);background:var(--good-soft)}
+[id="07-lab-2"] .c07b-fila.c07b-no{border-color:var(--warm);background:var(--warm-soft)}
+[id="07-lab-2"] .c07b-why{font:500 .78rem/1.45 var(--f-body)}
+[id="07-lab-2"] .c07b-arbol{margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);font:500 .76rem/1.6 var(--f-mono);white-space:pre;overflow:auto;max-height:480px}
+[id="07-lab-2"] .c07b-arbol .c07b-d{color:var(--c-enl)}
+[id="07-lab-2"] .c07b-arbol .c07b-c{color:var(--c-fis)}
+[id="07-lab-2"] .c07b-arbol .c07b-p{color:var(--c-apl)}
+[id="07-lab-2"] .c07b-arbol .c07b-g{color:var(--muted)}
+[id="07-lab-2"] .c07b-arbol .c07b-x{color:var(--warm);font-weight:700}
+[id="07-lab-2"] .c07b-rot{font:700 .7rem var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 4px}
+[id="07-lab-2"] .readout.texto{display:block;line-height:1.55}
+</style>
+<p class="hint">Cada contenido tiene una respuesta recomendada, la del sitio de Rocío. Hay casos donde dos respuestas son razonables: la nota de cada fila lo dice.</p>
+<div class="c07b-grid">
+  <div id="c07b-lista"></div>
+  <div>
+    <span class="c07b-rot">La estructura que resulta</span>
+    <pre class="c07b-arbol" id="c07b-arbol" tabindex="0" aria-label="Estructura de carpetas"></pre>
+    <div class="btns" style="margin-top:8px"><button type="button" id="c07b-sug">Usar todas las respuestas recomendadas</button><button type="button" id="c07b-borra">Borrar mis elecciones</button></div>
+  </div>
+</div>
+<div class="readout texto" id="c07b-out" aria-live="polite"></div></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Agrega un taller a la colección y mira por qué desaparece</h3></div><p>Vas a agregar un documento a la colección, verlo en la lista y descubrir qué pasa con una fecha futura. En la carpeta <code>mi-catalogo</code> de la práctica anterior.</p><ol class="steps"><li><span>Crea <code>_talleres/mi-taller.md</code> con este contenido:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">---</span>
+<span class="ln">title: "Taller de prueba"</span>
+<span class="ln">fecha: 2027-04-10</span>
+<span class="ln">duracion_horas: 4</span>
+<span class="ln">cupos: 8</span>
+<span class="ln">lugar: "Medellín"</span>
+<span class="ln">---</span>
+<span class="ln"></span>
+<span class="ln">Un taller de prueba para ver cómo crece la colección.</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>bundle exec jekyll build</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Mira qué páginas de taller se escribieron:</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>Get-ChildItem _site\talleres -Name</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>ls _site/talleres</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps" start="3" style="counter-reset:st 2"><li><span>En <code>_talleres/mi-taller.md</code>, cambia <code>fecha:</code> por <code>date:</code> (con la misma fecha futura), vuelve a construir y lista otra vez. Después construye con <code>bundle exec jekyll build --future</code> y lista una última vez. Vuelve a poner <code>fecha:</code>.</span></li></ol><p><b>Qué observar:</b> con <code>fecha:</code> hay tres carpetas de talleres (más el <code>index.html</code> de la lista), y el taller nuevo aparece en <code>/talleres/</code>. Con <code>date:</code> en el futuro, la construcción normal no escribe <code>mi-taller</code>: Jekyll lo trata como un documento que todavía no toca publicar. Con <code>--future</code>, vuelve. Es la misma regla de los artículos con fecha futura del capítulo 6, y por eso el campo del sitio de Rocío no se llama <code>date</code>.</p></div></section>
+<section><h2><code>defaults</code> en <code>_config.yml</code>: el front matter que no hay que repetir</h2><div class="prose"><p>Mira el front matter de un artículo en el capítulo anterior: tenía <code>layout: articulo</code>. Y el de los talleres, ahora, no lo tiene. ¿Quién les dice qué layout usar? Esto, en <code>_config.yml</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">defaults:</span>
+<span class="ln">  - scope:</span>
+<span class="ln">      path: ""</span>
+<span class="ln">      type: posts</span>
+<span class="ln">    values:</span>
+<span class="ln">      layout: articulo</span>
+<span class="ln">  - scope:</span>
+<span class="ln">      path: ""</span>
+<span class="ln">      type: talleres</span>
+<span class="ln">    values:</span>
+<span class="ln">      layout: taller</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>La clave <b><code>defaults</code></b> (<i>front matter defaults</i>, valores por defecto del front matter) es una lista de reglas, cada una con dos partes:</p><ul><li><b><code>scope</code></b> (<i>alcance</i>): a qué archivos se aplica. <code>path: ""</code> significa «en todo el proyecto», y <code>type</code> lo reduce a un tipo: <code>posts</code>, <code>pages</code>, <code>drafts</code> o el nombre de una colección (<code>talleres</code>). La documentación pide <code>path</code>, aunque esté vacío.</li><li><b><code>values</code></b> (<i>valores</i>): las variables que se agregan al front matter de esos archivos, como si estuvieran escritas ahí.</li></ul><p>Con eso, los tres artículos y los dos talleres dejaron de decir <code>layout:</code>. Es lo que dice el comentario de la carpeta: «los posts y los talleres ya no repiten <code>layout:</code>». Agregar un artículo número cuarenta es crear un archivo con título y texto, nada más.</p><p>Tres reglas de precedencia, de la documentación de Jekyll:</p><ol class="steps"><li><span><b>El front matter del archivo gana</b> sobre los valores por defecto. Si un artículo dice <code>layout: pagina</code>, usa <code>pagina</code> aunque el default diga <code>articulo</code>.</span></li><li><span><b>Una regla con un <code>path</code> más específico gana</b> sobre una más general. Si una regla dice <code>path: ""</code> y otra <code>path: "blog"</code>, los archivos de <code>blog/</code> usan los valores de la segunda donde coincidan.</span></li><li><span><b>Los cambios de <code>defaults</code> pide reiniciar</b> <code>jekyll serve</code>, porque <code>_config.yml</code> se lee una sola vez al arrancar. Los archivos de <code>_data/</code>, en cambio, se recargan solos.</span></li></ol><p>También sirve para cualquier variable, no solo <code>layout</code>: un autor por defecto, una imagen para compartir, una categoría. Dos cuidados:</p><ul><li><code>defaults</code> solo funciona para archivos que <b>Jekyll procesa</b>, es decir, que tienen front matter (aunque sea vacío, <code>---</code> y <code>---</code>).</li><li><b>No pongas un <code>permalink</code> en <code>defaults</code> para las páginas.</b> La documentación de permalinks dice que se ignora, pero lo probé en Jekyll 4.4.1 y no es así: con <code>type: pages</code> y <code>permalink: /x/:basename/</code>, y sin permalink propio en las páginas, todas las del alcance se movieron (<code>_site/x/proyectos/</code>, <code>_site/x/contacto/</code>), incluso el inicio, que salió en <code>_site/x/index/</code> y dejó un aviso de error al construir. Por eso cada página lleva el suyo en su propio front matter, y <code>proyectos.html</code> y <code>contacto.md</code> lo conservan.</li></ul></div><figure class="fig fig-comparacion" id="07-diagrama-4"><div class="lienzo"><svg xml:space="preserve" viewBox="0 0 860 380" style="min-width:740px" role="img" aria-label="Antes y después de defaults. Dos columnas. Antes: tres artículos y dos talleres, cada uno con su front matter que repite layout articulo o layout taller, cinco líneas repetidas. Después: los mismos cinco archivos sin la línea, y en _config.yml una regla por tipo que la pone: type posts da layout articulo y type talleres da layout taller. Una flecha desde cada regla hacia sus archivos. Una nota: si un archivo dice su propio layout, gana el del archivo.">
+<defs>
+<marker id="f07d4-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<rect x="10" y="10" width="410" height="310" rx="10" class="caja"/>
+<text x="215" y="36" class="t t-b" text-anchor="middle">Antes: cinco líneas repetidas</text>
+<g class="t t-s t-mono">
+<text x="26" y="66">2025-03-14-como-ilustre-…md</text>
+<text x="46" y="82" class="k-warm">layout: articulo</text>
+<text x="26" y="106">2025-06-02-bocetos-para-…md</text>
+<text x="46" y="122" class="k-warm">layout: articulo</text>
+<text x="26" y="146">2025-10-20-una-identidad-…md</text>
+<text x="46" y="162" class="k-warm">layout: articulo</text>
+<text x="26" y="196">acuarela-para-principiantes.md</text>
+<text x="46" y="212" class="k-warm">layout: taller</text>
+<text x="26" y="236">personajes-para-cuentos.md</text>
+<text x="46" y="252" class="k-warm">layout: taller</text>
+</g>
+<text x="26" y="296" class="t t-s t-m">Quien olvida la línea tiene una página sin marco.</text>
+<rect x="440" y="10" width="410" height="310" rx="10" class="c-enl"/>
+<text x="645" y="36" class="t t-b k-enl" text-anchor="middle">Después: una regla por tipo</text>
+<rect x="456" y="52" width="378" height="124" rx="8" class="caja"/>
+<text x="468" y="74" class="t t-s t-mono t-b">_config.yml</text>
+<text x="468" y="96" class="t t-s t-mono">defaults:</text>
+<text x="484" y="112" class="t t-s t-mono">- scope: { path: "", type: posts }</text>
+<text x="500" y="128" class="t t-s t-mono k-enl">values: { layout: articulo }</text>
+<text x="484" y="146" class="t t-s t-mono">- scope: { path: "", type: talleres }</text>
+<text x="500" y="162" class="t t-s t-mono k-enl">values: { layout: taller }</text>
+<g class="t t-s t-mono">
+<text x="456" y="206">_posts/ (3 artículos)</text>
+<text x="456" y="224" class="t-m">sin layout: en su ficha</text>
+<text x="456" y="254">_talleres/ (2 talleres)</text>
+<text x="456" y="272" class="t-m">sin layout: en su ficha</text>
+</g>
+<text x="10" y="352" class="t t-s t-b">Si un archivo dice su propio layout, gana el del archivo:</text>
+<text x="10" y="368" class="t t-s t-m">el front matter siempre pisa a los valores por defecto.</text>
+</svg></div><figcaption><b>Antes y después de <code>defaults</code>.</b> Dos columnas. Antes: tres artículos y dos talleres, cada uno con su front matter que repite <code>layout: articulo</code> o <code>layout: taller</code>: cinco líneas repetidas. Después: los mismos cinco archivos sin la línea, y en <code>_config.yml</code> una regla por tipo que la pone: <code>type: posts</code> → <code>layout: articulo</code>, <code>type: talleres</code> → <code>layout: taller</code>. Una flecha desde cada regla hacia sus archivos. Una nota debajo: «si un archivo dice su propio layout, gana el del archivo».</figcaption></figure></section>
+<section><h2>Datos que vienen de otro repositorio o de un script</h2><div class="prose"><p>Hasta ahora, un humano escribió los datos. Pero a veces el dato <b>ya existe en otra parte</b>: una hoja de cálculo, una lista de lanzamientos, el resultado de un programa que revisa algo cada noche. Copiarlo a mano es el error de siempre. Hay tres maneras de que llegue a <code>_data/</code>:</p><ol class="steps"><li><span><b>Un script</b> (<i>script</i>, un archivo de texto con instrucciones que un programa ejecuta) <b>que escribe el archivo.</b> Un programa (en Python, en lo que quieras) lee la fuente y escribe <code>_data/algo.yml</code> en el repositorio del sitio. Después, un <b>commit</b> (<i>commit</i>, guardar un cambio en el historial de Git) y un <b>push</b> (<i>push</i>, enviarlo al repositorio en GitHub), y Pages lo publica. Es la más simple y la más usada.</span></li><li><span><b>Un paso de GitHub Actions</b> (<i>GitHub Actions</i>, el servicio de GitHub que ejecuta pasos automáticos cuando llega un cambio) <b>que lo baja antes de construir.</b> El flujo del <a href="09-github-pages.html">capítulo 9</a> puede descargar un archivo con <code>curl</code> y dejarlo en <code>_data/</code> justo antes de <code>jekyll build</code>. Esto solo funciona con la construcción por Actions: la clásica no deja ejecutar pasos propios.</span></li><li><span><b>Un submódulo de Git</b> (<i>submodule</i>, un repositorio que se incrusta dentro de otro) que trae el contenido de otro repositorio. Funciona, pero es más pesado de mantener.</span></li></ol><p>Lo que <b>no</b> puedes hacer es que Jekyll pida datos a un servicio por internet mientras construye: no trae una etiqueta para eso, y en la construcción clásica de GitHub Pages los complementos (<i>plugins</i>) propios están prohibidos. Los datos tienen que estar en el repositorio cuando comienza la construcción.</p><p>Tres hábitos que protegen cuando un programa escribe tus datos:</p><ul><li><b>Un aviso en la primera línea</b> del archivo generado: «Generado por tal script. No editar a mano». Si alguien lo edita, el siguiente script se lleva el cambio por delante.</li><li><b>Un contrato de campos.</b> Si el script cambia el nombre de un campo (<code>titulo</code> a <code>nombre</code>), las plantillas dejan de mostrarlo <b>sin dar error</b>: Liquid muestra un hueco. Quien escribe el script y quien escribe la plantilla acuerdan los nombres, y se revisan cuando uno cambia.</li><li><b>Una revisión automática</b> que avise del hueco, que es el tema del <a href="11-mantener-y-verificar.html">capítulo 11</a>.</li></ul></div></section>
+<section><h2>El caso de este sitio: el índice de cursos sale de un solo archivo</h2><div class="prose"><p>El sitio donde lees este curso, <code>aaramirez.github.io</code>, es un ejemplo real de todo lo anterior. Su <a href="https://github.com/aaramirez/aaramirez.github.io" target="_blank" rel="noopener">repositorio es público</a>, y puedes leer todo lo que sigue allí. La página de inicio muestra un índice con <b>más de cien tarjetas de cursos agrupadas por área</b>, y ninguna está escrita a mano. Todo sale de <b>un archivo de datos</b>: <code>_data/catalogo.yml</code>.</p><p>Así está armado (lo describo con la estructura, no con el contenido):</p><ul><li><b>El archivo</b> tiene dos listas: <code>categorias</code> (las áreas: un nombre, una descripción y dos contadores) y <code>cursos</code> (uno por curso: un identificador, su nombre, el área, el grupo, el estado, una descripción y la dirección).</li><li><b>El estado</b> de cada curso es <code>disponible</code>, <code>en-preparacion</code> o <code>proximamente</code>. Con eso, el mismo archivo dice qué se puede abrir hoy y qué viene después.</li><li><b>La primera línea</b> del archivo dice «Generado por … No editar a mano». Lo escribe <b>un script de Python que vive en otro repositorio, privado</b>: ahí está el plan de todos los cursos, y el script lo traduce al archivo y lo copia al repositorio del sitio. El sitio no sabe nada del plan; solo lee el resultado.</li><li><b>La página de inicio</b> recorre <code>site.data.catalogo</code> con los filtros que ya conoces: <code>where</code> para quedarse con los disponibles, <code>where_exp</code> para los destacados, <code>sort</code> para ordenarlos y <code>group_by</code> para agruparlos por área y por grupo.</li><li><b>Una tarjeta, un include.</b> <code>_includes/tarjeta-curso.html</code> pinta cada curso y decide, según su estado, entre tres formas: una tarjeta que lleva al curso, una que lleva a su tabla de contenido y una sin enlace.</li></ul><p>Esta es la forma de ese include, simplificada (el original es más largo y tiene más campos):</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">{%- assign c = include.c -%}</span>
+<span class="ln">{%- if c.estado == "disponible" -%}</span>
+<span class="ln">  &lt;a class="mod" href="{{ c.url | relative_url }}"&gt;…{{ c.nombre }}…&lt;/a&gt;</span>
+<span class="ln">{%- elsif c.url -%}</span>
+<span class="ln">  &lt;a class="mod pronto" href="{{ c.url | relative_url }}"&gt;…{{ c.nombre }}…&lt;/a&gt;</span>
+<span class="ln">{%- else -%}</span>
+<span class="ln">  &lt;div class="mod pronto"&gt;…{{ c.nombre }}…&lt;/div&gt;</span>
+<span class="ln">{%- endif -%}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Es el mismo patrón de las tarjetas de Rocío, con un <code>if</code> más. Y el resultado es el que defiende el capítulo: <b>agregar un curso más es agregar una entrada al archivo</b>, y la portada, los contadores y los grupos se arman solos. Hoy el archivo tiene más de un centenar de cursos, entre disponibles, en preparación y próximos, y esa cifra cambia cada semana. Ningún número está escrito en una plantilla: salen de contar. Tú los cuentas en la práctica de abajo.</p></div><figure class="fig fig-flujo" id="07-diagrama-5"><div class="lienzo"><svg viewBox="0 0 860 400" style="min-width:740px" role="img" aria-label="De un programa a la portada. De izquierda a derecha. Uno: un repositorio privado, que no se nombra, con el plan de todos los cursos. Dos: un script de Python, de otro repositorio y sin nombre, lo lee y escribe _data/catalogo.yml en el repositorio del sitio, con la primera línea Generado, no editar a mano. Tres: un commit y un push, y GitHub Pages construye. Cuatro: la portada recorre site.data.catalogo con where, sort y group_by y llama a tarjeta-curso.html una vez por curso. Cinco: la tarjeta toma una de tres formas según el estado: disponible, en-preparacion o proximamente. Debajo, los contadores: N cursos en total, A disponibles, B en preparación y C próximamente se cuentan en el archivo.">
+<defs>
+<marker id="f07d5-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<rect x="10" y="20" width="150" height="90" rx="8" class="d-sis"/>
+<text x="85" y="46" class="t t-s t-b k-sis" text-anchor="middle">1 · otro repositorio</text>
+<text x="85" y="62" class="t t-s t-b k-sis" text-anchor="middle">(privado)</text>
+<text x="85" y="84" class="t t-s" text-anchor="middle">el plan de todos</text>
+<text x="85" y="98" class="t t-s" text-anchor="middle">los cursos</text>
+<rect x="190" y="20" width="170" height="90" rx="8" class="c-fis"/>
+<text x="275" y="46" class="t t-s t-b k-fis" text-anchor="middle">2 · un script</text>
+<text x="275" y="64" class="t t-s" text-anchor="middle">(Python, otro repo)</text>
+<text x="275" y="84" class="t t-s" text-anchor="middle">lo lee y escribe</text>
+<text x="275" y="98" class="t t-s t-mono" text-anchor="middle">catalogo.yml</text>
+<rect x="390" y="20" width="200" height="90" rx="8" class="c-enl"/>
+<text x="490" y="46" class="t t-s t-b k-enl" text-anchor="middle">3 · el repo del sitio</text>
+<text x="490" y="64" class="t t-s t-mono" text-anchor="middle">_data/catalogo.yml</text>
+<text x="490" y="84" class="t t-s t-m" text-anchor="middle">«Generado… No editar</text>
+<text x="490" y="98" class="t t-s t-m" text-anchor="middle">a mano»  ·  commit + push</text>
+<rect x="620" y="20" width="230" height="90" rx="8" class="c-red"/>
+<text x="735" y="46" class="t t-s t-b k-red" text-anchor="middle">4 · Pages construye</text>
+<text x="735" y="64" class="t t-s t-mono" text-anchor="middle">site.data.catalogo</text>
+<text x="735" y="84" class="t t-s" text-anchor="middle">where · sort · group_by</text>
+<text x="735" y="98" class="t t-s" text-anchor="middle">+ tarjeta-curso.html</text>
+<path d="M160 65H186M360 65H386M590 65H616" class="ln" marker-end="url(#f07d5-a)"/>
+<path d="M735 110V150" class="ln" marker-end="url(#f07d5-a)"/>
+<text x="750" y="136" class="t t-s t-m">una tarjeta por curso</text>
+<text x="420" y="172" class="t t-xs t-m">5 · LA TARJETA TOMA UNA DE TRES FORMAS SEGÚN EL ESTADO</text>
+<rect x="420" y="184" width="130" height="72" rx="8" class="c-enl"/>
+<text x="485" y="208" class="t t-s t-b k-enl" text-anchor="middle">disponible</text>
+<text x="485" y="226" class="t t-s" text-anchor="middle">enlace al curso</text>
+<text x="485" y="242" class="t t-xs t-m" text-anchor="middle">tarjeta normal</text>
+<rect x="565" y="184" width="130" height="72" rx="8" class="c-fis"/>
+<text x="630" y="208" class="t t-s t-b k-fis" text-anchor="middle">en-preparacion</text>
+<text x="630" y="226" class="t t-s" text-anchor="middle">enlace a su temario</text>
+<text x="630" y="242" class="t t-xs t-m" text-anchor="middle">tarjeta atenuada</text>
+<rect x="710" y="184" width="140" height="72" rx="8" class="caja"/>
+<text x="780" y="208" class="t t-s t-b" text-anchor="middle">proximamente</text>
+<text x="780" y="226" class="t t-s" text-anchor="middle">sin enlace</text>
+<text x="780" y="242" class="t t-xs t-m" text-anchor="middle">tarjeta atenuada</text>
+<rect x="10" y="290" width="840" height="96" rx="10" class="caja"/>
+<text x="24" y="314" class="t t-s t-b">Los números salen de contar el archivo, no están escritos en ninguna plantilla</text>
+<text x="24" y="338" class="t t-s">N cursos en total · A disponibles · B en preparación · C próximamente</text>
+<text x="24" y="356" class="t t-s">(se cuentan en el archivo; la cifra cambia cada semana)</text>
+<text x="24" y="374" class="t t-s t-m">Agregar un curso más es agregar una entrada al archivo: la portada, los contadores y los grupos se arman solos.</text>
+</svg></div><figcaption><b>De un programa a la portada.</b> De izquierda a derecha. Uno: un repositorio privado, que no se nombra, con el plan de todos los cursos. Dos: un script de Python, de otro repositorio y sin nombre, lo lee y escribe <code>_data/catalogo.yml</code> en el repositorio del sitio, con la primera línea «Generado… No editar a mano». Tres: un commit y un push, y GitHub Pages construye. Cuatro: la portada recorre <code>site.data.catalogo</code> con <code>where</code>, <code>sort</code> y <code>group_by</code> y llama a <code>_includes/tarjeta-curso.html</code> una vez por curso. Cinco: la tarjeta toma una de tres formas según el <code>estado</code> (<code>disponible</code>, <code>en-preparacion</code>, <code>proximamente</code>). Debajo, los contadores («N cursos en total · A disponibles · B en preparación · C próximamente») salen de contar el archivo, sin cifras escritas en la figura.</figcaption></figure><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Abre el archivo de datos del sitio y compáralo con la portada</h3></div><p>Vas a leer el archivo de datos real, sin instalar nada, y a comprobar que la portada sale de él.</p><ol class="steps"><li><span>Abre <code>https://raw.githubusercontent.com/aaramirez/aaramirez.github.io/master/_data/catalogo.yml</code>. Lee el aviso «No editar a mano» de la primera línea (sin copiarlo) y las primeras entradas de <code>categorias</code> y de <code>cursos</code>.</span></li><li><span>Con <code>Ctrl+F</code> (o <code>Cmd+F</code>), busca <code>estado: disponible</code> y anota cuántas coincidencias da el navegador. Busca después <code>estado: en-preparacion</code> y <code>estado: proximamente</code>.</span></li><li><span>Abre <code>https://aaramirez.github.io/</code> y lee, bajo el título «Cursos y libros», la frase «N disponibles y M en preparación o próximamente».</span></li><li><span>Abre <code>https://github.com/aaramirez/aaramirez.github.io/blob/master/_includes/tarjeta-curso.html</code> y busca las tres ramas de <code>if</code>.</span></li></ol><p><b>Qué observar:</b> el número de coincidencias de <code>estado: disponible</code> es el «N disponibles» de la portada, y la suma de las otras dos es el «M»: la portada cuenta el archivo, no tiene un número escrito. (Si se publican cursos entre una lectura y otra, los números cambian, pero siguen coincidiendo entre sí.) También verás que el archivo trae la advertencia de no editarlo a mano, y que la tarjeta tiene tres formas según el <code>estado</code>.</p></div><div class="caso"><b>Un caso real</b><p>Un sitio con más de cien tarjetas de cursos se mantiene editando un archivo que escribe un programa: ni el include de la tarjeta ni la portada que recorre la lista tienen un solo curso escrito a mano. Lo que crece es el archivo de datos, y lo que protege al sitio es lo que protege a cualquier dato generado: un aviso de «no editar a mano» y nombres de campos que el programa y las plantillas respetan.</p></div></section>
+<section><h2>Lo que te llevas</h2><div class="prose"><p><b>Una fuente de datos única; las páginas se generan de ella.</b> Lo que se repite en varios lugares (el menú, los enlaces a redes, la lista de proyectos) vive en <code>_data/</code> como YAML, JSON o CSV y se lee como <code>site.data.nombre</code>. Un recorrido con un include convierte las filas en tarjetas, y agregar un proyecto es una entrada nueva en el archivo. Lo que necesita su propia página, sin fecha de publicación (un taller), es una colección: se declara en <code>_config.yml</code> con <code>output: true</code>, vive en una carpeta con guion bajo y se muestra con un layout. <code>defaults</code> pone el layout por tipo para no repetirlo en cada archivo. Y cuando los datos los escribe un programa, el archivo lleva el aviso «no editar a mano» y un contrato de campos que se vigila. En el capítulo siguiente, la apariencia: Sass, recursos estáticos y temas.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>Tienes un archivo <code>_data/redes.yml</code>. ¿Cómo lo lees en Liquid?</summary><p>Como <code>site.data.redes</code>: el nombre del archivo sin la extensión. Si estuviera en <code>_data/rocio/redes.yml</code>, sería <code>site.data.rocio.redes</code>.</p></details><details><summary>Un archivo YAML da un error en una línea que parece correcta. ¿Dónde mirar?</summary><p>En las líneas de arriba: comillas sin cerrar, una indentación de más o un tabulador. YAML marca dónde dejó de poder leer, no siempre dónde está el error.</p></details><details><summary>¿Qué diferencia hay entre un archivo de datos y una colección?</summary><p>Un archivo de datos tiene filas cortas, no genera páginas y se lee como <code>site.data.nombre</code>. Una colección tiene un documento por archivo, con su ficha y su texto, y con <code>output: true</code> genera una página por cada uno.</p></details><details><summary>El taller de Rocío usa <code>fecha:</code> y no <code>date:</code>. ¿Por qué?</summary><p>Porque <code>date</code> es un campo que Jekyll entiende, y un documento con <code>date</code> futuro no se publica; los talleres son del futuro, así que usan un nombre propio.</p></details><details><summary>¿Qué hace <code>defaults</code> con <code>type: posts</code> y <code>values: layout: articulo</code>?</summary><p>Agrega <code>layout: articulo</code> al front matter de todos los artículos que no digan otra cosa. El front matter del archivo gana sobre el default.</p></details><details><summary>Un programa escribe <code>_data/catalogo.yml</code> cada noche. ¿Qué dos protecciones ayudan?</summary><p>Un aviso en la primera línea («no editar a mano») para que nadie cambie lo que el programa va a pisar, y un contrato de campos con una revisión automática, porque un campo renombrado deja huecos sin dar error.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es la <b>normalización</b> de datos y qué diferencia hay entre repetir el nombre de un autor en cada artículo y guardarlo una vez en un archivo?<small>Pista: busca «normalización de bases de datos» y «DRY don't repeat yourself».</small></li><li>¿Qué diferencias hay entre YAML, JSON y CSV, y cuándo conviene cada uno?<small>Pista: busca «YAML vs JSON vs CSV».</small></li><li>¿Por qué una fecha escrita sin comillas en YAML, como <code>2027-02-06</code>, se lee como fecha y no como texto, y cuándo importa esa diferencia?<small>Pista: busca «YAML timestamp» y «YAML quoted string».</small></li><li>¿Qué es un <b>CMS sin cabeza</b> (<i>headless CMS</i>) y cómo se parece a mantener datos en un archivo del repositorio?<small>Pista: busca «headless CMS static site».</small></li><li>¿Qué es una <b>API web</b> (<i>Application Programming Interface</i>, interfaz de programación) y cómo podría una página estática, ya abierta en el navegador, pedirle datos con JavaScript?<small>Pista: busca «fetch API MDN».</small></li><li>¿Qué es un <b>contrato</b> entre un productor de datos y quien los consume, y cómo se comprueba automáticamente?<small>Pista: busca «schema validation JSON Schema».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://jekyllrb.com/docs/datafiles/" target="_blank" rel="noopener">Data files <small>la carpeta <code>_data</code>, los formatos y las subcarpetas, en inglés</small></a><a class="vid" href="https://jekyllrb.com/docs/collections/" target="_blank" rel="noopener">Collections <small>cómo declarar y usar colecciones, con <code>output</code>, <code>permalink</code> y <code>sort_by</code>, en inglés</small></a><a class="vid" href="https://jekyllrb.com/docs/configuration/front-matter-defaults/" target="_blank" rel="noopener">Front matter defaults <small>la clave <code>defaults</code> y su precedencia, en inglés</small></a><a class="vid" href="https://jekyllrb.com/docs/liquid/filters/" target="_blank" rel="noopener">Liquid: filtros de Jekyll <small><code>where</code>, <code>where_exp</code>, <code>sort</code>, <code>group_by</code> y demás, en inglés</small></a><a class="vid" href="https://github.com/aaramirez/aaramirez.github.io/blob/master/_data/catalogo.yml" target="_blank" rel="noopener">Sitio de este curso, <code>catalogo.yml</code> <small>el archivo de datos del caso real</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="07-lab-1"]');
+  if(!raiz)return;
+  const $=s=>raiz.querySelector(s);
+  const ORIG='# Los proyectos del portafolio: una entrada por proyecto. El catálogo se genera de este archivo.\n- titulo: "Cuentos del río"\n  slug: cuentos-del-rio\n  tipo: "Libro infantil"\n  anio: 2024\n  estado: publicado\n  imagen: cuentos-del-rio-600.webp\n  resumen: "Doce ilustraciones a doble página para un libro de cuentos."\n- titulo: "Mercado de flores"\n  slug: mercado-de-flores\n  tipo: "Cartel"\n  anio: 2025\n  estado: publicado\n  imagen: mercado-de-flores-600.webp\n  resumen: "El cartel de un mercado de flores de barrio."\n- titulo: "El café de la esquina"\n  slug: el-cafe-de-la-esquina\n  tipo: "Identidad de marca"\n  anio: 2025\n  estado: publicado\n  imagen: cafe-de-la-esquina-600.webp\n  resumen: "Logotipo, paleta de color y vasos para una cafetería."\n';
+  const NUEVO='- titulo: "Aves del páramo"\n  slug: aves-del-paramo\n  tipo: "Serie de ilustraciones"\n  anio: 2026\n  estado: en-curso\n  imagen: cuentos-del-rio-600.webp\n  resumen: "Una serie de ilustraciones de las aves del páramo."\n';
+  const COLOR={'cuentos-del-rio-600.webp':'linear-gradient(135deg,#2b6c8f,#3f9a78)','mercado-de-flores-600.webp':'linear-gradient(135deg,#e07a2f,#c2397a)','cafe-de-la-esquina-600.webp':'linear-gradient(135deg,#6b4a35,#d9c3a5)'};
+  const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  function valor(v,n){
+    v=v.trim();
+    if(v[0]==='"'){
+      if(v.length<2||v[v.length-1]!=='"')throw {n,m:'comillas sin cerrar'};
+      return v.slice(1,-1);
+    }
+    if(v[0]==="'"){
+      if(v.length<2||v[v.length-1]!=="'")throw {n,m:'comillas sin cerrar'};
+      return v.slice(1,-1);
+    }
+    if(/^-?\d+$/.test(v))return Number(v);
+    if(/^(true|false)$/.test(v))return v==='true';
+    return v;
+  }
+  function leer(txt){
+    const lista=[];let actual=null;
+    txt.replace(/\r/g,'').split('\n').forEach((raw,i)=>{
+      const n=i+1;
+      if(/\t/.test(raw.match(/^\s*/)[0]))throw {n,m:'tabulador en la indentación (YAML solo acepta espacios)'};
+      const l=raw.replace(/\s+#.*$/,'');
+      if(!l.trim()||/^\s*#/.test(l))return;
+      let m;
+      if((m=l.match(/^-\s+([\w-]+):\s*(.*)$/))){actual={};lista.push(actual);actual[m[1]]=valor(m[2],n);}
+      else if((m=l.match(/^\s{2}([\w-]+):\s*(.*)$/))){
+        if(!actual)throw {n,m:'un campo sin el guion de su elemento'};
+        actual[m[1]]=valor(m[2],n);
+      }
+      else throw {n,m:'no entiendo esta línea (¿falta la indentación de dos espacios o el guion?)'};
+    });
+    return lista;
+  }
+  function pintar(){
+    const txt=$('#c07a-ed').value;
+    let datos;
+    try{datos=leer(txt);}
+    catch(e){
+      $('#c07a-intro').textContent='';
+      $('#c07a-cat').innerHTML='<div class="c07a-err" style="grid-column:1/-1"><b>Jekyll se detiene aquí.</b> Error de YAML cerca de la línea '+e.n+': '+esc(e.m)+'. El catálogo no se construye hasta arreglarlo.</div>';
+      $('#c07a-liquid').textContent='';
+      $('#c07a-out').innerHTML='<b>El YAML está roto.</b> Con un error así, <code>bundle exec jekyll build</code> termina con un mensaje de <code>Psych::SyntaxError</code> y no escribe el sitio. Fíjate en las líneas de arriba de la que marca. Usa «Volver al original» o arregla la línea '+e.n+'.';
+      return;
+    }
+    const orden=$('#c07a-orden').value,pub=$('#c07a-pub').checked;
+    let lista=datos.slice();
+    let liq='{% assign ordenados = site.data.proyectos';
+    if(pub){lista=lista.filter(p=>p.estado==='publicado');liq+=' | where: "estado", "publicado"';}
+    if(orden==='anio-desc'){lista=lista.map((p,i)=>[p,i]).sort((a,b)=>(b[0].anio-a[0].anio)||(a[1]-b[1])).map(x=>x[0]);liq+=' | sort: "anio" | reverse';}
+    else if(orden==='anio-asc'){lista=lista.map((p,i)=>[p,i]).sort((a,b)=>(a[0].anio-b[0].anio)||(a[1]-b[1])).map(x=>x[0]);liq+=' | sort: "anio"';}
+    else if(orden==='titulo'){lista=lista.slice().sort((a,b)=>String(a.titulo).localeCompare(String(b.titulo),'es'));liq+=' | sort: "titulo"';}
+    liq+=' %}\n{% for p in ordenados %}\n  {% include tarjeta-proyecto.html proyecto=p %}\n{% endfor %}';
+    $('#c07a-liquid').textContent=liq;
+    $('#c07a-intro').innerHTML='<code>{{ site.data.proyectos.size }}</code> dice <b>'+datos.length+' proyectos</b>'+(pub?' (se muestran '+lista.length+' publicados)':'')+'.';
+    $('#c07a-cat').innerHTML=lista.map(p=>'<div class="c07a-tar"><div class="c07a-img" style="background:'+(COLOR[p.imagen]||'#777')+'">'+esc(p.imagen||'sin imagen')+'</div><div class="c07a-tx">'+(p.estado==='en-curso'?'<p class="c07a-ins">En curso</p>':'')+'<h4>'+esc(p.titulo||'(sin título)')+'</h4><p class="c07a-f">'+esc(p.anio||'')+' · '+esc(p.tipo||'')+'</p><p>'+esc(p.resumen||'')+'</p></div></div>').join('')||'<p>No hay proyectos que mostrar.</p>';
+    const falta=datos.map((p,i)=>['titulo','slug','anio','imagen'].filter(c=>p[c]===undefined||p[c]==='').map(c=>'el proyecto '+(i+1)+' no tiene <code>'+c+'</code>')).flat();
+    const dup=datos.map(p=>p.slug).filter((s,i,a)=>s&&a.indexOf(s)!==i);
+    let msg='El archivo tiene <b>'+datos.length+' entradas</b> y el catálogo muestra <b>'+lista.length+'</b>. No se tocó ninguna plantilla: solo el archivo de datos y la línea de orden.';
+    if(falta.length)msg+=' <b>Ojo:</b> '+falta.slice(0,3).join('; ')+'. Jekyll no da error: la tarjeta sale con un hueco.';
+    if(dup.length)msg+=' <b>Ojo:</b> el <code>slug</code> «'+esc(dup[0])+'» está repetido: dos <code>id</code> iguales en la misma página.';
+    if(orden==='anio-desc'||orden==='anio-asc')msg+=' Entre dos proyectos del mismo año, Jekyll no garantiza el orden; el laboratorio los deja en el orden del archivo.';
+    $('#c07a-out').innerHTML=msg;
+  }
+  $('#c07a-ed').value=ORIG;
+  $('#c07a-ed').addEventListener('input',pintar);
+  ['#c07a-orden','#c07a-pub'].forEach(s=>$(s).addEventListener('change',pintar));
+  $('#c07a-add').addEventListener('click',()=>{const e=$('#c07a-ed');if(e.value.indexOf('aves-del-paramo')>=0)return;e.value=e.value.replace(/\n*$/,'\n')+NUEVO;pintar();});
+  $('#c07a-est').addEventListener('click',()=>{
+    const e=$('#c07a-ed');const i=e.value.lastIndexOf('estado:');if(i<0)return;
+    const fin=e.value.indexOf('\n',i);const l=e.value.slice(i,fin<0?e.value.length:fin);
+    const nueva=/en-curso/.test(l)?'estado: publicado':'estado: en-curso';
+    e.value=e.value.slice(0,i)+nueva+(fin<0?'':e.value.slice(fin));pintar();
+  });
+  $('#c07a-rompe').addEventListener('click',()=>{
+    const e=$('#c07a-ed');e.value=e.value.replace('tipo: "Cartel"','tipo: "Cartel');pintar();
+  });
+  $('#c07a-reset').addEventListener('click',()=>{$('#c07a-ed').value=ORIG;pintar();});
+  pintar();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="07-lab-2"]');
+  if(!raiz)return;
+  const $=s=>raiz.querySelector(s);
+  // d = datos, c = colección, p = artículos (_posts), g = página suelta
+  const ITEMS=[
+    {id:'menu',t:'El menú del sitio (cinco enlaces)',ok:'d',arch:'menu.yml',why:'Filas cortas (título y dirección) que la cabecera recorre. Sin página propia: datos.'},
+    {id:'redes',t:'Los enlaces a redes (GitHub e Instagram)',ok:'d',arch:'redes.yml',why:'Una lista de pares nombre y dirección que lee el pie: datos.'},
+    {id:'proyectos',t:'Los proyectos: título, año, tipo, estado, imagen y un resumen de una frase',ok:'d',arch:'proyectos.yml',why:'Son filas que se muestran como tarjetas en varios lugares. Si cada proyecto tuviera su página con una historia larga, sería una colección.'},
+    {id:'talleres',t:'Los talleres, cada uno con fecha, cupos y un texto largo en su propia página',ok:'c',arch:'talleres',why:'Documentos con ficha y texto, cada uno con su dirección, y sin fecha de publicación: colección.'},
+    {id:'blog',t:'Los artículos del blog, ordenados por fecha, con categorías y etiquetas',ok:'p',arch:'posts',why:'Eso es exactamente lo que Jekyll trae hecho: la colección de artículos.'},
+    {id:'experiencia',t:'La línea de tiempo de experiencia (tres trabajos con fechas)',ok:'d',arch:'experiencia.yml',why:'Hoy está escrita en HTML dentro de index.md; pasarla a datos permitiría reusarla (por ejemplo, en un currículo imprimible). Dos respuestas razonables; aquí, datos.'},
+    {id:'contacto',t:'El contacto, con su formulario',ok:'g',arch:'contacto.md',why:'Un texto único con su dirección y su formulario: una página.'},
+    {id:'privacidad',t:'La política de privacidad (un texto largo, único)',ok:'g',arch:'privacidad.md',why:'Un solo documento, sin lista ni fecha de publicación: una página.'},
+    {id:'faq',t:'Quince preguntas frecuentes, cada una con una respuesta de dos líneas',ok:'d',arch:'preguntas.yml',why:'Pares cortos de pregunta y respuesta, que se muestran juntos en una página: datos.'},
+    {id:'casos',t:'Un caso de estudio por proyecto, con varias fotos y mil palabras cada uno',ok:'c',arch:'casos',why:'Cada uno es un texto largo con su dirección, sin fecha: colección, con su propio layout.'}
+  ];
+  const NOM={d:'Datos (_data/)',c:'Colección (carpeta propia)',p:'Artículos (_posts/)',g:'Página suelta'};
+  const elec={};
+  function lista(){
+    $('#c07b-lista').innerHTML=ITEMS.map((it,i)=>'<div class="c07b-fila" id="c07b-f'+i+'"><b>'+(i+1)+'. '+it.t+'</b><select id="c07b-s'+i+'" aria-label="Dónde vive: '+it.t.replace(/"/g,'')+'"><option value="">Elige dónde vive…</option>'+Object.keys(NOM).map(k=>'<option value="'+k+'">'+NOM[k]+'</option>').join('')+'</select><small class="c07b-why" id="c07b-w'+i+'"></small></div>').join('');
+    ITEMS.forEach((it,i)=>$('#c07b-s'+i).addEventListener('change',e=>{elec[it.id]=e.target.value;pintar();}));
+  }
+  function pintar(){
+    let bien=0,hechas=0;
+    ITEMS.forEach((it,i)=>{
+      const f=$('#c07b-f'+i),w=$('#c07b-w'+i),e=elec[it.id]||'';
+      f.classList.remove('c07b-ok','c07b-no');w.textContent='';
+      $('#c07b-s'+i).value=e;
+      if(!e)return;
+      hechas++;
+      if(e===it.ok){bien++;f.classList.add('c07b-ok');w.textContent='Coincide con el sitio. '+it.why;}
+      else{f.classList.add('c07b-no');w.textContent='El sitio lo guarda como «'+NOM[it.ok]+'». '+it.why;}
+    });
+    const per={d:[],c:[],p:[],g:[]};
+    ITEMS.forEach(it=>{if(elec[it.id])per[elec[it.id]].push(it);});
+    const fd=x=>x.ok==='d'?x.arch:x.id+'.yml';
+    const fc=x=>'_'+(x.ok==='c'?x.arch:x.id);
+    const fg=x=>x.ok==='g'?x.arch:x.id+'.md';
+    let a='<span class="c07b-g">portafolio/</span>\n';
+    a+='├─ <span class="c07b-g">_config.yml</span>'+(per.c.length?'   <span class="c07b-c">← collections: '+per.c.map(x=>fc(x).slice(1)).join(', ')+'</span>':'')+'\n';
+    a+='├─ _data/\n'+(per.d.length?per.d.map(x=>'│   └─ <span class="c07b-d">'+fd(x)+'</span>').join('\n')+'\n':'│   <span class="c07b-g">(vacía)</span>\n');
+    per.c.forEach(x=>{a+='├─ <span class="c07b-c">'+fc(x)+'/</span>\n│   └─ <span class="c07b-c">un archivo .md por documento</span>\n';});
+    a+='├─ _posts/\n'+(per.p.length?'│   └─ <span class="c07b-p">2025-03-14-como-ilustre-cuentos-del-rio.md …</span>\n':'│   <span class="c07b-g">(vacía)</span>\n');
+    a+='└─ en la raíz:\n'+(per.g.length?per.g.map(x=>'    └─ <span class="c07b-g">'+fg(x)+'</span>').join('\n'):'    <span class="c07b-g">index.md</span>');
+    $('#c07b-arbol').innerHTML=a;
+    let msg;
+    if(!hechas)msg='Elige dónde vive cada contenido. La regla corta: <b>¿es una fila?</b> datos. <b>¿Tiene su propia página, sin fecha?</b> colección. <b>¿Tiene fecha y va en el blog?</b> artículos. <b>¿Es un texto único?</b> página.';
+    else{
+      msg='Llevas <b>'+hechas+' de 10</b> y <b>'+bien+'</b> coinciden con el sitio de Rocío.';
+      if(per.c.length)msg+=' Cada colección necesita su bloque en <code>collections:</code> (con <code>output: true</code> para que tenga página) y su layout.';
+      if(per.d.length>=5)msg+=' Con '+per.d.length+' archivos de datos, el sitio tiene una sola fuente para cada lista.';
+      if(hechas===10&&bien===10)msg+=' <b>Las diez coinciden.</b>';
+    }
+    $('#c07b-out').innerHTML=msg;
+  }
+  $('#c07b-sug').addEventListener('click',()=>{ITEMS.forEach(it=>{elec[it.id]=it.ok;});pintar();});
+  $('#c07b-borra').addEventListener('click',()=>{ITEMS.forEach(it=>{elec[it.id]='';});pintar();});
+  lista();pintar();
+})();
+</script>
+</body>
+</html>

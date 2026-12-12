@@ -9,3 +9,31 @@ Cada página tiene su versión en Markdown (el mismo nombre con .md). El curso e
 ## Tabla de contenido
 
 - [Tabla de contenido](https://aaramirez.github.io/jekyll/temario.md)
+
+## Parte 1 · Lo estático y Jekyll
+
+- [01. Por qué un generador](https://aaramirez.github.io/jekyll/01-por-que-un-generador.md)
+- [02. El primer sitio](https://aaramirez.github.io/jekyll/02-instalar-y-primer-sitio.md)
+- [03. La estructura](https://aaramirez.github.io/jekyll/03-estructura-de-un-sitio.md)
+
+## Parte 2 · Plantillas, contenido y datos
+
+- [04. Liquid](https://aaramirez.github.io/jekyll/04-liquid.md)
+- [05. Layouts e includes](https://aaramirez.github.io/jekyll/05-layouts-e-includes.md)
+- [06. Contenido](https://aaramirez.github.io/jekyll/06-contenido-y-markdown.md)
+- [07. Datos y colecciones](https://aaramirez.github.io/jekyll/07-datos-y-colecciones.md)
+- [08. Estilos y temas](https://aaramirez.github.io/jekyll/08-estilos-y-temas.md)
+
+## Parte 3 · Publicar en GitHub Pages
+
+- [09. GitHub Pages](https://aaramirez.github.io/jekyll/09-github-pages.md)
+- [10. Dominio y buscadores](https://aaramirez.github.io/jekyll/10-dominio-buscadores-y-analitica.md)
+- [11. Mantener](https://aaramirez.github.io/jekyll/11-mantener-y-verificar.md)
+
+## Parte 4 · Generar con IA, sin perder el orden
+
+- [12. Sitio mantenible](https://aaramirez.github.io/jekyll/12-sitio-mantenible.md)
+- [13. Instrucciones del proyecto](https://aaramirez.github.io/jekyll/13-instrucciones-del-proyecto.md)
+- [14. Prompts para crear](https://aaramirez.github.io/jekyll/14-prompts-para-crear.md)
+- [15. Prompts para cambiar](https://aaramirez.github.io/jekyll/15-prompts-para-cambiar.md)
+- [16. Proyecto final](https://aaramirez.github.io/jekyll/16-proyecto-final.md)

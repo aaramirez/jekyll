@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Layouts e includes · Sitios con Jekyll y GitHub Pages · Sitios con Jekyll y GitHub Pages</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Cómo se hace un sitio estático con Jekyll, cómo se publica gratis en GitHub Pages y qué pedirle a un asistente de IA para que genere páginas con una estructura que se pueda mantener.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="layouts-e-includes">
+<header class="topbar"><a class="brand" href="index.html">Sitios con <b>Jekyll</b></a><span class="eyebrow">Curso visual e interactivo · Desarrollo de software</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 05 DE 16</span><h1>Layouts e includes: no repetir HTML</h1><p class="lede">En el capítulo 3 el menú, el encabezado y el pie de tu sitio vivían en un solo archivo, la plantilla base. Eso resuelve el primer problema, pero todavía hay cosas que se repiten: el marco de un artículo no es el de una página suelta, y la tarjeta de un proyecto se escribiría una vez por proyecto. Este capítulo parte la plantilla en capas que se envuelven (los layouts) y en piezas pequeñas que se reúsan con parámetros (los includes), y termina con una regla para decidir cuál usar en cada caso.</p><p class="descargas"><a href="05-layouts-e-includes.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><div class="prose"><p>Hasta aquí, el sitio de Rocío tiene una sola plantilla, <code>base.html</code>, con todo el HTML adentro. Sirve para tres páginas. Pero Rocío va a escribir artículos, y un artículo necesita un título, una fecha y unas etiquetas que una página de contacto no tiene. Si pones todo eso en <code>base.html</code>, la plantilla se llena de condiciones. Si copias <code>base.html</code> a un segundo archivo, vuelves al problema de la copia.</p><p>Jekyll da dos herramientas para esto, y se parecen más de lo que parece:</p><ul><li>el <b>layout</b> (<i>layout</i>, plantilla de página) es un marco que <b>envuelve</b> el contenido de una página, y puede estar envuelto por otro marco;</li><li>el <b>include</b> (<i>include</i>, pieza incluida) es un trozo de HTML que <b>se pega</b> en el lugar donde lo llamas, con valores que le pasas.</li></ul></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en un regalo. La caja grande es el layout base: lleva el logo de la tienda y el papel de seda. Dentro va una caja mediana, el layout de artículo, con una tarjeta de felicitación. Dentro va el regalo, el contenido de tu página. Los includes son las piezas sueltas que usas para armar cada caja: el moño, el sello, la etiqueta con el nombre. El moño es el mismo en todas las cajas, pero cambias el nombre de la etiqueta en cada una.</p></div><div class="prose"><p>La carpeta de este capítulo es <code>cap05_layouts_e_includes/</code>, del proyecto <code>portafolio</code> que bajas de <code>https://aaramirez.github.io/jekyll/portafolio.zip</code>. Respecto de <code>cap04_liquid/</code>, agrega los layouts <code>pagina</code> y <code>articulo</code> y los includes <code>cabecera</code>, <code>pie</code> y <code>tarjeta-proyecto</code>. Las instrucciones para correr cada carpeta están en el <a href="02-instalar-y-primer-sitio.html">capítulo 2</a>, y el lenguaje de las llaves, <code>{{ }}</code> y <code>{% %}</code>, en el <a href="04-liquid.html">capítulo 4</a>: aquí solo lo usamos.</p></div></section>
+<section><h2>El layout base: <code>head</code>, encabezado, <code>{{ content }}</code> y pie</h2><div class="prose"><p>Abre <code>_layouts/base.html</code>. Es el documento HTML completo, con un hueco:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">&lt;!doctype html&gt;</span>
+<span class="ln">&lt;html lang="{{ site.lang }}"&gt;</span>
+<span class="ln">&lt;head&gt;</span>
+<span class="ln">  &lt;meta charset="utf-8"&gt;</span>
+<span class="ln">  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;</span>
+<span class="ln">  &lt;title&gt;{{ page.title | default: site.title }}&lt;/title&gt;</span>
+<span class="ln">  &lt;meta name="description" content="{{ page.description | default: site.description }}"&gt;</span>
+<span class="ln">  &lt;link rel="icon" href="{{ '/assets/img/favicon.svg' | relative_url }}" type="image/svg+xml"&gt;</span>
+<span class="ln">  &lt;link rel="stylesheet" href="{{ '/assets/css/estilos.css' | relative_url }}"&gt;</span>
+<span class="ln">&lt;/head&gt;</span>
+<span class="ln">&lt;body&gt;</span>
+<span class="ln">  &lt;a class="saltar" href="#contenido"&gt;Saltar al contenido&lt;/a&gt;</span>
+<span class="ln"></span>
+<span class="ln">  {% include cabecera.html %}</span>
+<span class="ln"></span>
+<span class="ln">  &lt;main id="contenido"&gt;</span>
+<span class="ln">    {{ content }}</span>
+<span class="ln">  &lt;/main&gt;</span>
+<span class="ln"></span>
+<span class="ln">  {% include pie.html %}</span>
+<span class="ln">&lt;/body&gt;</span>
+<span class="ln">&lt;/html&gt;</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 22 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Hay tres cosas. Lo que se repite en todas las páginas (<code>head</code>, enlace para saltar al contenido, <code>main</code>) está escrito una sola vez. Lo que cambia según la página sale de variables, como <code>page.title</code>. Y el hueco es <code>{{ content }}</code>: Jekyll lo reemplaza por <b>el contenido de la página que está usando el layout</b>, ya convertido a HTML.</p><p>Una página elige su layout en el <b>front matter</b> (<i>front matter</i>, la ficha YAML entre las líneas <code>---</code> al principio del archivo; la viste en el <a href="03-estructura-de-un-sitio.html">capítulo 3</a>):</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">---</span>
+<span class="ln">layout: base</span>
+<span class="ln">title: Contacto · Rocío Andrade</span>
+<span class="ln">---</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Al construir, Jekyll toma el cuerpo de la página (lo que va debajo de la ficha), lo convierte a HTML, abre <code>_layouts/base.html</code> (el nombre del archivo sin la extensión) y escribe ese HTML donde dice <code>{{ content }}</code>. Las variables del front matter de la página quedan disponibles como <code>page.…</code> dentro del layout: por eso <code>{{ page.title }}</code> muestra «Contacto · Rocío Andrade».</p><p>La convención de la documentación de Jekyll es llamar <code>default.html</code> al layout base. En este curso lo llamamos <code>base.html</code>, que dice mejor lo que es. El nombre da igual: lo que importa es que el archivo y el <code>layout:</code> coincidan.</p><p>Dos detalles que ahorran tiempo:</p><ul><li><b>Un layout que no existe</b> hace que la página se escriba sin marco, solo el contenido, y Jekyll avisa en la terminal con <code>Build Warning: Layout 'noexiste' requested in malo.md does not exist.</code> (lo comprobé en esta máquina). Si tu página sale «pelada», lee la terminal y revisa el nombre del <code>layout:</code>.</li><li><b><code>layout: none</code></b> en una página le dice a Jekyll que no use ninguno. Sirve para archivos que no son HTML, como un <code>feed.xml</code>.</li></ul></div><figure class="fig fig-esquema" id="05-diagrama-1"><div class="lienzo"><svg viewBox="0 0 860 380" style="min-width:720px" role="img" aria-label="Lo que hay dentro de base.html. A la izquierda el archivo _layouts/base.html con sus partes en orden: head con título, descripción, icono y hoja de estilos; enlace Saltar al contenido; el include cabecera.html; main con content; el include pie.html. Flechas punteadas llevan los dos includes a sus archivos en _includes, y content al cuerpo de la página, a la derecha.">
+<defs>
+<marker id="f05d1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<rect x="14" y="14" width="440" height="316" rx="10" class="caja"/>
+<text x="30" y="38" class="t t-b t-mono">_layouts/base.html</text>
+<rect x="30" y="52" width="408" height="44" rx="6" class="caja"/>
+<text x="42" y="70" class="t t-s t-mono t-b">&lt;head&gt;</text>
+<text x="42" y="86" class="t t-s t-m">título, descripción, icono, hoja de estilos</text>
+<rect x="30" y="106" width="408" height="34" rx="6" class="caja"/>
+<text x="42" y="127" class="t t-s t-mono">&lt;a class="saltar"&gt; Saltar al contenido</text>
+<rect x="30" y="150" width="408" height="34" rx="6" class="c-enl"/>
+<text x="42" y="171" class="t t-s t-mono">{% include cabecera.html %}</text>
+<rect x="30" y="194" width="408" height="46" rx="6" class="c-fis"/>
+<text x="42" y="212" class="t t-s t-mono">&lt;main id="contenido"&gt;</text>
+<text x="58" y="230" class="t t-s t-mono t-b">{{ content }}</text>
+<rect x="30" y="250" width="408" height="34" rx="6" class="c-enl"/>
+<text x="42" y="271" class="t t-s t-mono">{% include pie.html %}</text>
+<text x="30" y="306" class="t t-s t-m">Lo que sale de variables: page.title, page.description, site.lang</text>
+<text x="30" y="322" class="t t-s t-m">(el layout las lee de la página y del _config.yml)</text>
+<path d="M438 167H556" class="ln ln-d" marker-end="url(#f05d1-a)"/>
+<path d="M438 217H556" class="ln ln-d" marker-end="url(#f05d1-a)"/>
+<path d="M438 267H556" class="ln ln-d" marker-end="url(#f05d1-a)"/>
+<rect x="560" y="140" width="286" height="54" rx="8" class="c-enl"/>
+<text x="574" y="162" class="t t-s t-mono t-b">_includes/cabecera.html</text>
+<text x="574" y="180" class="t t-s">el nombre del sitio y el menú</text>
+<rect x="560" y="204" width="286" height="54" rx="8" class="c-fis"/>
+<text x="574" y="226" class="t t-s t-b">el cuerpo de la página</text>
+<text x="574" y="244" class="t t-s t-mono">index.md, ya en HTML</text>
+<rect x="560" y="268" width="286" height="54" rx="8" class="c-enl"/>
+<text x="574" y="290" class="t t-s t-mono t-b">_includes/pie.html</text>
+<text x="574" y="308" class="t t-s">el año y el aviso del pie</text>
+<text x="560" y="350" class="t t-s t-b k-enl">verde: se pega un archivo de _includes</text>
+<text x="560" y="366" class="t t-s t-b k-fis">naranja: el contenido de la página que usa el layout</text>
+</svg></div><figcaption><b>Lo que hay dentro de <code>base.html</code>.</b> A la izquierda, el archivo <code>_layouts/base.html</code> con sus partes en orden: <code>head</code> con título, descripción, icono y hoja de estilos; enlace «Saltar al contenido»; el include <code>cabecera.html</code>; <code>main</code> con <code>{{ content }}</code>; el include <code>pie.html</code>. Flechas punteadas llevan los dos includes a sus archivos en <code>_includes/</code>, y una flecha lleva <code>{{ content }}</code> al cuerpo de la página, a la derecha. Debajo, una nota: lo que sale de variables (<code>page.title</code>, <code>page.description</code>, <code>site.lang</code>) lo lee el layout de la página y del <code>_config.yml</code>.</figcaption></figure></section>
+<section><h2>Layouts que heredan de otro: página, artículo y proyecto</h2><div class="prose"><p>El layout base envuelve todo, pero no sabe qué es lo que envuelve. Una página como «Proyectos» puede ir con su <code>&lt;h1&gt;</code> dentro de un <code>&lt;article&gt;</code>; un artículo del blog necesita además la fecha y las etiquetas. Cada una de esas diferencias es un layout pequeño que <b>hereda</b> (<i>inherit</i>, toma el marco de otro y le agrega solo lo suyo) del base: en su propio front matter dice <code>layout: base</code>. A esa relación se le llama <b>herencia</b> (<i>inheritance</i>).</p><p>Mira <code>_layouts/pagina.html</code>, completo:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">---</span>
+<span class="ln">layout: base</span>
+<span class="ln">---</span>
+<span class="ln">&lt;article class="pagina"&gt;</span>
+<span class="ln">  {{ content }}</span>
+<span class="ln">&lt;/article&gt;</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Son tres líneas de HTML. No repite <code>head</code>, ni menú, ni pie: todo eso lo pone <code>base</code>. Y <code>_layouts/articulo.html</code> agrega lo suyo:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">---</span>
+<span class="ln">layout: base</span>
+<span class="ln">---</span>
+<span class="ln">&lt;article class="articulo"&gt;</span>
+<span class="ln">  &lt;header&gt;</span>
+<span class="ln">    &lt;h1&gt;{{ page.title }}&lt;/h1&gt;</span>
+<span class="ln">    &lt;p class="fechas"&gt;&lt;time datetime="{{ page.date | date_to_xmlschema }}"&gt;{{ page.date | date: "%d/%m/%Y" }}&lt;/time&gt;</span>
+<span class="ln">      {%- for categoria in page.categories %} · {{ categoria }}{% endfor %}&lt;/p&gt;</span>
+<span class="ln">  &lt;/header&gt;</span>
+<span class="ln"></span>
+<span class="ln">  {{ content }}</span>
+<span class="ln"></span>
+<span class="ln">  {%- if page.tags.size &gt; 0 %}</span>
+<span class="ln">  &lt;footer&gt;</span>
+<span class="ln">    &lt;ul class="etiquetas"&gt;</span>
+<span class="ln">      {%- for etiqueta in page.tags %}</span>
+<span class="ln">      &lt;li&gt;{{ etiqueta }}&lt;/li&gt;</span>
+<span class="ln">      {%- endfor %}</span>
+<span class="ln">    &lt;/ul&gt;</span>
+<span class="ln">  &lt;/footer&gt;</span>
+<span class="ln">  {%- endif %}</span>
+<span class="ln">&lt;/article&gt;</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 22 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>(Aún no hay artículos en esta carpeta: llegan en el <a href="06-contenido-y-markdown.html">capítulo 6</a>, y este layout ya está listo para recibirlos.)</p><p>Así, una página que dice <code>layout: pagina</code> pasa por <b>dos</b> layouts. La cadena es un pequeño flujo, y se lee de adentro hacia afuera (el esquema de más abajo, «Muñecas rusas», la dibuja con estos mismos tres pasos):</p><ol class="steps"><li><span>Jekyll convierte el cuerpo de <code>index.md</code> a HTML. Eso es su <code>content</code>.</span></li><li><span>Lo escribe dentro de <code>pagina.html</code>, en <code>{{ content }}</code>. Ahora el resultado es <code>&lt;article class="pagina"&gt;…&lt;/article&gt;</code>.</span></li><li><span>Como <code>pagina.html</code> dice <code>layout: base</code>, ese resultado pasa a ser el <code>content</code> de <code>base.html</code>, y se escribe dentro de <code>&lt;main&gt;</code>.</span></li></ol><p>Se pueden apilar tantos como haga falta, pero conviene no pasar de tres. Mira lo que pasa en el laboratorio.</p></div><div class="lab" id="05-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Muñecas rusas: cambia el layout de una página y mira cómo se envuelven las capas</h3></div><p class="hint">Elige una página del sitio y cambia su <code>layout:</code> en el front matter. Las cajas de la izquierda muestran las capas que la envuelven, y a la derecha ves el HTML que sale, con cada línea pintada del color de la capa que la puso. Prueba también quitar el <code>layout: base</code> del layout <code>articulo</code> y escribir un nombre que no existe.</p><style>
+[id="05-lab-1"] .c05a-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px;align-items:start;margin-top:12px}
+[id="05-lab-1"] .c05a-sel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+[id="05-lab-1"] .c05a-sel label{display:grid;gap:4px;font:600 .82rem var(--f-display);color:var(--muted)}
+[id="05-lab-1"] .c05a-chk{display:flex;gap:8px;align-items:center;margin-top:8px;font:500 .86rem var(--f-display)}
+[id="05-lab-1"] .c05a-cap{border:2px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0;background:var(--card)}
+[id="05-lab-1"] .c05a-cap>b{display:block;font:700 .74rem var(--f-mono);margin-bottom:6px;overflow-wrap:anywhere}
+[id="05-lab-1"] .c05a-cap>small{display:block;font:500 .72rem var(--f-body);color:var(--muted);margin-bottom:6px}
+[id="05-lab-1"] .c05a-base{border-color:var(--c-red);background:var(--c-red-s)}
+[id="05-lab-1"] .c05a-base>b{color:var(--c-red)}
+[id="05-lab-1"] .c05a-lay{border-color:var(--c-enl);background:var(--c-enl-s)}
+[id="05-lab-1"] .c05a-lay>b{color:var(--c-enl)}
+[id="05-lab-1"] .c05a-pag{border-style:dashed;border-color:var(--muted);background:var(--paper)}
+[id="05-lab-1"] .c05a-code{margin:0;padding:8px 0;border:1px solid var(--line);border-radius:8px;background:var(--paper);overflow:auto;max-height:360px;font:500 .72rem/1.55 var(--f-mono);white-space:pre}
+[id="05-lab-1"] .c05a-code span{display:block;padding:0 8px;border-left:4px solid transparent}
+[id="05-lab-1"] .c05a-code .c05a-lb{border-left-color:var(--c-red);background:var(--c-red-s)}
+[id="05-lab-1"] .c05a-code .c05a-ll{border-left-color:var(--c-enl);background:var(--c-enl-s)}
+[id="05-lab-1"] .c05a-code .c05a-lp{border-left-color:var(--muted)}
+[id="05-lab-1"] .c05a-leyenda{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 6px;font:500 .76rem var(--f-display)}
+[id="05-lab-1"] .c05a-leyenda i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+[id="05-lab-1"] .readout.texto{display:block;line-height:1.55}
+</style>
+<p class="hint">Simulado: el laboratorio arma la cadena de layouts como lo hace Jekyll, con una versión abreviada de cada archivo del proyecto (<code>cap05_layouts_e_includes/</code>). El HTML real es más largo.</p>
+<div class="c05a-sel">
+  <label for="c05a-pagina"><span>La página</span>
+    <select id="c05a-pagina">
+      <option value="index">index.md (el inicio)</option>
+      <option value="proyectos">proyectos.html</option>
+      <option value="articulo">Un artículo del blog (capítulo 6)</option>
+    </select></label>
+  <label for="c05a-layout"><span>Su <code>layout:</code> en el front matter</span>
+    <select id="c05a-layout">
+      <option value="pagina">pagina</option>
+      <option value="articulo">articulo</option>
+      <option value="base">base</option>
+      <option value="none">none</option>
+      <option value="noexiste">noexiste (un nombre que no hay)</option>
+    </select></label>
+</div>
+<div class="c05a-chk"><input type="checkbox" id="c05a-hereda" checked><label for="c05a-hereda">El layout de la página dice <code>layout: base</code> en su propio front matter</label></div>
+<div class="c05a-grid">
+  <div>
+    <p class="c05a-leyenda"><span><i style="background:var(--c-red)"></i>base.html</span><span><i style="background:var(--c-enl)"></i>layout intermedio</span><span><i style="background:var(--muted)"></i>la página</span></p>
+    <div id="c05a-cajas"></div>
+  </div>
+  <div>
+    <p class="c05a-leyenda"><b>El HTML que sale, línea por línea</b></p>
+    <pre class="c05a-code" id="c05a-code" tabindex="0" aria-label="HTML resultante"></pre>
+  </div>
+</div>
+<div class="readout texto" id="c05a-out" aria-live="polite"></div></div><div class="prose"><p>Hay otro detalle útil: un layout tiene sus propias variables. Si escribes en el front matter de <code>articulo.html</code> una línea como <code>clase: articulo</code>, dentro de ese layout la lees como <code>{{ layout.clase }}</code>, no como <code>page.clase</code>. <code>page</code> siempre es la página que se está construyendo, la de más afuera.</p></div><figure class="fig fig-esquema" id="05-diagrama-2"><div class="lienzo"><svg viewBox="0 0 860 440" style="min-width:720px" role="img" aria-label="Muñecas rusas. Arriba, tres rectángulos encajados: base.html con head, cabecera, main y pie, que envuelve a pagina.html con article class pagina, que envuelve al contenido de index.md. Abajo, otra muñeca: base.html envuelve a articulo.html con título, fecha y etiquetas, que envuelve al texto de un artículo. A la derecha, una nota: el content de cada capa es el resultado de la capa de adentro.">
+<defs>
+<marker id="f05d2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<rect x="14" y="14" width="560" height="196" rx="12" class="c-red"/>
+<text x="30" y="36" class="t t-b t-mono k-red">base.html</text>
+<text x="150" y="36" class="t t-s t-m">head · cabecera · &lt;main&gt; · pie</text>
+<rect x="44" y="50" width="500" height="144" rx="10" class="c-enl"/>
+<text x="60" y="72" class="t t-b t-mono k-enl">pagina.html</text>
+<text x="180" y="72" class="t t-s t-m">&lt;article class="pagina"&gt;</text>
+<rect x="74" y="88" width="440" height="92" rx="8" class="caja"/>
+<text x="90" y="112" class="t t-b t-mono">index.md</text>
+<text x="90" y="132" class="t t-s">presentación · experiencia · habilidades · proyecto destacado</text>
+<text x="90" y="152" class="t t-s t-m">el contenido de la página, convertido a HTML</text>
+<rect x="14" y="230" width="560" height="196" rx="12" class="c-red"/>
+<text x="30" y="252" class="t t-b t-mono k-red">base.html</text>
+<text x="150" y="252" class="t t-s t-m">head · cabecera · &lt;main&gt; · pie</text>
+<rect x="44" y="266" width="500" height="144" rx="10" class="c-enl"/>
+<text x="60" y="288" class="t t-b t-mono k-enl">articulo.html</text>
+<text x="190" y="288" class="t t-s t-m">título · fecha · categorías · etiquetas</text>
+<rect x="74" y="304" width="440" height="92" rx="8" class="caja"/>
+<text x="90" y="328" class="t t-b t-mono">2025-03-14-como-ilustre-cuentos-del-rio.md</text>
+<text x="90" y="348" class="t t-s">el texto del artículo en Markdown, ya en HTML</text>
+<text x="90" y="368" class="t t-s t-m">cada layout escribe lo de adentro en su {{ content }}</text>
+<path d="M600 140H650" class="ln" marker-end="url(#f05d2-a)"/>
+<text x="660" y="116" class="t t-s t-b">Se lee de adentro</text>
+<text x="660" y="132" class="t t-s t-b">hacia afuera:</text>
+<text x="660" y="156" class="t t-s">1. el contenido se</text>
+<text x="660" y="170" class="t t-s">   convierte a HTML</text>
+<text x="660" y="190" class="t t-s">2. entra en pagina.html</text>
+<text x="660" y="210" class="t t-s">3. ese resultado entra</text>
+<text x="660" y="224" class="t t-s">   en base.html</text>
+<text x="660" y="268" class="t t-s t-m">El layout de afuera nunca</text>
+<text x="660" y="282" class="t t-s t-m">ve el contenido original,</text>
+<text x="660" y="296" class="t t-s t-m">solo el resultado de la</text>
+<text x="660" y="310" class="t t-s t-m">capa de adentro.</text>
+</svg></div><figcaption><b>Muñecas rusas, o el flujo de la cadena de layouts.</b> Tres rectángulos encajados. El más grande es <code>base.html</code> (rotulado «head, cabecera, main, pie»). Dentro, <code>pagina.html</code> (rotulado <code>&lt;article class="pagina"&gt;</code>). Dentro, el contenido de <code>index.md</code> en gris. Debajo, una segunda muñeca: <code>base.html</code> envuelve a <code>articulo.html</code> (con título, fecha y etiquetas) que envuelve al texto de un artículo. A la derecha, una flecha con la lista numerada de los tres pasos de la cadena (el contenido se convierte a HTML, entra en <code>pagina.html</code>, ese resultado entra en <code>base.html</code>) y el texto «el <code>content</code> de cada capa es el resultado de la capa de adentro».</figcaption></figure><div class="prose"><p>¿Y el layout «proyecto» que anuncia el temario? En el sitio de Rocío no hace falta: cada proyecto es una entrada de un archivo de datos y se pinta con una tarjeta (un include), no con una página propia. El tercer layout del sitio, <code>taller</code>, llega en el <a href="07-datos-y-colecciones.html">capítulo 7</a>, cuando haya talleres con su propia página. Si un día cada proyecto tuviera una página con su historia, ahí sí sería un layout <code>proyecto</code>, hijo de <code>base</code>, igual que <code>articulo</code>.</p></div><figure class="fig fig-esquema" id="05-diagrama-3"><div class="lienzo"><svg viewBox="0 0 860 380" style="min-width:720px" role="img" aria-label="Quién hereda de quién. Árbol de tres niveles. Abajo, las páginas index.md, proyectos.html y contacto.md, con layout pagina, y el artículo Cómo ilustré Cuentos del río, con layout articulo. En el medio, los layouts pagina y articulo. Arriba, base. Cada flecha dice layout. Un recuadro punteado, taller del capítulo 7, cuelga también de base.">
+<defs>
+<marker id="f05d3-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<rect x="320" y="20" width="220" height="50" rx="8" class="c-red"/>
+<text x="430" y="50" class="t t-b t-mono k-red" text-anchor="middle">_layouts/base.html</text>
+<rect x="110" y="150" width="190" height="50" rx="8" class="c-enl"/>
+<text x="205" y="180" class="t t-b t-mono k-enl" text-anchor="middle">pagina.html</text>
+<rect x="400" y="150" width="190" height="50" rx="8" class="c-enl"/>
+<text x="495" y="180" class="t t-b t-mono k-enl" text-anchor="middle">articulo.html</text>
+<rect x="650" y="150" width="190" height="50" rx="8" class="caja" style="stroke-dasharray:5 4"/>
+<text x="745" y="172" class="t t-b t-mono" text-anchor="middle">taller.html</text>
+<text x="745" y="190" class="t t-s t-m" text-anchor="middle">llega en el capítulo 7</text>
+<path d="M205 150L380 72" class="ln" marker-end="url(#f05d3-a)"/>
+<path d="M495 150L450 72" class="ln" marker-end="url(#f05d3-a)"/>
+<path d="M745 150L520 72" class="ln ln-d" marker-end="url(#f05d3-a)"/>
+<text x="258" y="104" class="t t-s t-mono" text-anchor="end">layout: base</text>
+<text x="486" y="116" class="t t-s t-mono">layout: base</text>
+<rect x="14" y="290" width="150" height="46" rx="8" class="caja"/>
+<text x="89" y="318" class="t t-s t-mono" text-anchor="middle">index.md</text>
+<rect x="176" y="290" width="150" height="46" rx="8" class="caja"/>
+<text x="251" y="318" class="t t-s t-mono" text-anchor="middle">proyectos.html</text>
+<rect x="338" y="290" width="130" height="46" rx="8" class="caja"/>
+<text x="403" y="318" class="t t-s t-mono" text-anchor="middle">contacto.md</text>
+<rect x="500" y="290" width="250" height="46" rx="8" class="caja"/>
+<text x="625" y="310" class="t t-s t-mono" text-anchor="middle">_posts/2025-03-14-como-</text>
+<text x="625" y="324" class="t t-s t-mono" text-anchor="middle">ilustre-cuentos-del-rio.md</text>
+<path d="M89 290L190 202" class="ln" marker-end="url(#f05d3-a)"/>
+<path d="M251 290L220 202" class="ln" marker-end="url(#f05d3-a)"/>
+<path d="M403 290L250 202" class="ln" marker-end="url(#f05d3-a)"/>
+<path d="M625 290L520 202" class="ln" marker-end="url(#f05d3-a)"/>
+<text x="136" y="262" class="t t-s t-mono">layout: pagina</text>
+<text x="604" y="252" class="t t-s t-mono">layout: articulo</text>
+<text x="14" y="368" class="t t-s t-m">La flecha dice «uso este layout». Un layout también puede usar otro: así se arma la cadena.</text>
+</svg></div><figcaption><b>Quién hereda de quién.</b> Árbol de tres niveles. Abajo, las páginas: <code>index.md</code>, <code>proyectos.html</code> y <code>contacto.md</code> (con <code>layout: pagina</code>), y el artículo «Cómo ilustré Cuentos del río» (con <code>layout: articulo</code>). En el medio, los layouts <code>pagina</code> y <code>articulo</code>. Arriba, <code>base</code>. Cada flecha dice «layout:». Un recuadro punteado, «taller (capítulo 7)», cuelga también de <code>base</code>.</figcaption></figure><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Cambia una pieza y mira cuántas páginas cambian</h3></div><p>Vas a copiar la carpeta del capítulo, cambiar un layout y un include, y ver que cada cambio llega a todas las páginas que lo usan. Necesitas Ruby, Bundler y el proyecto <code>portafolio</code> del capítulo 2.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>Copy-Item -Recurse cap05_layouts_e_includes mi-portafolio</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd mi-portafolio</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cp -r cap05_layouts_e_includes mi-portafolio</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd mi-portafolio</code><button type="button" class="copiar">Copiar</button></div></div></div><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>bundle install</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>bundle exec jekyll serve</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Abre <code>http://localhost:4000/</code> y <code>http://localhost:4000/proyectos.html</code>. Deja el servidor corriendo.</span></li><li><span>Abre <code>_layouts/base.html</code> en tu editor y, justo antes de <code>{% include pie.html %}</code>, agrega la línea <code>&lt;p class="aviso"&gt;Hecho en Medellín.&lt;/p&gt;</code>. Guarda, espera un segundo y recarga las tres páginas (<code>/</code>, <code>/proyectos.html</code> y <code>/contacto.html</code>).</span></li><li><span>Ahora abre <code>_includes/pie.html</code> y cambia «Sitio hecho con Jekyll» por «Hecho con Jekyll y paciencia». Guarda y recarga.</span></li><li><span>Detén el servidor con <code>Ctrl+C</code>.</span></li></ol><p><b>Qué observar:</b> el aviso aparece en las tres páginas, aunque editaste un solo archivo, y el pie también. Fíjate que no tocaste <code>index.md</code>, <code>proyectos.html</code> ni <code>contacto.md</code>: ninguna de las tres sabe que existe un pie. Si la edición no aparece, mira la terminal: Jekyll reconstruye solo cuando guardas, y un error de Liquid sale ahí, no en el navegador.</p></div></section>
+<section><h2>Includes: el menú, la tarjeta y el pie como piezas sueltas</h2><div class="prose"><p>Un layout envuelve. Un <b>include</b> se pega. Es un archivo dentro de <code>_includes/</code> que llamas desde cualquier plantilla (o desde una página) con una etiqueta:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">{% include cabecera.html %}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Jekyll busca <code>cabecera.html</code> en <code>_includes/</code>, lee su contenido, lo procesa como cualquier plantilla (con Liquid adentro) y lo escribe en el lugar de la etiqueta. Las tres piezas de este capítulo:</p><div class="tbl"><table><thead><tr><th>Archivo</th><th>Qué es</th><th>Quién lo llama</th></tr></thead><tbody><tr><td><code>_includes/cabecera.html</code></td><td>El nombre del sitio y el menú, con <code>aria-current</code> (<i>aria-current</i>, marca de accesibilidad que dice «aquí estás») en la página actual</td><td><code>base.html</code></td></tr><tr><td><code>_includes/pie.html</code></td><td>El año y el aviso del pie</td><td><code>base.html</code></td></tr><tr><td><code>_includes/tarjeta-proyecto.html</code></td><td>La tarjeta de un proyecto</td><td><code>proyectos.html</code></td></tr></tbody></table></div><p>Mira <code>cabecera.html</code>: es el menú del capítulo 4 sacado de <code>base.html</code> a su propio archivo. Hoy sigue escrito a mano, tres <code>&lt;li&gt;</code>, y en el <a href="07-datos-y-colecciones.html">capítulo 7</a> lo reemplazará una lista que sale de un archivo de datos. Pero la razón de sacarlo ya se ve: <code>base.html</code> quedó corto y se lee de un vistazo, y el menú tiene su propio lugar. Si mañana el menú crece, no abres el archivo del <code>head</code>.</p><p>Hay una diferencia con los layouts que explica casi todo. Un layout es <b>uno por página</b> (con herencia, una cadena); un include se puede usar <b>cuantas veces quieras</b> en una misma página, y también dentro de otro include. Por eso la tarjeta es un include: en <code>proyectos.html</code> se usa tres veces.</p><p>Una advertencia sobre la <b>ruta</b>: el nombre que escribes en <code>{% include %}</code> es relativo a <code>_includes/</code>, sin barra inicial. <code>{% include componentes/tarjeta.html %}</code> busca <code>_includes/componentes/tarjeta.html</code>. Para incluir un archivo que está junto a la página, no en <code>_includes/</code>, existe <code>include_relative</code>, que casi nunca necesitarás.</p></div><figure class="fig fig-arquitectura" id="05-diagrama-4"><div class="lienzo"><svg viewBox="0 0 860 420" style="min-width:740px" role="img" aria-label="Las piezas de una página. A la izquierda, proyectos.html con layout pagina. La cadena de layouts pagina y base envuelve la página. base llama a cabecera.html y pie.html, y proyectos.html llama tres veces a tarjeta-proyecto.html. A la derecha, la página resultante: una columna con cabecera, tres tarjetas y pie, cada bloque con el color de la pieza que lo puso: layouts en azul, includes en verde, contenido de la página en gris.">
+<defs>
+<marker id="f05d4-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<rect x="14" y="14" width="230" height="64" rx="8" class="caja"/>
+<text x="129" y="40" class="t t-b t-mono" text-anchor="middle">proyectos.html</text>
+<text x="129" y="60" class="t t-s t-m" text-anchor="middle">layout: pagina</text>
+<rect x="14" y="110" width="230" height="46" rx="8" class="c-enl"/>
+<text x="129" y="138" class="t t-b t-mono k-enl" text-anchor="middle">pagina.html</text>
+<rect x="14" y="188" width="230" height="46" rx="8" class="c-red"/>
+<text x="129" y="216" class="t t-b t-mono k-red" text-anchor="middle">base.html</text>
+<path d="M129 78V108M129 156V186" class="ln" marker-end="url(#f05d4-a)"/>
+<rect x="290" y="130" width="230" height="40" rx="8" class="c-enl" style="stroke-dasharray:0"/>
+<text x="405" y="155" class="t t-s t-mono" text-anchor="middle">_includes/cabecera.html</text>
+<rect x="290" y="270" width="230" height="40" rx="8" class="c-enl"/>
+<text x="405" y="295" class="t t-s t-mono" text-anchor="middle">_includes/pie.html</text>
+<rect x="290" y="190" width="230" height="64" rx="8" class="c-enl"/>
+<text x="405" y="214" class="t t-s t-mono t-b" text-anchor="middle">_includes/tarjeta-proyecto.html</text>
+<text x="405" y="234" class="t t-s t-m" text-anchor="middle">se llama una vez por proyecto</text>
+<path d="M244 211H286" class="ln" marker-end="url(#f05d4-a)"/>
+<path d="M244 140L286 148" class="ln ln-d" marker-end="url(#f05d4-a)"/>
+<path d="M244 226L286 285" class="ln ln-d" marker-end="url(#f05d4-a)"/>
+<text x="250" y="116" class="t t-s t-m">base llama a</text>
+<text x="250" y="130" class="t t-s t-m">cabecera y pie</text>
+<text x="290" y="338" class="t t-s t-m">proyectos.html llama a la tarjeta</text>
+<text x="290" y="352" class="t t-s t-m">3 veces: proyecto=p</text>
+<rect x="580" y="14" width="264" height="396" rx="10" class="c-red"/>
+<text x="594" y="36" class="t t-s t-b k-red">la página resultante</text>
+<rect x="594" y="48" width="236" height="40" rx="6" class="c-enl"/>
+<text x="712" y="73" class="t t-s" text-anchor="middle">cabecera + menú</text>
+<rect x="594" y="98" width="236" height="64" rx="6" class="c-enl"/>
+<text x="712" y="126" class="t t-s" text-anchor="middle">tarjeta: Mercado de flores</text>
+<text x="712" y="144" class="t t-s t-m" text-anchor="middle">2025 · Cartel</text>
+<rect x="594" y="170" width="236" height="64" rx="6" class="c-enl"/>
+<text x="712" y="198" class="t t-s" text-anchor="middle">tarjeta: El café de la esquina</text>
+<text x="712" y="216" class="t t-s t-m" text-anchor="middle">2025 · Identidad de marca</text>
+<rect x="594" y="242" width="236" height="64" rx="6" class="c-enl"/>
+<text x="712" y="270" class="t t-s" text-anchor="middle">tarjeta: Cuentos del río</text>
+<text x="712" y="288" class="t t-s t-m" text-anchor="middle">2024 · Libro infantil</text>
+<rect x="594" y="318" width="236" height="40" rx="6" class="caja"/>
+<text x="712" y="343" class="t t-s" text-anchor="middle">«Proyectos» y la introducción</text>
+<rect x="594" y="366" width="236" height="34" rx="6" class="c-enl"/>
+<text x="712" y="388" class="t t-s" text-anchor="middle">pie</text>
+<path d="M520 210H576" class="ln" marker-end="url(#f05d4-a)"/>
+</svg></div><figcaption><b>Las piezas de una página.</b> A la izquierda, <code>proyectos.html</code> (con <code>layout: pagina</code>). Arriba, la cadena de layouts <code>pagina</code> → <code>base</code>. <code>base</code> llama a <code>cabecera.html</code> y <code>pie.html</code>; <code>proyectos.html</code> llama tres veces a <code>tarjeta-proyecto.html</code>. A la derecha, la página resultante, una columna con cabecera, tres tarjetas y pie, con cada bloque del color de la pieza que lo puso: layouts en azul, includes en verde, contenido de la página en gris.</figcaption></figure></section>
+<section><h2>Includes con parámetros: una tarjeta para cualquier proyecto</h2><div class="prose"><p>Un include que siempre dice lo mismo, como el pie, es útil. Uno que <b>recibe valores</b> lo es mucho más. Mira cómo <code>proyectos.html</code> pide una tarjeta:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">&lt;ul class="proyectos"&gt;</span>
+<span class="ln">  {%- assign ordenados = page.proyectos | sort: "anio" | reverse %}</span>
+<span class="ln">  {%- for p in ordenados %}</span>
+<span class="ln">    {% include tarjeta-proyecto.html proyecto=p %}</span>
+<span class="ln">  {%- endfor %}</span>
+<span class="ln">&lt;/ul&gt;</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Después del nombre del archivo viene <code>proyecto=p</code>: un <b>parámetro</b> (<i>parameter</i>), con un nombre (<code>proyecto</code>) y un valor (la variable <code>p</code>, un proyecto de la lista). Dentro del include, los parámetros viven bajo la palabra <code>include</code>: lo ves en <code>_includes/tarjeta-proyecto.html</code>.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">{%- assign p = include.proyecto -%}</span>
+<span class="ln">&lt;li class="tarjeta"&gt;</span>
+<span class="ln">  &lt;article&gt;</span>
+<span class="ln">    &lt;img src="{{ '/assets/img/' | append: p.imagen | relative_url }}" width="600" height="400" loading="lazy"</span>
+<span class="ln">         alt="{{ p.alt }}"&gt;</span>
+<span class="ln">    &lt;div class="tarjeta-texto"&gt;</span>
+<span class="ln">      {%- if p.estado == "en-curso" %}</span>
+<span class="ln">      &lt;p class="insignia"&gt;En curso&lt;/p&gt;</span>
+<span class="ln">      {%- endif %}</span>
+<span class="ln">      &lt;h2 id="{{ p.slug }}"&gt;{{ p.titulo }}&lt;/h2&gt;</span>
+<span class="ln">      &lt;p class="fechas"&gt;&lt;time datetime="{{ p.anio }}"&gt;{{ p.anio }}&lt;/time&gt; · {{ p.tipo }}&lt;/p&gt;</span>
+<span class="ln">      &lt;p&gt;{{ p.resumen }}&lt;/p&gt;</span>
+<span class="ln">    &lt;/div&gt;</span>
+<span class="ln">  &lt;/article&gt;</span>
+<span class="ln">&lt;/li&gt;</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>La primera línea copia <code>include.proyecto</code> a una variable más corta, <code>p</code>, para no escribir <code>include.proyecto.titulo</code> seis veces. Todo lo demás es HTML con huecos: título, año, tipo, resumen, imagen y su texto alternativo. La insignia «En curso» solo existe si el proyecto tiene <code>estado: en-curso</code>; con los tres proyectos de hoy no se ve, y en el <a href="16-proyecto-final.html">capítulo 16</a> aparecerá con «Aves del páramo».</p></div><figure class="fig fig-flujo" id="05-diagrama-5"><div class="lienzo"><svg viewBox="0 0 860 400" style="min-width:740px" role="img" aria-label="Una llamada, una tarjeta. De izquierda a derecha. Primero la llamada include tarjeta-proyecto.html con proyecto igual a p, donde p es Mercado de flores con sus campos. Segundo, el include con sus huecos p.titulo, p.anio, p.tipo y p.resumen. Tercero, la tarjeta resultante con imagen, título, 2025 Cartel y el resumen. Abajo, la misma llamada con otro proyecto produce otra tarjeta con la misma forma.">
+<defs>
+<marker id="f05d5-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<text x="20" y="24" class="t t-xs t-m">1 · LA LLAMADA</text>
+<text x="320" y="24" class="t t-xs t-m">2 · EL INCLUDE (SIEMPRE EL MISMO)</text>
+<text x="620" y="24" class="t t-xs t-m">3 · LA TARJETA</text>
+<rect x="14" y="36" width="270" height="170" rx="8" class="caja"/>
+<text x="26" y="58" class="t t-s t-mono t-b">{% include tarjeta-proyecto.html</text>
+<text x="26" y="74" class="t t-s t-mono t-b">   proyecto=p %}</text>
+<text x="26" y="100" class="t t-s t-b">p =</text>
+<text x="26" y="118" class="t t-s t-mono">titulo: Mercado de flores</text>
+<text x="26" y="134" class="t t-s t-mono">tipo: Cartel</text>
+<text x="26" y="150" class="t t-s t-mono">anio: 2025</text>
+<text x="26" y="166" class="t t-s t-mono">estado: publicado</text>
+<text x="26" y="182" class="t t-s t-mono">resumen: El cartel de un…</text>
+<text x="26" y="198" class="t t-s t-mono">imagen: mercado-de-flores-600.webp</text>
+<rect x="314" y="36" width="250" height="170" rx="8" class="c-enl"/>
+<text x="326" y="58" class="t t-s t-mono">{%- assign p = include.proyecto -%}</text>
+<text x="326" y="80" class="t t-s t-mono">&lt;li class="tarjeta"&gt;</text>
+<text x="340" y="98" class="t t-s t-mono">&lt;img src="…{{ p.imagen }}"&gt;</text>
+<text x="340" y="116" class="t t-s t-mono">&lt;h2&gt;{{ p.titulo }}&lt;/h2&gt;</text>
+<text x="340" y="134" class="t t-s t-mono">{{ p.anio }} · {{ p.tipo }}</text>
+<text x="340" y="152" class="t t-s t-mono">&lt;p&gt;{{ p.resumen }}&lt;/p&gt;</text>
+<text x="326" y="170" class="t t-s t-mono">&lt;/li&gt;</text>
+<text x="326" y="194" class="t t-s t-m">con {% if p.estado == "en-curso" %}</text>
+<path d="M284 120H310" class="ln" marker-end="url(#f05d5-a)"/>
+<path d="M564 120H606" class="ln" marker-end="url(#f05d5-a)"/>
+<rect x="610" y="36" width="236" height="170" rx="8" class="caja"/>
+<rect x="622" y="48" width="212" height="70" rx="6" class="c-fis"/>
+<text x="728" y="88" class="t t-s" text-anchor="middle">imagen del cartel</text>
+<text x="624" y="140" class="t t-b">Mercado de flores</text>
+<text x="624" y="158" class="t t-s t-m">2025 · Cartel</text>
+<text x="624" y="178" class="t t-s">El cartel de un mercado de</text>
+<text x="624" y="192" class="t t-s">flores de barrio, impreso…</text>
+<text x="20" y="240" class="t t-xs t-m">LA MISMA PIEZA, OTRO PROYECTO</text>
+<rect x="14" y="252" width="270" height="52" rx="8" class="caja"/>
+<text x="26" y="274" class="t t-s t-mono t-b">{% include tarjeta-proyecto.html</text>
+<text x="26" y="290" class="t t-s t-mono t-b">   proyecto=p %}   (p = Cuentos del río)</text>
+<path d="M284 278H310" class="ln" marker-end="url(#f05d5-a)"/>
+<rect x="314" y="252" width="250" height="52" rx="8" class="c-enl"/>
+<text x="439" y="283" class="t t-s t-b" text-anchor="middle">el mismo include</text>
+<path d="M564 278H606" class="ln" marker-end="url(#f05d5-a)"/>
+<rect x="610" y="252" width="236" height="76" rx="8" class="caja"/>
+<rect x="622" y="262" width="212" height="28" rx="6" class="c-fis"/>
+<text x="728" y="281" class="t t-s" text-anchor="middle">imagen de la portada</text>
+<text x="624" y="308" class="t t-b">Cuentos del río</text>
+<text x="624" y="322" class="t t-s t-m">2024 · Libro infantil</text>
+<text x="14" y="372" class="t t-s t-m">Los huecos cambian; la forma de la tarjeta, no. Si cambias la forma en el include, cambian todas.</text>
+</svg></div><figcaption><b>Una llamada, una tarjeta.</b> De izquierda a derecha. Primero, la llamada <code>{% include tarjeta-proyecto.html proyecto=p %}</code> con la variable <code>p</code> apuntando a «Mercado de flores» (los seis campos escritos debajo). Segundo, el include <code>tarjeta-proyecto.html</code> con sus huecos <code>{{ p.titulo }}</code>, <code>{{ p.anio }}</code>, <code>{{ p.tipo }}</code> y <code>{{ p.resumen }}</code> rellenos con esas flechas. Tercero, la tarjeta resultante: imagen, título, «2025 · Cartel» y el resumen. Abajo, la misma llamada con otro proyecto produce otra tarjeta con la misma forma.</figcaption></figure><div class="prose"><p>Cuando pasas un parámetro, puede ser:</p><ul><li><b>un texto</b>, entre comillas: <code>{% include nota.html texto="Hola" %}</code>;</li><li><b>una variable</b>, sin comillas: <code>proyecto=p</code>. Si lo que quieres pasar es un elemento de una lista, primero lo guardas en una variable: <code>{% assign primero = page.proyectos | first %}</code> y después <code>proyecto=primero</code>. Escribir <code>proyecto=page.proyectos[0]</code> directamente en la llamada da error en Jekyll 4.4.1 (<code>Invalid syntax for include tag</code>, lo comprobé);</li><li><b>un número</b>: <code>columnas=3</code>.</li></ul><p>Y varios a la vez, separados por espacios: <code>{% include tarjeta-proyecto.html proyecto=p mostrar_resumen=false %}</code>. Dentro del include, <code>include.mostrar_resumen</code> valdría <code>false</code>.</p><p>El texto de un parámetro <b>no puede llevar llaves</b>. Si quieres pasar «Versión {{ site.title }}», primero lo guardas en una variable con <code>capture</code> y pasas la variable:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">{% capture saludo %}Hola desde {{ site.title }}{% endcapture %}</span>
+<span class="ln">{% include nota.html texto=saludo %}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Tres trampas comunes, con lo que ocurre de verdad:</p><ul><li><b>Un parámetro que olvidas pasar no da error.</b> <code>include.proyecto</code> queda vacío, y la tarjeta sale con huecos: sin título, sin imagen. Jekyll no avisa. Por eso conviene un valor por defecto cuando el parámetro es opcional: <code>{{ include.titulo | default: "Sin título" }}</code>.</li><li><b>Un <code>assign</code> dentro del include sigue vivo fuera de él.</b> En esta carpeta, probé una página que llamaba al include y después mostraba <code>{{ p.titulo }}</code>: antes de la llamada salía vacío y, después, mostraba el título del proyecto. Las variables que creas en un include no desaparecen al terminar. Elige nombres claros y no reuses uno que te importe.</li><li><b>Jekyll no tiene <code>{% render %}</code>.</b> Esa etiqueta existe en el Liquid de Shopify, y en tutoriales de otros sistemas la verás. En Jekyll se usa <code>{% include %}</code>.</li></ul></div><div class="lab" id="05-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>La tarjeta con parámetros: pasa otros datos al include y mira la tarjeta cambiar</h3></div><p class="hint">Escribe los valores de un proyecto (título, año, tipo, estado y resumen) y mira cómo el mismo include <code>tarjeta-proyecto.html</code> produce una tarjeta distinta. Debajo ves la llamada que lo pidió y el HTML que salió. Prueba dejar un campo vacío o marcar el estado «en curso».</p><style>
+[id="05-lab-2"] .c05b-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;align-items:start;margin-top:12px}
+[id="05-lab-2"] .c05b-campos{display:grid;gap:8px;min-width:0}
+[id="05-lab-2"] .c05b-campos label{display:grid;gap:3px;font:600 .8rem var(--f-display);color:var(--muted)}
+[id="05-lab-2"] .c05b-campos input[type=text],[id="05-lab-2"] .c05b-campos input[type=number],[id="05-lab-2"] .c05b-campos textarea{font:500 .88rem var(--f-body);padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);width:100%;box-sizing:border-box}
+[id="05-lab-2"] .c05b-campos textarea{min-height:64px;resize:vertical}
+[id="05-lab-2"] .c05b-fila{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+[id="05-lab-2"] .c05b-chk{display:flex;gap:8px;align-items:center;font:500 .84rem var(--f-display)}
+[id="05-lab-2"] .c05b-tarjeta{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden;min-width:0}
+[id="05-lab-2"] .c05b-img{height:110px;display:grid;place-items:center;font:600 .72rem var(--f-mono);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5);text-align:center;padding:4px;overflow-wrap:anywhere}
+[id="05-lab-2"] .c05b-txt{padding:12px}
+[id="05-lab-2"] .c05b-txt h4{margin:0 0 2px;font:700 1.1rem Georgia,serif}
+[id="05-lab-2"] .c05b-txt .c05b-f{margin:0;color:var(--muted);font-size:.85rem}
+[id="05-lab-2"] .c05b-txt p{margin:4px 0 0;font-size:.9rem}
+[id="05-lab-2"] .c05b-ins{display:inline-block;margin:0 0 4px;padding:1px 10px;border-radius:999px;background:var(--accent);color:var(--card);font:600 .74rem var(--f-display)}
+[id="05-lab-2"] .c05b-vacio{color:var(--warm);font-style:italic}
+[id="05-lab-2"] .c05b-cod{margin:8px 0 0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);overflow:auto;max-height:230px;font:500 .72rem/1.5 var(--f-mono);white-space:pre}
+[id="05-lab-2"] .c05b-rot{font:700 .7rem var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:10px 0 2px}
+[id="05-lab-2"] .readout.texto{display:block;line-height:1.55}
+</style>
+<p class="hint">Simulado: JavaScript hace lo que hace el include <code>tarjeta-proyecto.html</code> del proyecto. Las imágenes son bloques de color con su nombre de archivo.</p>
+<div class="btns" id="c05b-ej" role="group" aria-label="Proyectos de ejemplo">
+  <button type="button" data-v="mercado" aria-pressed="true">Mercado de flores</button>
+  <button type="button" data-v="cuentos" aria-pressed="false">Cuentos del río</button>
+  <button type="button" data-v="cafe" aria-pressed="false">El café de la esquina</button>
+  <button type="button" data-v="aves" aria-pressed="false">Uno en curso</button>
+</div>
+<div class="c05b-grid">
+  <div class="c05b-campos">
+    <label for="c05b-titulo"><span><code>p.titulo</code></span><input id="c05b-titulo" type="text" autocomplete="off"></label>
+    <div class="c05b-fila">
+      <label for="c05b-anio"><span><code>p.anio</code></span><input id="c05b-anio" type="number" min="1990" max="2100"></label>
+      <label for="c05b-tipo"><span><code>p.tipo</code></span><input id="c05b-tipo" type="text" autocomplete="off"></label>
+    </div>
+    <div class="c05b-fila">
+      <label for="c05b-estado"><span><code>p.estado</code></span>
+        <select id="c05b-estado"><option value="publicado">publicado</option><option value="en-curso">en-curso</option><option value="">(sin estado)</option></select></label>
+      <label for="c05b-imagen"><span><code>p.imagen</code></span>
+        <select id="c05b-imagen"><option value="cuentos-del-rio-600.webp">cuentos-del-rio-600.webp</option><option value="mercado-de-flores-600.webp">mercado-de-flores-600.webp</option><option value="cafe-de-la-esquina-600.webp">cafe-de-la-esquina-600.webp</option></select></label>
+    </div>
+    <label for="c05b-resumen"><span><code>p.resumen</code></span><textarea id="c05b-resumen"></textarea></label>
+    <label for="c05b-alt"><span><code>p.alt</code> (texto alternativo de la imagen)</span><input id="c05b-alt" type="text" autocomplete="off"></label>
+    <div class="c05b-chk"><input type="checkbox" id="c05b-olvido"><label for="c05b-olvido">Olvidar el parámetro: llamar al include sin <code>proyecto=p</code></label></div>
+  </div>
+  <div>
+    <div class="c05b-tarjeta" id="c05b-tarjeta"></div>
+    <p class="c05b-rot">La llamada</p>
+    <pre class="c05b-cod" id="c05b-llamada"></pre>
+    <p class="c05b-rot">El HTML que sale</p>
+    <pre class="c05b-cod" id="c05b-html" tabindex="0"></pre>
+  </div>
+</div>
+<div class="readout texto" id="c05b-out" aria-live="polite"></div></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Cuenta cuántas veces se usa cada pieza</h3></div><p>Jekyll puede decirte qué archivos de plantilla usó al construir y cuántas veces. Es la forma más rápida de ver la diferencia entre un layout y un include.</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>bundle exec jekyll build --profile</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Corre el comando dentro de <code>mi-portafolio</code> (o de <code>cap05_layouts_e_includes</code>). Al final aparece la tabla «Site Render Stats».</span></li><li><span>Busca las filas <code>_layouts/base.html</code>, <code>_layouts/pagina.html</code>, <code>_includes/cabecera.html</code>, <code>_includes/pie.html</code> y <code>_includes/tarjeta-proyecto.html</code>, y mira la columna <code>Count</code>.</span></li><li><span>Agrega un cuarto proyecto a la lista del front matter de <code>proyectos.html</code> (copia uno de los tres y cambia su título y su <code>slug</code>). Vuelve a correr el comando.</span></li></ol><p><b>Qué observar:</b> en la medición de esta máquina (Jekyll 4.4.1), <code>base.html</code>, <code>cabecera.html</code> y <code>pie.html</code> se usaron 3 veces cada uno, una por página (inicio, proyectos y contacto), y <code>tarjeta-proyecto.html</code> se usó 3 veces porque <code>proyectos.html</code> la llama una vez por proyecto. Con el cuarto proyecto, la tarjeta sube a 4 y los demás siguen en 3: un include se cuenta por llamada; un layout, por página. Los tiempos cambian en cada máquina y en cada corrida.</p></div></section>
+<section><h2>Cuándo un include y cuándo un layout</h2><div class="prose"><p>Los dos evitan repetir, y a veces cuesta elegir. Estas preguntas sirven casi siempre:</p><div class="tbl"><table><thead><tr><th>Pregunta</th><th>Si la respuesta es sí…</th></tr></thead><tbody><tr><td>¿Envuelve <b>toda</b> la página (o todo el cuerpo de un tipo de página)?</td><td>Layout</td></tr><tr><td>¿Hay un solo hueco, el contenido, y lo demás es marco?</td><td>Layout</td></tr><tr><td>¿Aparece <b>varias veces</b> en la misma página, o en páginas de layouts distintos?</td><td>Include</td></tr><tr><td>¿Necesita recibir datos distintos en cada uso?</td><td>Include con parámetros</td></tr><tr><td>¿Es una pieza pequeña con nombre propio (el menú, el pie, una tarjeta, un aviso)?</td><td>Include</td></tr></tbody></table></div><p>Reglas de dedo para que el sitio siga siendo fácil de leer:</p><ul><li><b>Pocos layouts.</b> Tres o cuatro bastan para casi cualquier sitio personal: <code>base</code>, <code>pagina</code>, <code>articulo</code>. Cada layout nuevo es otro lugar donde buscar.</li><li><b>Includes pequeños, con una sola tarea.</b> Una pieza que pinta una tarjeta; otra que pinta el menú. Si un include tiene más de unas treinta líneas, probablemente son dos includes.</li><li><b>Un nombre que diga qué es</b>, en minúsculas y con guiones: <code>tarjeta-proyecto.html</code>, no <code>inc2.html</code>.</li><li><b>No exageres.</b> Jekyll lee y procesa cada include cada vez que lo llamas: la documentación avisa que usar demasiados alarga la construcción. Para un sitio personal no se nota; no conviertas cada etiqueta <code>&lt;img&gt;</code> en un include.</li></ul></div><figure class="fig fig-flujo" id="05-diagrama-6"><div class="lienzo"><svg viewBox="0 0 860 400" style="min-width:740px" role="img" aria-label="¿Layout o include? Árbol de decisión. La pregunta uno, ¿envuelve toda la página?, con sí lleva a layout, por ejemplo articulo. Con no lleva a la pregunta dos, ¿se repite o recibe datos distintos?; con sí lleva a include con parámetros, por ejemplo tarjeta-proyecto. Con no lleva a la pregunta tres, ¿es una pieza con nombre propio?; con sí lleva a include simple, por ejemplo pie, y con no, déjalo en la página.">
+<defs>
+<marker id="f05d6-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<rect x="14" y="30" width="230" height="56" rx="28" class="caja"/>
+<text x="129" y="55" class="t t-s t-b" text-anchor="middle">¿Envuelve toda la página</text>
+<text x="129" y="71" class="t t-s t-b" text-anchor="middle">y deja un solo hueco?</text>
+<rect x="320" y="30" width="230" height="56" rx="8" class="c-red"/>
+<text x="435" y="54" class="t t-b k-red" text-anchor="middle">Layout</text>
+<text x="435" y="72" class="t t-s t-mono" text-anchor="middle">ejemplo: articulo.html</text>
+<path d="M244 58H316" class="ln" marker-end="url(#f05d6-a)"/>
+<text x="268" y="50" class="t t-s t-b k-enl">sí</text>
+<rect x="14" y="150" width="230" height="56" rx="28" class="caja"/>
+<text x="129" y="175" class="t t-s t-b" text-anchor="middle">¿Se repite o recibe datos</text>
+<text x="129" y="191" class="t t-s t-b" text-anchor="middle">distintos en cada uso?</text>
+<path d="M129 86V146" class="ln" marker-end="url(#f05d6-a)"/>
+<text x="140" y="120" class="t t-s t-b k-warm">no</text>
+<rect x="320" y="150" width="230" height="56" rx="8" class="c-enl"/>
+<text x="435" y="174" class="t t-b k-enl" text-anchor="middle">Include con parámetros</text>
+<text x="435" y="192" class="t t-s t-mono" text-anchor="middle">ejemplo: tarjeta-proyecto.html</text>
+<path d="M244 178H316" class="ln" marker-end="url(#f05d6-a)"/>
+<text x="268" y="170" class="t t-s t-b k-enl">sí</text>
+<rect x="14" y="270" width="230" height="56" rx="28" class="caja"/>
+<text x="129" y="295" class="t t-s t-b" text-anchor="middle">¿Es una pieza pequeña</text>
+<text x="129" y="311" class="t t-s t-b" text-anchor="middle">con nombre propio?</text>
+<path d="M129 206V266" class="ln" marker-end="url(#f05d6-a)"/>
+<text x="140" y="240" class="t t-s t-b k-warm">no</text>
+<rect x="320" y="270" width="230" height="56" rx="8" class="c-enl"/>
+<text x="435" y="294" class="t t-b k-enl" text-anchor="middle">Include simple</text>
+<text x="435" y="312" class="t t-s t-mono" text-anchor="middle">ejemplo: pie.html</text>
+<path d="M244 298H316" class="ln" marker-end="url(#f05d6-a)"/>
+<text x="268" y="290" class="t t-s t-b k-enl">sí</text>
+<path d="M129 326V366H316" class="ln" marker-end="url(#f05d6-a)"/>
+<text x="140" y="352" class="t t-s t-b k-warm">no</text>
+<rect x="320" y="344" width="230" height="40" rx="8" class="caja"/>
+<text x="435" y="369" class="t t-s t-b" text-anchor="middle">Déjalo en la página</text>
+<text x="580" y="300" class="t t-s t-m">Si dudas entre dos: empieza por</text>
+<text x="580" y="316" class="t t-s t-m">el include, que es más pequeño, y</text>
+<text x="580" y="332" class="t t-s t-m">sube a layout si ves que envuelve.</text>
+</svg></div><figcaption><b>¿Layout o include?</b> Un árbol de decisión con cuatro preguntas. «¿Envuelve toda la página?» sí lleva a «layout» (ejemplo: <code>articulo</code>); no lleva a «¿se repite o recibe datos distintos?», cuyo sí lleva a «include con parámetros» (ejemplo: <code>tarjeta-proyecto</code>) y cuyo no lleva a «¿es una pieza con nombre propio?», cuyo sí lleva a «include simple» (ejemplo: <code>pie</code>) y cuyo no lleva a «déjalo en la página».</figcaption></figure><div class="ml"><b>En la práctica</b><p>Minima, el tema con que nace todo sitio de Jekyll, usa exactamente esta estructura. Su carpeta <code>_layouts/</code> tiene cuatro archivos: <code>default.html</code> (el base, con <code>head</code>, encabezado, <code>{{ content }}</code> y pie) y <code>home.html</code>, <code>page.html</code> y <code>post.html</code>, que dicen <code>layout: default</code> en su front matter y agregan solo lo suyo. Su carpeta <code>_includes/</code> tiene piezas como <code>head.html</code>, <code>header.html</code> y <code>footer.html</code>, que <code>default.html</code> llama una vez cada una. Lo puedes comprobar abriendo la carpeta del tema con <code>bundle info --path minima</code>, dentro de <code>cap02_primer_sitio/</code>, que es la carpeta que usa <code>minima</code>, como se explica en el capítulo 8. Un sitio de documentación con cien páginas se arma igual que el de Rocío: tres capas de layouts y una docena de includes.</p></div></section>
+<section><h2>Lo que te llevas</h2><div class="prose"><p><b>Componentes pequeños con parámetros, ensamblados por layouts.</b> Un layout es un marco que envuelve el contenido de una página, el hueco es <code>{{ content }}</code>, y puede heredar de otro con <code>layout:</code> en su propio front matter: <code>pagina</code> y <code>articulo</code> heredan de <code>base</code>. Un include es una pieza que se pega con <code>{% include archivo.html %}</code>, se puede usar muchas veces y recibe parámetros (<code>proyecto=p</code>) que dentro se leen como <code>include.proyecto</code>. Un parámetro olvidado no da error, solo sale vacío, y un <code>assign</code> dentro del include no se borra al salir. Para decidir: marco de toda la página, layout; pieza que se repite o recibe datos, include. Cambia una vez, en el layout o en el include, y cambian todas las páginas. En el capítulo siguiente, el contenido que va dentro de esos marcos: Markdown, artículos y direcciones limpias.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué pasa con el contenido de <code>index.md</code> si su front matter dice <code>layout: pagina</code>, y <code>pagina.html</code> dice <code>layout: base</code>?</summary><p>Jekyll lo convierte a HTML y lo escribe en el <code>{{ content }}</code> de <code>pagina.html</code>; ese resultado se escribe en el <code>{{ content }}</code> de <code>base.html</code>. Se leen de adentro hacia afuera.</p></details><details><summary>¿Cómo lees dentro de un include un parámetro que pasaste como <code>proyecto=p</code>?</summary><p>Como <code>include.proyecto</code>, con la palabra <code>include</code> delante. Muchos include lo copian a una variable corta con <code>assign</code>.</p></details><details><summary>Una página sale sin cabecera, sin pie y sin estilos. ¿Cuál es la primera sospecha?</summary><p>Que el nombre del <code>layout:</code> no coincide con ningún archivo de <code>_layouts/</code>, o que la página no lo declara. Jekyll escribe solo el contenido y, si el nombre no existe, deja un <code>Build Warning</code> en la terminal.</p></details><details><summary>Quieres un recuadro de aviso que usarás cuatro veces en un artículo, con un texto distinto cada vez. ¿Layout o include?</summary><p>Include con parámetros (<code>texto=…</code>): se repite en la misma página y recibe datos distintos.</p></details><details><summary>¿Por qué <code>{% include tarjeta-proyecto.html proyecto=p %}</code> aparece tres veces en el perfil de <code>--profile</code> y <code>base.html</code> también tres, si son cosas distintas?</summary><p>Porque un include se cuenta cada vez que se llama (tres proyectos en una página) y un layout, cada vez que se usa para una página (tres páginas). Coinciden por casualidad.</p></details><details><summary>¿Se puede pasar <code>texto="Hola {{ site.title }}"</code> a un include?</summary><p>No: el texto de un parámetro no puede llevar llaves. Se guarda antes en una variable con <code>capture</code> y se pasa la variable, sin comillas.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué hace el complemento <code>jekyll-include-cache</code> con su etiqueta <code>{% include_cached %}</code> y cuándo no conviene usarla?<small>Pista: busca «jekyll-include-cache» en GitHub.</small></li><li>¿Qué es el <b>ámbito</b> de una variable (en inglés, <i>scope</i>) y por qué el <code>{% render %}</code> de Shopify no deja ver afuera lo que se crea adentro, al contrario de <code>{% include %}</code>?<small>Pista: busca «liquid render variable scope» y «shopify liquid include deprecated».</small></li><li>¿Qué es la herencia de plantillas en otros sistemas (por ejemplo, <code>extends</code> y <code>block</code> en Jinja2 o en Django) y en qué se parece a <code>layout:</code> dentro de un layout?<small>Pista: busca «Jinja2 template inheritance».</small></li><li>¿Qué es una <b>pieza de interfaz reutilizable</b> en el desarrollo de aplicaciones (en inglés, <i>component</i>) y por qué es un nombre común para algo parecido a un include?<small>Pista: busca «componente web» o «UI component».</small></li><li>¿Qué significa <code>date_to_xmlschema</code> y por qué el atributo <code>datetime</code> de la etiqueta <code>time</code> pide ese formato?<small>Pista: busca «ISO 8601» y «datetime attribute».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://jekyllrb.com/docs/layouts/" target="_blank" rel="noopener">Layouts <small>la guía oficial de layouts y herencia de Jekyll, en inglés</small></a><a class="vid" href="https://jekyllrb.com/docs/includes/" target="_blank" rel="noopener">Includes <small>la etiqueta <code>include</code>, los parámetros y <code>include_relative</code>, en inglés</small></a><a class="vid" href="https://github.com/jekyll/minima" target="_blank" rel="noopener">Minima <small>el código del tema por defecto de Jekyll, un ejemplo real de layouts e includes</small></a><a class="vid" href="https://jekyllrb.com/docs/structure/" target="_blank" rel="noopener">Estructura de directorios <small>qué es cada carpeta con guion bajo</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="05-lab-1"]');
+  if(!raiz)return;
+  const $=s=>raiz.querySelector(s);
+  const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const PAGINAS={
+    index:{arch:'index.md',title:'',date:'',tags:[],cats:[],cuerpo:['<section class="presentacion">…</section>','<section aria-labelledby="titulo-experiencia">…</section>','<section aria-labelledby="titulo-destacado">…</section>']},
+    proyectos:{arch:'proyectos.html',title:'Proyectos · Rocío Andrade',date:'',tags:[],cats:[],cuerpo:['<h1>Proyectos</h1>','<ul class="proyectos">…tarjetas…</ul>']},
+    articulo:{arch:'_posts/2025-03-14-como-ilustre-cuentos-del-rio.md',title:'Cómo ilustré Cuentos del río',date:'14/03/2025',tags:['acuarela','libro-infantil'],cats:['procesos'],cuerpo:['<p>Cuentos del río empezó con una pregunta sencilla…</p>','<img src="/assets/img/cuentos-del-rio-600.webp" alt="…">']}
+  };
+  function capaBase(pagina,inner){
+    return [['b','<!doctype html>'],['b','<html lang="es">'],['b','<head>…<title>'+esc(pagina.title||'Rocío Andrade')+'</title>…</head>'],['b','<body>'],['b','  <a class="saltar" href="#contenido">…</a>'],['b','  <header class="cabecera">…menú…</header>  ← cabecera.html'],['b','  <main id="contenido">']]
+      .concat(inner.map(l=>[l[0],'    '+l[1]]))
+      .concat([['b','  </main>'],['b','  <footer class="pie">…</footer>  ← pie.html'],['b','</body>'],['b','</html>']]);
+  }
+  function capaPagina(inner){
+    return [['l','<article class="pagina">']].concat(inner.map(l=>[l[0],'  '+l[1]])).concat([['l','</article>']]);
+  }
+  function capaArticulo(p,inner){
+    const cats=p.cats.map(c=>' · '+c).join('');
+    const pie=p.tags.length?[['l','  <footer><ul class="etiquetas">'+p.tags.map(t=>'<li>'+t+'</li>').join('')+'</ul></footer>']]:[];
+    return [['l','<article class="articulo">'],['l','  <header>'],['l','    <h1>'+esc(p.title)+'</h1>'],['l','    <p class="fechas"><time datetime="…">'+p.date+'</time>'+cats+'</p>'],['l','  </header>']]
+      .concat(inner.map(l=>[l[0],'  '+l[1]])).concat(pie).concat([['l','</article>']]);
+  }
+  function pintar(){
+    const p=PAGINAS[$('#c05a-pagina').value];
+    const lay=$('#c05a-layout').value;
+    const hereda=$('#c05a-hereda').checked;
+    let capas=[];const notas=[];
+    if(lay==='none'){notas.push('<b>layout: none</b>: la página no usa ningún layout, y sale solo su contenido, sin <code>head</code>, menú ni pie.');}
+    else if(lay==='noexiste'){notas.push('<b>El layout no existe</b>: Jekyll escribe solo el contenido y avisa en la terminal con <code>Build Warning: Layout \'noexiste\' requested in '+esc(p.arch.split('/').pop())+' does not exist.</code>');}
+    else if(lay==='base'){capas=['base'];notas.push('La página usa <code>base</code> directamente: tiene <code>head</code>, menú y pie, pero su contenido no queda dentro de ningún <code>&lt;article&gt;</code>.');}
+    else{
+      capas=hereda?['base',lay]:[lay];
+      if(!hereda)notas.push('<b>Cadena rota</b>: <code>'+lay+'.html</code> no dice <code>layout: base</code>, así que nadie le pone <code>head</code>, menú ni pie. La página sale sin <code>&lt;html&gt;</code>, sin estilos y sin navegación.');
+    }
+    if(lay==='articulo'){
+      const falta=[];if(!p.title)falta.push('el título');if(!p.date)falta.push('la fecha');if(!p.tags.length)falta.push('las etiquetas');
+      if(falta.length)notas.push('El layout <code>articulo</code> espera <code>page.title</code>, <code>page.date</code> y <code>page.tags</code>; a esta página le faltan '+falta.join(', ')+', y salen vacíos. Ese layout es para artículos, no para cualquier página.');
+    }
+    if(lay==='pagina'&&p.arch.indexOf('_posts')===0)notas.push('Un artículo con <code>layout: pagina</code> se ve, pero pierde la fecha y las etiquetas que sí daría <code>articulo</code>.');
+    // HTML
+    let lineas=p.cuerpo.map(l=>['p',l]);
+    capas.slice().reverse().forEach(c=>{
+      if(c==='pagina')lineas=capaPagina(lineas);
+      else if(c==='articulo')lineas=capaArticulo(p,lineas);
+      else if(c==='base')lineas=capaBase(p,lineas);
+    });
+    $('#c05a-code').innerHTML=lineas.map(l=>'<span class="c05a-l'+l[0]+'">'+(esc(l[1])||' ')+'</span>').join('');
+    // Cajas
+    let html='<div class="c05a-cap c05a-pag"><b>'+esc(p.arch)+'</b><small>el contenido, ya convertido a HTML</small></div>';
+    capas.slice().reverse().forEach(c=>{
+      const cls=c==='base'?'c05a-base':'c05a-lay';
+      const sub=c==='base'?'head · cabecera · main · pie':(c==='pagina'?'&lt;article class="pagina"&gt;':'título · fecha · etiquetas');
+      html='<div class="c05a-cap '+cls+'"><b>'+c+'.html</b><small>'+sub+'</small>'+html+'</div>';
+    });
+    if(!capas.length)html='<div class="c05a-cap c05a-pag"><b>'+esc(p.arch)+'</b><small>sin ninguna capa alrededor</small></div>';
+    $('#c05a-cajas').innerHTML=html;
+    let cadena=capas.length?capas.join(' ← ')+' ← '+p.arch.split('/').pop():p.arch.split('/').pop()+' solo';
+    $('#c05a-out').innerHTML='<b>Cadena (de afuera hacia adentro):</b> '+esc(cadena)+'. <b>Líneas de HTML:</b> '+lineas.length+'. '+(notas.length?notas.join(' '):'Cada capa escribe lo de adentro en su <code>{{ content }}</code>: el contenido va en <code>pagina</code>, y el resultado va en <code>base</code>.');
+  }
+  ['#c05a-pagina','#c05a-layout'].forEach(s=>$(s).addEventListener('change',pintar));
+  $('#c05a-hereda').addEventListener('change',pintar);
+  pintar();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="05-lab-2"]');
+  if(!raiz)return;
+  const $=s=>raiz.querySelector(s);
+  const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const EJ={
+    mercado:{titulo:'Mercado de flores',anio:2025,tipo:'Cartel',estado:'publicado',imagen:'mercado-de-flores-600.webp',alt:'Cartel del mercado de flores: triángulos y círculos naranjas y fucsias',resumen:'El cartel de un mercado de flores de barrio, impreso en gran formato y adaptado a redes sociales.'},
+    cuentos:{titulo:'Cuentos del río',anio:2024,tipo:'Libro infantil',estado:'publicado',imagen:'cuentos-del-rio-600.webp',alt:'Portada de «Cuentos del río»: formas azules y verdes que sugieren agua y piedras',resumen:'Doce ilustraciones a doble página para un libro de cuentos sobre un río y los animales que viven en él.'},
+    cafe:{titulo:'El café de la esquina',anio:2025,tipo:'Identidad de marca',estado:'publicado',imagen:'cafe-de-la-esquina-600.webp',alt:'Identidad del café de la esquina: bloques marrones y crema',resumen:'Logotipo, paleta de color y vasos para una cafetería que abría su primer local.'},
+    aves:{titulo:'Aves del páramo',anio:2026,tipo:'Serie de ilustraciones',estado:'en-curso',imagen:'cuentos-del-rio-600.webp',alt:'Serie de ilustraciones de aves del páramo',resumen:'Una serie de ilustraciones de las aves que viven en el páramo, todavía en proceso.'}
+  };
+  const COLOR={'cuentos-del-rio-600.webp':'linear-gradient(135deg,#2b6c8f,#3f9a78)','mercado-de-flores-600.webp':'linear-gradient(135deg,#e07a2f,#c2397a)','cafe-de-la-esquina-600.webp':'linear-gradient(135deg,#6b4a35,#d9c3a5)'};
+  function leer(){
+    return {titulo:$('#c05b-titulo').value,anio:$('#c05b-anio').value,tipo:$('#c05b-tipo').value,estado:$('#c05b-estado').value,imagen:$('#c05b-imagen').value,alt:$('#c05b-alt').value,resumen:$('#c05b-resumen').value};
+  }
+  function pintar(){
+    const v=leer();
+    const olvido=$('#c05b-olvido').checked;
+    const p=olvido?{titulo:'',anio:'',tipo:'',estado:'',imagen:'',alt:'',resumen:''}:v;
+    const vacio=(t)=>'<span class="c05b-vacio">(vacío)</span>';
+    $('#c05b-tarjeta').innerHTML=
+      '<div class="c05b-img" style="background:'+(p.imagen?(COLOR[p.imagen]||'#777'):'var(--muted)')+'">'+(p.imagen?esc('/assets/img/'+p.imagen):'src="/assets/img/" (sin archivo)')+'</div>'+
+      '<div class="c05b-txt">'+(p.estado==='en-curso'?'<p class="c05b-ins">En curso</p>':'')+
+      '<h4>'+(p.titulo?esc(p.titulo):vacio())+'</h4>'+
+      '<p class="c05b-f">'+(p.anio?esc(p.anio):'')+' · '+(p.tipo?esc(p.tipo):'')+'</p>'+
+      '<p>'+(p.resumen?esc(p.resumen):vacio())+'</p></div>';
+    $('#c05b-llamada').textContent=olvido
+      ?'{% include tarjeta-proyecto.html %}'
+      :'{% include tarjeta-proyecto.html proyecto=p %}\n\n# p, en _data/proyectos.yml o en el front matter\ntitulo: "'+v.titulo+'"\nanio: '+v.anio+'\ntipo: "'+v.tipo+'"\nestado: '+(v.estado||'(no existe)')+'\nimagen: '+v.imagen;
+    $('#c05b-html').textContent=
+'<li class="tarjeta">\n  <article>\n    <img src="/assets/img/'+p.imagen+'" width="600" height="400" loading="lazy"\n         alt="'+p.alt+'">\n    <div class="tarjeta-texto">\n'+
+(p.estado==='en-curso'?'      <p class="insignia">En curso</p>\n':'')+
+'      <h2 id="'+(p.titulo?p.titulo.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''):'')+'">'+p.titulo+'</h2>\n      <p class="fechas"><time datetime="'+p.anio+'">'+p.anio+'</time> · '+p.tipo+'</p>\n      <p>'+p.resumen+'</p>\n    </div>\n  </article>\n</li>';
+    const av=[];
+    if(olvido)av.push('<b>Parámetro olvidado:</b> Jekyll no da error. <code>include.proyecto</code> queda vacío y la tarjeta sale con huecos: sin imagen, sin título y con un <code>alt</code> vacío. Se nota solo mirando la página.');
+    else{
+      if(!v.alt.trim())av.push('<b>Sin <code>alt</code>:</b> la imagen queda sin texto alternativo, y una persona con lector de pantalla no sabrá qué muestra. El include no lo exige: un <code>default</code> o una revisión lo evitaría.');
+      if(!v.titulo.trim())av.push('El título vacío deja un <code>&lt;h2&gt;</code> sin texto.');
+      if(!v.estado)av.push('Sin <code>estado</code>, la comparación <code>p.estado == "en-curso"</code> es falsa y no hay insignia, igual que con <code>publicado</code>.');
+      if(v.estado==='en-curso')av.push('Con <code>estado: en-curso</code> aparece la insignia: es la única diferencia entre las dos formas de la tarjeta, y está en un solo lugar.');
+    }
+    if(!av.length)av.push('El mismo include, con otros datos, dio otra tarjeta. Para cambiar la <b>forma</b> de todas las tarjetas, editarías <code>_includes/tarjeta-proyecto.html</code> una sola vez.');
+    $('#c05b-out').innerHTML=av.join(' ');
+  }
+  function cargar(k){
+    const e=EJ[k];
+    $('#c05b-titulo').value=e.titulo;$('#c05b-anio').value=e.anio;$('#c05b-tipo').value=e.tipo;$('#c05b-estado').value=e.estado;$('#c05b-imagen').value=e.imagen;$('#c05b-alt').value=e.alt;$('#c05b-resumen').value=e.resumen;
+    raiz.querySelectorAll('#c05b-ej button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===k)));
+    pintar();
+  }
+  $('#c05b-ej').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)cargar(b.dataset.v);});
+  ['#c05b-titulo','#c05b-anio','#c05b-tipo','#c05b-estado','#c05b-imagen','#c05b-alt','#c05b-resumen','#c05b-olvido'].forEach(s=>{
+    $(s).addEventListener('input',()=>{raiz.querySelectorAll('#c05b-ej button').forEach(b=>b.setAttribute('aria-pressed','false'));pintar();});
+    $(s).addEventListener('change',pintar);
+  });
+  cargar('mercado');
+})();
+</script>
+</body>
+</html>

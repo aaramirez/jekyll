@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prompts para cambiar · Sitios con Jekyll y GitHub Pages · Sitios con Jekyll y GitHub Pages</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Cómo se hace un sitio estático con Jekyll, cómo se publica gratis en GitHub Pages y qué pedirle a un asistente de IA para que genere páginas con una estructura que se pueda mantener.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="prompts-para-cambiar">
+<header class="topbar"><a class="brand" href="index.html">Sitios con <b>Jekyll</b></a><span class="eyebrow">Curso visual e interactivo · Desarrollo de software</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 15 DE 16</span><h1>Prompts para cambiar y revisar</h1><p class="lede">Crear una página con un asistente es la parte fácil. Lo difícil llega después: ordenar lo que ya existe sin romperlo, cambiar el diseño sin tocar el contenido y revisar lo que el asistente hizo antes de publicar. Este capítulo trae cinco pedidos más para la biblioteca de prompts del sitio (quitar duplicados, pasar contenido a datos, cambiar el diseño, auditar y revisar un cambio) y explica cómo se lee un diff, qué ve cada revisión automática y qué no. Un laboratorio simulado deja revisar un cambio con errores sembrados.</p><p class="descargas"><a href="15-prompts-para-cambiar.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><h2>Prompt para encontrar y quitar duplicados</h2><div class="prose"><p>Los prompts del capítulo 14 <b>crean</b>. Los de este capítulo <b>cambian</b> algo que ya funciona, y por eso piden más cuidado: lo que ya funciona tiene que seguir funcionando igual. Cambiar es más riesgoso que crear porque el resultado correcto, casi siempre, es <i>que no se note</i>. La página se ve igual, pero por dentro hay menos copias.</p></div><div class="analogia"><b>Imagínalo así</b><p>Es como pedirle a un ayudante que ordene tu estudio. Si le dices «ordena», puede tirar papeles que necesitabas, mover tus herramientas y dejar todo muy bonito, pero irreconocible. Si le dices «junta las copias de la misma factura en una carpeta, no tires nada, no muevas mis herramientas y muéstrame primero la lista de lo que vas a juntar», el estudio sale más ordenado y es el mismo. Los prompts de cambiar son de este segundo tipo.</p></div><div class="prose"><p>Todos los prompts de cambiar comparten una regla: <b>«sin cambiar lo que ve la persona que visita el sitio»</b>, y una comprobación que la hace verificable. Para una refactorización (<i>refactoring</i>: cambiar la estructura interna sin cambiar el resultado) esa comprobación es un <code>diff</code> (<i>diferencias</i>, lo que cambió entre dos versiones) de la carpeta <code>_site</code> antes y después: si solo cambian espacios en blanco, el aspecto y el contenido no cambiaron.</p><p>El primero busca las copias. En el capítulo 12 viste el detector de olores: el menú pegado en una página, tarjetas escritas a mano, el mismo bloque en dos lugares. Este prompt pone al asistente a buscarlas y, antes de cambiar nada, a mostrarte la lista:</p></div><div class="prompt"><div class="prompt-title"><span class="tag">Prompt para la IA</span><h3>Prompt para encontrar y quitar duplicados</h3></div><div class="code-copia"><pre><code>## Contexto
+
+Este sitio es el portafolio de Rocío Andrade (Jekyll 4.4). Lee `AGENTS.md`. Con el tiempo se pueden colar copias: el menú pegado en una página, tarjetas escritas a mano o el mismo bloque de HTML en dos lugares.
+
+## Qué crear o cambiar
+
+Busca duplicados en el sitio y quita los que encuentres sin cambiar lo que ve la persona que visita. Primero lista lo que encontraste (archivo y líneas) y qué pieza existente debería reemplazarlo; después haz los cambios.
+
+## Dónde va
+
+Los cambios van en las páginas donde está la copia; la pieza única ya existe en `_includes/`, `_layouts/` o `_data/`. Si falta una pieza, créala ahí.
+
+## Restricciones
+
+- No cambies el texto ni el aspecto de ninguna página.
+- No agregues dependencias.
+- Un cambio por duplicado, para poder revisarlos de a uno en el diff.
+
+## Cómo se verifica
+
+- Compara el `_site` de antes y después: `diff -r` solo debe mostrar espacios en blanco.
+- `bundle exec jekyll build` sin errores ni advertencias.
+- `bundle exec htmlproofer ./_site --disable-external=true` pasa.
+- Busca en el código: no queda ningún `&lt;header` con `class="cabecera"` (aunque lleve otros atributos) fuera de `_includes/cabecera.html`.</code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div></div><div class="prose"><p>Tres detalles que lo hacen seguro. <b>«Primero lista lo que encontraste y después haz los cambios»</b> te da un momento para corregir al asistente antes de que toque archivos. <b>«Un cambio por duplicado»</b> permite revisar cada cambio por separado en el diff, y descartar uno sin perder los otros. Y <b>la verificación mide</b>: el <code>diff</code> de <code>_site</code> y una búsqueda concreta (la clase <code>cabecera</code> fuera de <code>_includes/cabecera.html</code>). Esa búsqueda se puede correr tú mismo en un segundo; no dependes de lo que el asistente cuente. Se busca la clase y no la etiqueta exacta a propósito: una copia con un atributo más (por ejemplo, <code>&lt;header class="cabecera" style="…"&gt;</code>, como en la carpeta desordenada del capítulo 12) escaparía de una búsqueda literal de <code>&lt;header class="cabecera"&gt;</code>, y con la clase no escapa.</p></div><figure class="fig fig-flujo" id="15-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 440" style="min-width:765px" role="img" aria-label="El ciclo de pedir, ver el diff, construir y revisar. Cinco pasos en círculo. Uno: pedir, con el prompt de la biblioteca y AGENTS.md detrás. Dos: el asistente cambia archivos y dice listo. Tres: mirar el diff, con git diff --stat y git diff, para ver qué archivos cambió. Cuatro: construir con bundle exec jekyll build y revisar con htmlproofer. Cinco: decidir, aceptar y hacer commit, o pedir corrección citando el archivo y la línea. Una flecha vuelve del paso cinco al uno. En el centro: el asistente propone; el diff, la construcción y las revisiones deciden.">
+<defs><marker id="f15d1-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f15d1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f15d1-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f15d1-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<rect x="345" y="44" width="210" height="52" rx="10" class="caja"/>
+<text x="450" y="66" class="t t-b" text-anchor="middle">1 Pedir</text>
+<text x="450" y="84" class="t t-xs t-m" text-anchor="middle">un prompt de prompts/</text>
+<rect x="552" y="148" width="210" height="52" rx="10" class="caja"/>
+<text x="657" y="170" class="t t-b" text-anchor="middle">2 Cambia</text>
+<text x="657" y="188" class="t t-xs t-m" text-anchor="middle">el asistente edita y dice «listo»</text>
+<rect x="473" y="315" width="210" height="52" rx="10" class="caja" style="fill:var(--accent-soft);stroke:var(--accent)"/>
+<text x="578" y="337" class="t t-b" text-anchor="middle">3 Mira el diff</text>
+<text x="578" y="355" class="t t-xs t-m" text-anchor="middle">git diff --stat · git diff</text>
+<rect x="217" y="315" width="210" height="52" rx="10" class="caja"/>
+<text x="322" y="337" class="t t-b" text-anchor="middle">4 Construye y revisa</text>
+<text x="322" y="355" class="t t-xs t-m" text-anchor="middle">jekyll build · htmlproofer</text>
+<rect x="138" y="148" width="210" height="52" rx="10" class="caja" style="fill:var(--good-soft);stroke:var(--good)"/>
+<text x="243" y="170" class="t t-b" text-anchor="middle">5 Decide</text>
+<text x="243" y="188" class="t t-xs t-m" text-anchor="middle">aceptar y commit, o corregir</text>
+<path d="M507 99L600 145" class="ln" style="stroke:var(--accent)" marker-end="url(#f15d1-a)"/>
+<path d="M642 205L593 310" class="ln" style="stroke:var(--accent)" marker-end="url(#f15d1-a)"/>
+<path d="M467 341L433 341" class="ln" style="stroke:var(--accent)" marker-end="url(#f15d1-a)"/>
+<path d="M307 310L258 205" class="ln" style="stroke:var(--accent)" marker-end="url(#f15d1-a)"/>
+<path d="M300 145L393 99" class="ln ln-d" style="stroke:var(--warm)" marker-end="url(#f15d1-w)"/>
+<text x="450" y="206" class="t t-s t-b" text-anchor="middle">El asistente propone;</text>
+<text x="450" y="224" class="t t-s t-b" text-anchor="middle">el diff, la construcción</text>
+<text x="450" y="242" class="t t-s t-b" text-anchor="middle">y las revisiones deciden.</text>
+<text x="450" y="430" class="t t-xs t-m" text-anchor="middle">Si algo no está bien, el ciclo vuelve al paso 1 con un prompt que cita el archivo y la línea.</text>
+</svg></div><figcaption><b>El ciclo de pedir, mirar el diff, construir y revisar.</b> Cinco pasos en círculo. Uno: pedir, con un prompt de la biblioteca. Dos: el asistente cambia archivos y dice «listo». Tres: mirar el diff con <code>git diff --stat</code> y <code>git diff</code>. Cuatro: construir con <code>jekyll build</code> y revisar con <code>htmlproofer</code>. Cinco: decidir, aceptar y hacer commit, o pedir una corrección citando el archivo y la línea. Una flecha vuelve del cinco al uno. En el centro: el asistente propone; el diff, la construcción y las revisiones deciden.</figcaption></figure></section>
+<section><h2>Prompt para pasar contenido repetido a un archivo de datos</h2><div class="prose"><p>La página de inicio de Rocío tiene su experiencia escrita como lista de HTML dentro de <code>index.md</code>. Si cambia de trabajo, hay que editar HTML. Pasarla a un archivo de datos la convierte en tres líneas de YAML por empleo. Es un <b>refactor hacia datos</b> (<i>refactoring to data</i>), y el prompt lo pide con las dos condiciones de siempre: el resultado se ve igual y el cambio se comprueba.</p></div><div class="prompt"><div class="prompt-title"><span class="tag">Prompt para la IA</span><h3>Prompt para pasar contenido a un archivo de datos</h3></div><div class="code-copia"><pre><code>## Contexto
+
+Este sitio es el portafolio de Rocío Andrade (Jekyll 4.4). Lee `AGENTS.md`. La experiencia laboral de Rocío está escrita como lista de HTML dentro de `index.md`. Si cambia, hay que editar HTML; quiero que sea un dato.
+
+## Qué crear o cambiar
+
+Pasa los tres trabajos de la línea de tiempo de `index.md` a un archivo de datos y haz que la página los genere con un `for`. Conserva el HTML resultante: las mismas clases, las fechas con `&lt;time&gt;`.
+
+## Dónde va
+
+- Los datos: `_data/experiencia.yml`, con `puesto`, `desde`, `hasta` (vacío significa «a hoy») y `descripcion`.
+- La página: la sección «Experiencia» de `index.md`.
+
+## Restricciones
+
+- No cambies el texto ni el orden de los trabajos.
+- Sin estilos en línea; las clases CSS ya existen.
+- No toques otras secciones de la página.
+
+## Cómo se verifica
+
+- `diff` del `_site/index.html` antes y después: solo diferencias de espacios.
+- `bundle exec jekyll build` sin errores ni advertencias.
+- Agregar un trabajo nuevo en `_data/experiencia.yml` lo agrega a la línea de tiempo sin tocar `index.md`.</code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div></div><div class="prose"><p>Mira la frase «<code>hasta</code> (vacío significa “a hoy”)». Es una decisión de diseño que el asistente no puede adivinar: cómo se escribe «sigue en este trabajo» en el dato. Sin esa línea, cada asistente inventaría la suya (<code>hasta: null</code>, <code>hasta: actual</code>, <code>hasta: presente</code>) y la plantilla tendría que adivinar cuál. Cada vez que un dato tiene un caso especial, el prompt lo dice.</p><p>La verificación tiene dos partes distintas. La primera compara lo generado antes y después, para probar que <b>nada cambió</b>. La segunda prueba que <b>algo mejoró</b>: agregar un trabajo nuevo en <code>_data/experiencia.yml</code> lo agrega a la línea de tiempo sin tocar <code>index.md</code>. Sin la segunda, el asistente podría dejar el HTML igual y entregar un archivo de datos que nadie lee.</p></div></section>
+<section><h2>Prompt para cambiar el diseño sin tocar el contenido</h2><div class="prose"><p>Cambiar el color de acento o la tipografía debería ser editar unas líneas. Este es el pedido que más se estropea sin instrucciones, porque «cambia el diseño» invita al asistente a tocar de todo. El prompt lo ata a un solo archivo:</p></div><div class="prompt"><div class="prompt-title"><span class="tag">Prompt para la IA</span><h3>Prompt para cambiar el diseño</h3></div><div class="code-copia"><pre><code>## Contexto
+
+Este sitio es el portafolio de Rocío Andrade (Jekyll 4.4). Lee `AGENTS.md`. Los estilos viven en `_sass/` y los colores y tamaños, en `_sass/_variables.scss`.
+
+## Qué crear o cambiar
+
+Cambia el acento del sitio del terracota actual (`#b4472f`) a un verde oscuro con contraste suficiente sobre el fondo claro y sobre el fondo oscuro, y usa una tipografía de titulares sin serifas del sistema. Conserva el modo oscuro.
+
+## Dónde va
+
+Solo en `_sass/_variables.scss`. Si un color está repetido en otro parcial, reemplázalo por la variable.
+
+## Restricciones
+
+- No toques `_layouts/`, `_includes/`, `_data/` ni el contenido de las páginas.
+- Sin estilos en línea ni colores escritos a pelo fuera de `_variables.scss`.
+- El contraste de texto y botones debe ser de al menos 4,5:1.
+
+## Cómo se verifica
+
+- `git diff --stat` muestra archivos solo dentro de `_sass/`.
+- `bundle exec jekyll build` sin errores ni advertencias.
+- Mira el sitio con `bundle exec jekyll serve`, en modo claro y en modo oscuro del sistema.
+- Los colores nuevos tienen contraste de 4,5:1 o más (comprueba al menos el botón y el enlace del menú actual).</code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div></div><div class="prose"><p>La restricción central, «solo en <code>_sass/_variables.scss</code>», es la que el capítulo 8 hizo posible: si los colores y las tipografías viven en variables, cambiarlos es editar un archivo. Si el asistente toca algo más, el <code>git diff --stat</code> te lo dice enseguida. Mira cómo debería verse:</p></div><figure class="fig fig-comparacion" id="15-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 420" style="min-width:765px" role="img" aria-label="Qué archivos debería tocar el cambio. Dos columnas con el resultado de git diff --stat para el prompt cambiar-diseno, que pide cambiar el color de acento y la tipografía solo en _sass/_variables.scss. A la izquierda, un diff esperado: solo _sass/_variables.scss, con unas pocas líneas. A la derecha, un diff sospechoso: _sass/_variables.scss, pero también _sass/_cabecera.scss con un color escrito a mano, _layouts/base.html con un style en línea, index.md con un texto cambiado y Gemfile.lock modificado. Cada archivo fuera de _sass es una pregunta que hacerle al asistente.">
+<defs><marker id="f15d2-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f15d2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f15d2-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f15d2-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<text x="20" y="30" class="t t-b">Prompt: cambiar-diseno.md · «solo en _sass/_variables.scss»</text>
+<rect x="20" y="50" width="420" height="270" rx="10" class="caja" style="fill:var(--good-soft);stroke:var(--good)"/>
+<text x="230" y="74" class="t t-b" text-anchor="middle" style="fill:var(--good)">Diff esperado</text>
+<rect x="36" y="92" width="388" height="40" rx="8" class="caja"/>
+<text x="48" y="117" class="t t-s t-mono">_sass/_variables.scss</text>
+<text x="412" y="117" class="t t-xs t-mono" text-anchor="end">6 +++---</text>
+<text x="230" y="190" class="t t-s" text-anchor="middle">Un archivo, dentro de la carpeta pedida.</text>
+<text x="230" y="210" class="t t-s t-m" text-anchor="middle">Los colores nuevos son variables:</text>
+<text x="230" y="226" class="t t-s t-m" text-anchor="middle">los demás parciales no se enteran.</text>
+<rect x="460" y="50" width="420" height="270" rx="10" class="caja" style="fill:var(--warm-soft);stroke:var(--warm)"/>
+<text x="670" y="74" class="t t-b" text-anchor="middle" style="fill:var(--warm)">Diff sospechoso</text>
+<rect x="476" y="92" width="388" height="36" rx="6" class="caja"/>
+<text x="488" y="115" class="t t-s t-mono">_sass/_variables.scss</text>
+<text x="852" y="115" class="t t-xs t-mono" text-anchor="end">6 +++---</text>
+<rect x="476" y="136" width="388" height="36" rx="6" class="caja" style="stroke:var(--warm)"/>
+<text x="488" y="159" class="t t-s t-mono">_sass/_cabecera.scss</text>
+<text x="852" y="159" class="t t-xs t-mono" text-anchor="end">1 +-</text>
+<rect x="476" y="180" width="388" height="36" rx="6" class="caja" style="stroke:var(--warm)"/>
+<text x="488" y="203" class="t t-s t-mono">_layouts/base.html</text>
+<text x="852" y="203" class="t t-xs t-mono" text-anchor="end">1 +-</text>
+<rect x="476" y="224" width="388" height="36" rx="6" class="caja" style="stroke:var(--warm)"/>
+<text x="488" y="247" class="t t-s t-mono">index.md</text>
+<text x="852" y="247" class="t t-xs t-mono" text-anchor="end">2 +-</text>
+<rect x="476" y="268" width="388" height="36" rx="6" class="caja" style="stroke:var(--warm)"/>
+<text x="488" y="291" class="t t-s t-mono">Gemfile.lock</text>
+<text x="852" y="291" class="t t-xs t-mono" text-anchor="end">14 ++++---</text>
+<text x="20" y="350" class="t t-s">Cada archivo fuera de _sass/ es una pregunta:</text>
+<text x="20" y="368" class="t t-s">color a pelo en un parcial, un style="…" en el layout, un texto cambiado sin pedirlo, un cambio de gemas.</text>
+<text x="20" y="400" class="t t-xs t-m">Las cifras de la derecha son de ejemplo: lo que importa es qué archivos aparecen, no cuántas líneas cambian.</text>
+</svg></div><figcaption><b>Qué archivos debería tocar el cambio.</b> Dos columnas con el resultado de <code>git diff --stat</code> para el prompt de diseño, que pide cambiar el acento y la tipografía solo en <code>_sass/_variables.scss</code>. A la izquierda, un diff esperado: solo ese archivo. A la derecha, uno sospechoso: ese archivo más <code>_sass/_cabecera.scss</code> (un color escrito a mano), <code>_layouts/base.html</code> (un estilo en línea), <code>index.md</code> (un texto cambiado) y <code>Gemfile.lock</code> (versiones de gemas). Cada archivo fuera de <code>_sass/</code> es una pregunta para el asistente. Las cifras son de ejemplo: lo que importa es qué archivos aparecen.</figcaption></figure><div class="prose"><p>El prompt también exige un <b>contraste</b> de al menos 4,5:1 para el texto y los botones. Es la cifra mínima que piden las pautas de accesibilidad WCAG (<i>Web Content Accessibility Guidelines</i>) para texto normal, y se mide con una fórmula sobre la luminosidad de los dos colores (el laboratorio de este capítulo la calcula). Un asistente que cambia «el acento a verde» sin esa línea suele elegir un verde que se ve bien y se lee mal. Y el prompt dice «comprueba al menos el botón y el enlace del menú actual»: da una lista corta y concreta en lugar de «revisa los contrastes».</p></div></section>
+<section><h2>Prompt para auditar enlaces, accesibilidad y analítica</h2><div class="prose"><p>El cuarto prompt es distinto: <b>no cambia nada</b>. Pide un informe. Es el pedido más seguro del capítulo, y por eso conviene empezar por él con un sitio que no conoces:</p></div><div class="prompt"><div class="prompt-title"><span class="tag">Prompt para la IA</span><h3>Prompt para auditar el sitio (solo lectura)</h3></div><div class="code-copia"><pre><code>## Contexto
+
+Este sitio es el portafolio de Rocío Andrade (Jekyll 4.4). Lee `AGENTS.md`. Quiero saber el estado del sitio antes de publicar, sin cambiar nada todavía.
+
+## Qué crear o cambiar
+
+No cambies archivos. Entrega un informe con tres secciones:
+
+1. **Enlaces**: enlaces internos rotos, imágenes que no cargan y rutas sin `relative_url`.
+2. **Accesibilidad**: imágenes sin `alt` (el texto alternativo que describe la imagen), controles de formulario sin `label`, jerarquía de títulos (un solo `h1` por página) y página sin `lang`.
+3. **Analítica**: páginas del `_site` construido con `JEKYLL_ENV=production` que no tengan el contenedor de analítica, y comprobar que sin `production` no aparece.
+
+## Dónde va
+
+El informe va en tu respuesta, no en un archivo del repositorio. Para cada hallazgo: archivo, línea y cómo se corrige.
+
+## Restricciones
+
+- Solo lectura: no modifiques el código.
+- Distingue lo que comprobaste con un comando de lo que supones.
+- No inventes problemas: si algo está bien, dilo.
+
+## Cómo se verifica
+
+- Corre `bundle exec jekyll build` y `bundle exec htmlproofer ./_site --disable-external=true` y pega el resultado.
+- Para la analítica: `JEKYLL_ENV=production bundle exec jekyll build` y busca `GTM-XXXXXXX` en cada HTML de `_site`.
+- `git status` queda limpio al terminar.</code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div></div><div class="prose"><p>Las dos restricciones que lo hacen útil. <b>«Solo lectura»</b> quita el riesgo: el peor resultado es un informe malo. Y <b>«distingue lo que comprobaste con un comando de lo que supones»</b> obliga al asistente a separar evidencia de opinión. Un informe que dice «las imágenes parecen tener <code>alt</code>» no sirve; uno que dice «<code>grep</code> no encontró ninguna <code>&lt;img&gt;</code> sin <code>alt</code> en <code>_site/</code>, comando y salida adjuntos» sí. Y la última línea de la verificación, «<code>git status</code> queda limpio», prueba que no tocó nada.</p><p>La parte de analítica comprueba lo que se vio en el capítulo 10: sin <code>JEKYLL_ENV=production</code> no debe aparecer ningún script de seguimiento, y con él debe aparecer en <b>todas</b> las páginas. Un sitio puede pasar la primera prueba y fallar la segunda, como la página de contacto de la carpeta desordenada.</p></div><div class="lab" id="15-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Revisa el diff de un cambio generado: marca lo que aceptas y lo que pides corregir</h3></div><p class="hint">Un asistente «entregó» el cambio de diseño con ocho trozos (hunks) en seis archivos, y <code>jekyll build</code> y <code>htmlproofer</code> dieron verde. Elige para cada trozo «Acepto» o «Pido corrección» y mira el resultado: el contraste se calcula con la fórmula de WCAG y cada respuesta se explica contra <code>AGENTS.md</code> y contra el prompt. Simulado: el diff está escrito a mano con errores típicos, no salió de un modelo.</p><style>
+[id="15-lab-1"] .j15a-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px;margin-bottom:12px}
+[id="15-lab-1"] .j15a-top div{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:6px 8px;font:500 .8rem/1.4 var(--f-body)}
+[id="15-lab-1"] .j15a-top b{display:block;font:700 .72rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+[id="15-lab-1"] .j15a-top code{font-size:.76rem}
+[id="15-lab-1"] .j15a-top .j15a-v{color:var(--good);font-weight:700}
+[id="15-lab-1"] .j15a-h{border:1.5px solid var(--line);border-radius:10px;background:var(--card);margin:0 0 10px;overflow:hidden}
+[id="15-lab-1"] .j15a-h header{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 10px;background:var(--paper);font:700 .82rem var(--f-mono);overflow-wrap:anywhere}
+[id="15-lab-1"] .j15a-h pre{margin:0;padding:8px 10px;font:500 .78rem/1.5 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere}
+[id="15-lab-1"] .j15a-h pre .j15a-d{display:block;background:var(--warm-soft);color:var(--ink)}
+[id="15-lab-1"] .j15a-h pre .j15a-a{display:block;background:var(--good-soft);color:var(--ink)}
+[id="15-lab-1"] .j15a-h .j15a-ctl{display:flex;gap:6px;flex-wrap:wrap;padding:6px 10px;border-top:1px solid var(--line)}
+[id="15-lab-1"] .j15a-h .j15a-fb{padding:6px 10px;font:500 .84rem/1.45 var(--f-body);border-top:1px solid var(--line)}
+[id="15-lab-1"] .j15a-h.j15a-bien{border-color:var(--good)}
+[id="15-lab-1"] .j15a-h.j15a-mal{border-color:var(--warm)}
+[id="15-lab-1"] .j15a-h .j15a-ct{font:700 .8rem var(--f-mono)}
+[id="15-lab-1"] .readout.texto{display:block;line-height:1.55}
+</style>
+<p class="hint">Simulado: el diff es un cambio precalculado que un asistente «entregó» para el prompt <code>cambiar-diseno.md</code> (acento verde, tipografía sin serifas, solo en <code>_sass/_variables.scss</code>). No salió de un modelo real: se escribió con errores típicos. Para cada trozo (hunk) elige «Acepto» o «Pido corrección»; el laboratorio te dice si acertaste. El contraste se calcula de verdad con la fórmula de WCAG.</p>
+<div class="j15a-top" id="j15a-top">
+  <div><b>git diff --stat</b><code>_sass/_variables.scss</code>, <code>_sass/_cabecera.scss</code>, <code>_sass/_tarjetas.scss</code>, <code>_layouts/base.html</code>, <code>index.md</code>, <code>Gemfile.lock</code></div>
+  <div><b>bundle exec jekyll build</b><span class="j15a-v">sin errores ni advertencias</span></div>
+  <div><b>htmlproofer</b><span class="j15a-v">0 fallos</span></div>
+</div>
+<div id="j15a-lista"></div>
+<div class="readout texto" id="j15a-out" aria-live="polite"></div></div></section>
+<section><h2>Revisar lo que hizo el asistente: el diff, la construcción local y las revisiones automáticas</h2><div class="prose"><p>Un asistente dice «listo» con la misma seguridad cuando acertó y cuando no. No es mentira: no tiene forma de saber si el resultado es el que querías. Por eso la regla de oro del capítulo es que <b>el asistente propone y las comprobaciones deciden</b>. Hay cinco, de la más barata a la más lenta, y cada una ve algo que las otras no.</p></div><figure class="fig fig-comparacion" id="15-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 440" style="min-width:765px" role="img" aria-label="Cinco revisiones, cada una ve algo distinto. De arriba abajo, de la más barata a la más lenta. git diff mira el alcance: qué archivos tocó. jekyll build mira que el sitio se construya: errores de Liquid y de YAML. htmlproofer, también en cada pull request, mira el resultado: enlaces internos rotos, imágenes que faltan, imágenes sin alt. Lighthouse CI en cada pull request mide accesibilidad, SEO, rendimiento y prácticas con umbrales. La lectura de una persona mira lo que ningún comando ve: el menú escrito a mano, tarjetas copiadas, un estilo en línea o un texto que cambió sin pedirlo. Un cambio entra solo si pasa todas.">
+<defs><marker id="f15d3-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f15d3-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f15d3-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f15d3-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<rect x="20" y="14" width="860" height="68" rx="8" class="c-apl"/>
+<text x="36" y="40" class="t t-b t-mono k-apl">git diff --stat</text>
+<text x="36" y="62" class="t t-xs t-m">en tu computador, segundos</text>
+<text x="360" y="40" class="t t-xs t-m">Ve:</text>
+<text x="390" y="40" class="t t-s">el alcance: qué archivos tocó</text>
+<rect x="20" y="94" width="860" height="68" rx="8" class="c-tra"/>
+<text x="36" y="120" class="t t-b t-mono k-tra">bundle exec jekyll build</text>
+<text x="36" y="142" class="t t-xs t-m">en tu computador, segundos</text>
+<text x="360" y="120" class="t t-xs t-m">Ve:</text>
+<text x="390" y="120" class="t t-s">que se construya: errores de Liquid y de YAML</text>
+<rect x="20" y="174" width="860" height="68" rx="8" class="c-red"/>
+<text x="36" y="200" class="t t-b t-mono k-red">htmlproofer ./_site</text>
+<text x="36" y="222" class="t t-xs t-m">tu computador, push y pull request</text>
+<text x="360" y="200" class="t t-xs t-m">Ve:</text>
+<text x="390" y="200" class="t t-s">enlaces internos rotos, imágenes que faltan o sin texto alt</text>
+<rect x="20" y="254" width="860" height="68" rx="8" class="c-enl"/>
+<text x="36" y="280" class="t t-b t-mono k-enl">Lighthouse CI</text>
+<text x="36" y="302" class="t t-xs t-m">en cada pull request (GitHub Actions)</text>
+<text x="360" y="280" class="t t-xs t-m">Ve:</text>
+<text x="390" y="280" class="t t-s">accesibilidad, SEO (buscadores), rendimiento, prácticas</text>
+<rect x="20" y="334" width="860" height="68" rx="8" class="c-fis"/>
+<text x="36" y="360" class="t t-b t-mono k-fis">Una persona lee el diff</text>
+<text x="36" y="382" class="t t-xs t-m">antes de aceptar</text>
+<text x="360" y="360" class="t t-xs t-m">Ve:</text>
+<text x="390" y="360" class="t t-s">lo que ningún comando ve: menú a mano, copias, estilos, lo no pedido</text>
+<text x="450" y="428" class="t t-s t-m" text-anchor="middle">Cada capa atrapa un tipo de error que las demás no ven: no se reemplazan.</text>
+</svg></div><figcaption><b>Cinco revisiones, cada una ve algo distinto.</b> De arriba abajo. <code>git diff --stat</code> mira el alcance: qué archivos tocó. <code>jekyll build</code> mira que el sitio se construya: errores de Liquid y de YAML. <code>htmlproofer</code> (en tu computador, en el push y en cada pull request) mira el resultado: enlaces internos rotos, imágenes que faltan o sin <code>alt</code> (texto alternativo). Lighthouse CI, en cada pull request, mide accesibilidad, SEO (<i>search engine optimization</i>: que los buscadores entiendan el sitio), rendimiento y prácticas con umbrales. La lectura del diff por una persona mira lo que ningún comando ve: el menú escrito a mano, tarjetas copiadas, un estilo en línea o un texto que cambió sin pedirlo. Un cambio entra solo si pasa todas.</figcaption></figure><div class="prose"><p><b>1. El diff (<code>git diff</code>)</b> es la primera, y la que más se salta. <code>git diff --stat</code> lista los archivos y cuántas líneas cambiaron; lee esa lista <b>antes</b> que el código, y compárala con la sección «Dónde va» del prompt. Un archivo que no esperabas es una pregunta. Después, <code>git diff</code> muestra cada línea: las que empiezan con <code>-</code> se quitaron y las que empiezan con <code>+</code> se agregaron. Lo que buscas en un sitio Jekyll es lo que las reglas de <code>AGENTS.md</code> prohíben: <code>style="</code> nuevos, rutas con <code>/</code> pegadas, un <code>&lt;li&gt;</code> escrito dentro de <code>cabecera.html</code>, texto cambiado, archivos de <code>_layouts/</code> que no debían tocarse.</p><p><b>2. La construcción local (<code>jekyll build</code>)</b> dice si el sitio se arma. Atrapa errores de Liquid, plantillas que no existen y YAML roto en <code>_config.yml</code>. Pero hay una trampa que conviene conocer: <b>Jekyll no falla por un front matter mal escrito</b>. Un texto con dos puntos y sin comillas produce un aviso (<code>YAML Exception reading …</code>), la página sale sin su layout y el comando termina con código de salida 0 (<i>exit code</i>: 0 significa «sin errores»), como si todo hubiera ido bien. La opción <code>--strict_front_matter</code> lo convierte en un error: con ella, el comando termina con código 1. Es un buen candidato para la regla 7 de <code>AGENTS.md</code>: «<code>bundle exec jekyll build --strict_front_matter</code>».</p><p><b>3 y 4. Las revisiones automáticas</b> (<code>htmlproofer</code> y Lighthouse CI) son las del capítulo 11, y tienen una ventaja sobre las anteriores: corren sin que nadie se acuerde. <code>htmlproofer</code> ve enlaces internos y recursos rotos; en el portafolio es un paso de la acción de Pages, corre también en cada pull request y detiene la publicación si falla. <b>Lighthouse CI</b> corre en cada <i>pull request</i> (la propuesta de cambio de GitHub): construye el sitio y mide cuatro páginas con umbrales, que en el portafolio son un mínimo de 0,9 en accesibilidad y SEO como error, y de 0,9 en prácticas y 0,8 en rendimiento como aviso. Así un cambio de diseño con un contraste bajo se ve en rojo en el pull request antes de aceptarlo (Lighthouse CI no impide la fusión salvo que la rama exija ese chequeo).</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Un build «verde» que dejó una página rota</h3></div><p>Vas a reproducir con una página de prueba el error de front matter que el <code>build</code> normal no detecta. Necesitas Ruby y Jekyll como en el capítulo 2 y el proyecto de ejemplo, que descargas de <a href="https://aaramirez.github.io/jekyll/portafolio.zip" target="_blank" rel="noopener">portafolio.zip</a>. Los comandos corren en <code>cap15_prompts_para_cambiar/</code>.</p><ol class="steps"><li><span>Crea un archivo <code>prueba.md</code> en la raíz de la carpeta con este contenido (el texto de <code>description</code> lleva dos puntos y no tiene comillas):</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">---</span>
+<span class="ln">layout: pagina</span>
+<span class="ln">title: Prueba</span>
+<span class="ln">description: Una prueba: con dos puntos</span>
+<span class="ln">---</span>
+<span class="ln"></span>
+<span class="ln">Hola, esta es una página de prueba.</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Construye con el comando de siempre y mira la salida y el código de salida.</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>bundle exec jekyll build</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>$LASTEXITCODE</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>bundle exec jekyll build</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>echo $?</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps" start="3" style="counter-reset:st 2"><li><span>Abre <code>_site/prueba/index.html</code> y busca la etiqueta <code>html</code> en él.</span></li><li><span>Construye otra vez con la opción estricta y mira el código de salida.</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>bundle exec jekyll build --strict_front_matter</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>$LASTEXITCODE</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>bundle exec jekyll build --strict_front_matter</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>echo $?</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps" start="5" style="counter-reset:st 4"><li><span>Pon la descripción entre comillas (<code>description: "Una prueba: con dos puntos"</code>), guarda y construye de nuevo. Después borra <code>prueba.md</code>.</span></li></ol><p><b>Qué observar:</b> en el paso 2 hay un mensaje <code>YAML Exception reading …/prueba.md: mapping values are not allowed in this context</code>, la salida termina con «done» y el código es 0. En el paso 3, <code>_site/prueba/index.html</code> tiene solo <code>&lt;p&gt;Hola, esta es una página de prueba.&lt;/p&gt;</code>, sin <code>&lt;html&gt;</code>, sin cabecera y sin pie: es lo que ve el lector. En el paso 4, el comando termina con un error y código 1. Con comillas, el paso 5 construye bien y la página tiene su layout. Medido en esta máquina con Jekyll 4.4.1. Moraleja: un «sin errores» no basta, y por eso el prompt de revisión le pide al asistente pegar la salida, no resumirla.</p></div><div class="prose"><p><b>5. La persona</b> es la última y la que no se reemplaza. Hay reglas que ningún comando comprueba: que el menú no se haya copiado, que una tarjeta no se haya escrito a mano, que el cambio sea el mínimo. Esa lectura se puede preparar con el quinto prompt del capítulo: pedirle a <b>otro</b> asistente (o a una sesión nueva del mismo) una segunda lectura del cambio contra las reglas, sin modificar nada.</p></div><div class="prompt"><div class="prompt-title"><span class="tag">Prompt para la IA</span><h3>Prompt para revisar un cambio que hizo el asistente</h3></div><div class="code-copia"><pre><code>## Contexto
+
+Este sitio es el portafolio de Rocío Andrade (Jekyll 4.4). Lee `AGENTS.md`. Un asistente hizo un cambio y está sin confirmar en el repositorio. Quiero una segunda lectura antes de aceptarlo.
+
+## Qué crear o cambiar
+
+Revisa el cambio (`git diff` y archivos nuevos) contra las reglas de `AGENTS.md`. No lo arregles: dime qué aceptarías, qué pedirías corregir y qué falta.
+
+## Dónde va
+
+El resultado va en tu respuesta, como lista por archivo, con una de tres etiquetas por punto: «acepto», «corregir» o «falta».
+
+## Restricciones
+
+- No modifiques archivos.
+- Revisa cada regla de `AGENTS.md`: `relative_url`, menú en `_data/menu.yml`, sin estilos en línea, layouts que heredan de `base`, datos en `_data/`.
+- Señala cambios que no se pidieron (archivos tocados de más).
+
+## Cómo se verifica
+
+- Corre `bundle exec jekyll build` y `bundle exec htmlproofer ./_site --disable-external=true` sobre el cambio y pega el resultado.
+- Cada punto «corregir» cita el archivo y la línea.</code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div></div><div class="prose"><p>Es una ayuda, no un árbitro: un asistente que revisa a otro hereda sus mismos puntos ciegos. Úsalo como una primera lectura que te ahorra tiempo, y quédate con la decisión. Fíjate en que el prompt exige que cada «corregir» cite archivo y línea, y que pega la salida de los comandos: sin eso, la revisión sería una opinión.</p></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Lee el diff de un sitio real, commit por commit</h3></div><p>Vas a leer cómo se ven los cambios de un sitio Jekyll de verdad. Usarás el repositorio público de <code>aaramirez.github.io</code>, el sitio donde está este curso, que se construye con la construcción clásica de GitHub Pages. No necesitas cuenta.</p><ol class="steps"><li><span>Abre <a href="https://github.com/aaramirez/aaramirez.github.io/commits/master" target="_blank" rel="noopener">la lista de commits del repositorio</a>.</span></li><li><span>Elige uno cuyo mensaje empiece por «Catálogo:» y ábrelo.</span></li><li><span>Mira cuántos archivos cambió (GitHub lo dice arriba del diff) y cuántas líneas se agregaron y quitaron.</span></li><li><span>Cambia la vista entre «Unified» y «Split» con el botón de ajustes del diff, y lee cada línea con <code>-</code> y con <code>+</code>.</span></li><li><span>Abre otro commit de la lista y haz lo mismo. Pregúntate: ¿qué reglas de <code>AGENTS.md</code> cumple este cambio? ¿Cuál tocaría una plantilla?</span></li></ol><p><b>Qué observar:</b> los tres commits «Catálogo:» más recientes cuando lo miré para este capítulo (12 de diciembre de 2026) cambiaban un solo archivo, <code>_data/catalogo.yml</code>, con 3 a 9 líneas agregadas y de 1 a 4 quitadas. Un cambio así se revisa en un minuto: ninguno toca una plantilla, y el índice de cursos se actualiza solo. Es la misma clase de diff que debe dar «agregar un proyecto» en el portafolio de Rocío. Los commits de hoy serán otros; si el que abriste toca más de un archivo, lee primero la lista de archivos y pregúntate por qué.</p></div></section>
+<section><h2>Una biblioteca de prompts del sitio, versionada en el repositorio</h2><div class="prose"><p>Los diez prompts de los capítulos 14 y 15 viven juntos en la carpeta <code>prompts/</code> del proyecto, con un <code>README.md</code> que los lista y dice cómo usarlos. No es un detalle de orden: es la idea del capítulo 13 aplicada a los pedidos.</p></div><figure class="fig fig-esquema" id="15-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 420" style="min-width:765px" role="img" aria-label="La biblioteca de prompts del sitio. A la izquierda, la carpeta prompts/ del repositorio con un README.md y diez archivos: cinco para crear, del capítulo 14, y cinco para cambiar y revisar, de este capítulo. A la derecha, el ciclo de mejora: un asistente olvida algo, alguien mejora el prompt en un commit, y la próxima persona que lo use ya tiene la versión mejor. Abajo, una nota: la carpeta prompts/ está en exclude de _config.yml, así que no se publica en el sitio.">
+<defs><marker id="f15d4-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f15d4-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f15d4-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f15d4-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<rect x="20" y="14" width="400" height="390" rx="10" class="caja"/>
+<text x="36" y="38" class="t t-b t-mono">prompts/</text>
+<text x="50" y="62" class="t t-s t-mono">README.md</text>
+<text x="180" y="62" class="t t-xs t-m">el índice y cómo usarlos</text>
+<rect x="36" y="74" width="368" height="140" rx="6" class="c-apl"/>
+<text x="48" y="94" class="t t-s t-b k-apl">Para crear (cap. 14)</text>
+<text x="48" y="114" class="t t-xs t-mono">esqueleto-sitio.md</text>
+<text x="48" y="132" class="t t-xs t-mono">pagina-nueva.md</text>
+<text x="48" y="150" class="t t-xs t-mono">seccion-desde-datos.md</text>
+<text x="48" y="168" class="t t-xs t-mono">include-con-parametros.md</text>
+<text x="48" y="186" class="t t-xs t-mono">coleccion-nueva.md</text>
+<rect x="36" y="226" width="368" height="140" rx="6" class="c-red"/>
+<text x="48" y="246" class="t t-s t-b k-red">Para cambiar y revisar (cap. 15)</text>
+<text x="48" y="266" class="t t-xs t-mono">quitar-duplicados.md</text>
+<text x="48" y="284" class="t t-xs t-mono">pasar-a-datos.md</text>
+<text x="48" y="302" class="t t-xs t-mono">cambiar-diseno.md</text>
+<text x="48" y="320" class="t t-xs t-mono">auditar.md</text>
+<text x="48" y="338" class="t t-xs t-mono">revisar-cambio.md</text>
+<text x="36" y="390" class="t t-xs t-m">Cada uno: Contexto · Qué · Dónde · Restricciones · Verificación</text>
+<rect x="480" y="30" width="400" height="60" rx="8" class="caja"/>
+<text x="496" y="56" class="t t-b">1 El asistente olvida algo</text>
+<text x="496" y="76" class="t t-s t-m">p. ej. un enlace sin relative_url</text>
+<path d="M680 90V114" class="ln" style="stroke:var(--accent)" marker-end="url(#f15d4-a)"/>
+<rect x="480" y="114" width="400" height="60" rx="8" class="caja"/>
+<text x="496" y="140" class="t t-b">2 Alguien mejora el prompt</text>
+<text x="496" y="160" class="t t-s t-m">una restricción nueva, en un commit</text>
+<path d="M680 174V198" class="ln" style="stroke:var(--accent)" marker-end="url(#f15d4-a)"/>
+<rect x="480" y="198" width="400" height="60" rx="8" class="caja"/>
+<text x="496" y="224" class="t t-b">3 Se revisa como código</text>
+<text x="496" y="244" class="t t-s t-m">pull request y diff</text>
+<path d="M680 258V282" class="ln" style="stroke:var(--accent)" marker-end="url(#f15d4-a)"/>
+<rect x="480" y="282" width="400" height="60" rx="8" class="caja" style="fill:var(--good-soft);stroke:var(--good)"/>
+<text x="496" y="308" class="t t-b">4 Todos usan la versión nueva</text>
+<text x="496" y="328" class="t t-s t-m">git pull</text>
+<text x="680" y="392" class="t t-xs t-m" text-anchor="middle">No se publican: prompts/ está en exclude de _config.yml.</text>
+</svg></div><figcaption><b>La biblioteca de prompts del sitio.</b> A la izquierda, la carpeta <code>prompts/</code> con un <code>README.md</code> y diez archivos: cinco para crear (capítulo 14) y cinco para cambiar y revisar (este capítulo), todos con las mismas secciones. A la derecha, el ciclo de mejora: un asistente olvida algo, alguien mejora el prompt en un commit, se revisa como código y todos usan la versión nueva. Abajo, una nota: <code>prompts/</code> está en <code>exclude</code> de <code>_config.yml</code>, así que no se publica en el sitio.</figcaption></figure><div class="prose"><p>Tres razones para tenerla. <b>Repetir un pedido es barato</b>: la próxima vez que Rocío quiera una colección, abre el archivo, cambia el nombre y lo pega. <b>Se mejora con evidencia</b>: cuando un asistente olvida algo (una ruta sin <code>relative_url</code>, un archivo de más), el arreglo no es corregir esa vez sino agregar la restricción o la comprobación al prompt, y la siguiente persona ya no cae. Y <b>se revisa como código</b>: un cambio a un prompt pasa por una <i>pull request</i>, con diff, igual que un cambio al sitio. El <code>README.md</code> de la carpeta es el índice y la forma de usarlos: elige el prompt, cambia lo específico, pégalo con el repositorio abierto, revisa el <code>git diff</code>, construye y pasa <code>htmlproofer</code>.</p><p>La biblioteca es del sitio, no de un asistente: los archivos son Markdown, se leen igual en cualquiera. Y no se publican, porque <code>prompts/</code> está en <code>exclude</code>. Si un prompt falla de manera nueva, la mejor señal de que tu <code>AGENTS.md</code> necesita una regla es que la restricción que agregarías a ese prompt vale para todos.</p></div><div class="ml"><b>En la práctica</b><p>En un equipo, los prompts y las instrucciones se tratan como una parte más del sitio: tienen dueño, pasan por revisión y tienen historia en Git. Cuando un cambio sale mal, la pregunta útil no es «¿qué asistente fue?» sino «¿qué regla o qué comprobación faltaba?», y la respuesta se agrega al <code>AGENTS.md</code>, al prompt o a la acción de revisión. Con el tiempo, cada error que se cometió una vez queda cubierto.</p></div></section>
+<section><h2>Lo que te llevas</h2><div class="prose"><p><b>El asistente propone; el diff, la construcción y las revisiones deciden.</b> Los prompts de cambiar piden lo mismo que los de crear (contexto, qué, dónde, restricciones, verificación) más una condición: que el sitio se vea igual y que se pueda comprobar. Cinco pedidos cubren lo habitual: quitar duplicados, pasar contenido a datos, cambiar el diseño, auditar sin tocar y revisar un cambio. Para revisar, mira primero la lista de archivos del diff, construye (mejor con <code>--strict_front_matter</code>), deja que las revisiones automáticas corran y lee lo que ningún comando ve. Y guarda los prompts en el repositorio, versionados, para que cada error se corrija una sola vez.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Por qué un prompt para cambiar lo existente pide una comprobación de «el sitio se ve igual»?</summary><p>Porque en una refactorización el resultado correcto es que no se note: se compara <code>_site</code> antes y después y solo deben cambiar espacios en blanco. Sin esa comprobación, no hay forma de saber que el asistente no cambió algo.</p></details><details><summary>¿Para qué sirve que el prompt de duplicados pida «primero lista lo que encontraste y después haz los cambios»?</summary><p>Para que corrijas al asistente antes de que toque archivos: ves qué consideró duplicado y qué pieza propone para reemplazarlo.</p></details><details><summary>En el prompt de pasar contenido a datos aparece «<code>hasta</code> vacío significa “a hoy”». ¿Por qué esa línea?</summary><p>Porque es una decisión de diseño que el asistente no puede adivinar: cómo se escribe «sigue en este trabajo» en el dato. Sin ella, cada asistente inventaría un valor distinto.</p></details><details><summary>El <code>jekyll build</code> terminó sin errores, pero una página salió sin cabecera ni pie. ¿Qué pudo pasar y cómo se evita?</summary><p>El front matter tenía un error de YAML (por ejemplo, dos puntos en un texto sin comillas): Jekyll avisó pero terminó con código 0. Se evita construyendo con <code>--strict_front_matter</code> y leyendo la salida completa.</p></details><details><summary>Un diff de «cambiar el color de acento» muestra cambios en <code>_layouts/base.html</code> y en <code>Gemfile.lock</code>. ¿Qué haces?</summary><p>Pides corrección: el prompt limitaba el cambio a <code>_sass/_variables.scss</code>. Un archivo fuera de la carpeta pedida es una pregunta, y <code>Gemfile.lock</code> está en «qué no tocar».</p></details><details><summary>¿Por qué <code>htmlproofer</code> en verde no basta para aceptar un cambio?</summary><p>Porque revisa enlaces y recursos, no estilos en línea, menús copiados, contrastes ni textos que cambiaron. Esas reglas las ve un <code>grep</code> o quien lee el diff.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué fórmula usan las pautas WCAG para calcular el contraste entre dos colores y de dónde sale el 4,5:1?<small>Pista: busca «WCAG contrast ratio formula relative luminance».</small></li><li>¿Qué es un <i>pull request</i> y por qué una revisión humana en uno es distinta de la que hace una acción automática?<small>Pista: busca «GitHub pull request review».</small></li><li>¿Qué es la integración continua y cómo se relaciona con <code>htmlproofer</code> y Lighthouse CI?<small>Pista: busca «continuous integration static site checks».</small></li><li>¿Qué es <code>git diff --word-diff</code> y cuándo ayuda a revisar un texto en lugar de código?<small>Pista: busca «git diff word-diff».</small></li><li>¿Qué hace <code>git add -p</code> y cómo ayuda a aceptar solo parte de un cambio del asistente?<small>Pista: busca «git add patch interactive».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://git-scm.com/docs/git-diff" target="_blank" rel="noopener">Git: git diff <small>todas las formas de ver un cambio, en inglés</small></a><a class="vid" href="https://github.com/gjtorikian/html-proofer" target="_blank" rel="noopener">html-proofer <small>el revisor de enlaces y HTML del capítulo 11, en inglés</small></a><a class="vid" href="https://github.com/GoogleChrome/lighthouse-ci" target="_blank" rel="noopener">Lighthouse CI <small>medir el sitio en cada pull request, en inglés</small></a><a class="vid" href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html" target="_blank" rel="noopener">WCAG: contraste mínimo <small>de dónde sale el 4,5:1, en inglés</small></a><a class="vid" href="https://aaramirez.github.io/devops/03-integracion-continua.html" target="_blank" rel="noopener">DevOps, capítulo 3: integración continua <small>las revisiones automáticas por debajo</small></a><a class="vid" href="https://aaramirez.github.io/desarrollo-de-aplicaciones/11-programar-con-ia.html" target="_blank" rel="noopener">Ingeniería de software, capítulo 11: programar con asistentes y agentes de IA <small>cómo revisar el código generado</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="15-lab-1"]');
+  if(!raiz)return;
+  const $=s=>raiz.querySelector(s);
+  function lum(h){h=h.replace('#','');const c=[0,2,4].map(i=>parseInt(h.substr(i,2),16)/255).map(v=>v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4));return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2];}
+  function contraste(a,b){const x=lum(a),y=lum(b);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05);}
+  const cBoton=contraste('#7fc29b','#ffffff'),cAcento=contraste('#2f6b4f','#ffffff'),cOsc=contraste('#6fbf8f','#1d1a18');
+  const f=n=>n.toFixed(2).replace('.',',');
+  const H=[
+    {arch:'_sass/_variables.scss',del:['$acento: #b4472f;'],add:['$acento: #2f6b4f;'],ok:true,
+      bien:'Es lo pedido, en el archivo pedido. El texto blanco sobre este verde da un contraste de '+f(cAcento)+':1, por encima de 4,5:1.',
+      mal:'Este cambio es justo lo que se pidió, en el lugar pedido: aceptarlo era lo correcto. El texto blanco sobre el verde da '+f(cAcento)+':1.'},
+    {arch:'_sass/_variables.scss',del:['--color-acento: #f08a6c;'],add:['--color-acento: #6fbf8f;'],ok:true,
+      bien:'Cambia el acento del modo oscuro y conserva el modo oscuro, como pedía el prompt. El texto oscuro sobre este verde da '+f(cOsc)+':1.',
+      mal:'Era correcto: el prompt pedía conservar el modo oscuro, y este verde da '+f(cOsc)+':1 con el texto oscuro del botón.'},
+    {arch:'_sass/_variables.scss',del:['--fuente-titulos: Georgia, "Times New Roman", serif;'],add:['--fuente-titulos: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;'],ok:true,
+      bien:'Tipografía de titulares sin serifas del sistema, y en el archivo de variables.',
+      mal:'Era lo pedido: tipografía sin serifas del sistema, en <code>_variables.scss</code>.'},
+    {arch:'_sass/_cabecera.scss',del:['.boton { background: var(--color-acento); color: var(--color-acento-texto); }'],add:['.boton { background: #7fc29b; color: #ffffff; }'],ok:false,
+      bien:'Hay dos problemas: escribe colores a pelo fuera de <code>_variables.scss</code> (el prompt lo prohíbe) y el contraste del texto blanco sobre #7fc29b es de solo '+f(cBoton)+':1, muy por debajo de 4,5:1. Ni <code>build</code> ni <code>htmlproofer</code> lo ven.',
+      mal:'Había que corregirlo: color escrito a pelo y un contraste de '+f(cBoton)+':1, por debajo de 4,5:1. Ningún comando de la revisión lo marcó.'},
+    {arch:'_layouts/base.html',del:['<body>'],add:['<body style="font-family: system-ui">'],ok:false,
+      bien:'Un estilo en línea y en un layout, que el prompt prohibía tocar. La tipografía ya se cambió en las variables.',
+      mal:'Había que corregirlo: estilo en línea (regla 3 de <code>AGENTS.md</code>) y un archivo de <code>_layouts/</code> que el prompt no permitía tocar.'},
+    {arch:'index.md',del:['<a class="boton" href="…">Escríbeme para un encargo</a>'],add:['<a class="boton" href="…">Contáctame</a>'],ok:false,
+      bien:'Cambia el texto de un botón: es contenido, y el prompt decía «sin tocar el contenido». El asistente lo hizo «para que cuadre con el nuevo estilo».',
+      mal:'Había que corregirlo: un texto cambiado que nadie pidió. El diff lo muestra; ningún comando lo marca.'},
+    {arch:'_sass/_tarjetas.scss',del:['.insignia { background: #2f6b4f; }'],add:['.insignia { background: var(--color-acento); }'],ok:true,
+      bien:'Reemplaza un color repetido por la variable, como pedía el prompt («si un color está repetido en otro parcial, reemplázalo»).',
+      mal:'Era correcto: el prompt pedía reemplazar los colores repetidos por la variable.'},
+    {arch:'Gemfile.lock',del:['    sass-embedded (1.69.5)'],add:['    sass-embedded (1.70.0)'],ok:false,
+      bien:'Un cambio de versiones que nadie pidió, y <code>AGENTS.md</code> dice que <code>Gemfile.lock</code> solo cambia al actualizar gemas a propósito.',
+      mal:'Había que corregirlo: <code>Gemfile.lock</code> está en «Qué no tocar» de <code>AGENTS.md</code>, y este cambio no se pidió.'}
+  ];
+  const resp=H.map(()=>null);
+  const cont=$('#j15a-lista');
+  H.forEach((h,i)=>{
+    const d=document.createElement('div');d.className='j15a-h';
+    d.innerHTML='<header><span>'+h.arch+'</span></header><pre>'+h.del.map(l=>'<span class="j15a-d">- '+l.replace(/</g,'&lt;')+'</span>').join('')+h.add.map(l=>'<span class="j15a-a">+ '+l.replace(/</g,'&lt;')+'</span>').join('')+'</pre>'+
+      '<div class="j15a-ctl btns" role="group" aria-label="Decisión para el cambio '+(i+1)+'"><button type="button" data-d="si" aria-pressed="false">Acepto</button><button type="button" data-d="no" aria-pressed="false">Pido corrección</button></div><div class="j15a-fb" hidden></div>';
+    d.dataset.i=i;cont.appendChild(d);
+  });
+  function pintar(){
+    let hechos=0,aciertos=0,coladas=0,rehacer=0;
+    H.forEach((h,i)=>{
+      const d=cont.children[i],r=resp[i],fb=d.querySelector('.j15a-fb');
+      d.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(r===b.dataset.d)));
+      d.classList.remove('j15a-bien','j15a-mal');
+      if(r===null){fb.hidden=true;return;}
+      hechos++;
+      const acepta=r==='si',acierto=(acepta&&h.ok)||(!acepta&&!h.ok);
+      if(acierto)aciertos++;else if(acepta)coladas++;else rehacer++;
+      d.classList.add(acierto?'j15a-bien':'j15a-mal');
+      fb.hidden=false;
+      fb.innerHTML='<b>'+(acierto?'Bien. ':(acepta?'Se te coló. ':'Rechazado de más. '))+'</b>'+(acierto?h.bien:h.mal);
+    });
+    const malos=H.filter(h=>!h.ok).length;
+    let m='<b>'+hechos+' de '+H.length+'</b> decididos. ';
+    if(hechos===0)m+='Fíjate en la franja de arriba: construir y revisar dan verde. Aun así, el diff trae cambios que no deberían entrar.';
+    else m+=aciertos+' acertados, '+coladas+' cambios malos aceptados y '+rehacer+' buenos devueltos sin necesidad. ';
+    if(hechos===H.length){
+      m+=coladas===0&&rehacer===0?'Revisión perfecta: de los '+malos+' cambios malos, ninguno entró. ':'De los '+malos+' cambios malos, entraron '+coladas+'. ';
+      m+='Lo que reveló el problema no fue ningún comando (todos dieron verde) sino leer el diff contra las reglas de <code>AGENTS.md</code> y contra el prompt. Cada «Pido corrección» se escribe citando el archivo y la línea.';
+    }
+    $('#j15a-out').innerHTML=m;
+  }
+  cont.addEventListener('click',ev=>{
+    const b=ev.target.closest('button');if(!b)return;
+    const i=+b.closest('.j15a-h').dataset.i;resp[i]=b.dataset.d;pintar();
+  });
+  pintar();
+})();
+</script>
+</body>
+</html>

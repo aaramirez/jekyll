@@ -1,0 +1,680 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La estructura · Sitios con Jekyll y GitHub Pages · Sitios con Jekyll y GitHub Pages</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Cómo se hace un sitio estático con Jekyll, cómo se publica gratis en GitHub Pages y qué pedirle a un asistente de IA para que genere páginas con una estructura que se pueda mantener.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="estructura-de-un-sitio">
+<header class="topbar"><a class="brand" href="index.html">Sitios con <b>Jekyll</b></a><span class="eyebrow">Curso visual e interactivo · Desarrollo de software</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 03 DE 16</span><h1>La estructura de un sitio Jekyll</h1><p class="lede">El portafolio de Rocío ya es un sitio Jekyll, pero todavía se parece mucho a sus tres archivos HTML. Este capítulo abre la carpeta y explica qué hace cada pieza: el archivo de configuración, las carpetas con guion bajo, la ficha YAML que lleva cada página, lo que Jekyll procesa y lo que copia tal cual, la carpeta de resultado y el orden en que Jekyll lee, transforma y escribe. Al final recorres un archivo por sus etapas y desarmas por dentro un sitio real: el mismo donde lees este curso.</p><p class="descargas"><a href="03-estructura-de-un-sitio.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><div class="prose"><p>El sitio de Rocío que usas en este capítulo está en <code>cap03_estructura/</code>. Es su página de «Páginas web» pasada a Jekyll con el mínimo de cambios: sus tres páginas (<code>index.md</code>, <code>proyectos.html</code> y <code>contacto.md</code>), la hoja de estilos y las imágenes en <code>assets/</code>, una sola plantilla <code>_layouts/base.html</code> que contiene el HTML común, y un <code>_config.yml</code> corto. El menú sigue escrito a mano en la plantilla y los textos de cada página, en su archivo: lo que cambia es <b>quién arma</b> las páginas.</p><p>Para construirla: <code>bundle install</code> y <code>bundle exec jekyll serve</code>, como en el capítulo anterior.</p></div></section>
+<section><h2><code>_config.yml</code>: la configuración y las variables del sitio</h2><div class="prose"><p><code>_config.yml</code> es el archivo donde le dices a Jekyll cosas que valen para <b>todo</b> el sitio. El de Rocío, tal como está en la carpeta:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln"># Configuración del sitio de Rocío Andrade. Reinicia `jekyll serve` después de cambiarla.</span>
+<span class="ln">title: Rocío Andrade</span>
+<span class="ln">description: Ilustradora y diseñadora gráfica en Medellín. Libros infantiles, carteles e identidades de marca.</span>
+<span class="ln">lang: es</span>
+<span class="ln"></span>
+<span class="ln">exclude:</span>
+<span class="ln">  - README.md</span>
+<span class="ln">  - Gemfile</span>
+<span class="ln">  - Gemfile.lock</span>
+<span class="ln">  - vendor</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Está escrito en <b>YAML</b> (<i>YAML Ain't Markup Language</i>), un formato de texto para datos que Jekyll usa en casi todas partes. Se lee fácil con cuatro reglas:</p><ul><li>Una línea <code>clave: valor</code> es un dato. Los dos puntos van pegados a la clave y seguidos de un espacio.</li><li>Una lista se escribe con un guion por elemento, uno por línea, con sangría (espacios al inicio) bajo su clave: es el caso de <code>exclude</code>.</li><li>La sangría <b>son espacios</b>, nunca tabuladores, y significa pertenencia.</li><li>Todo lo que sigue a <code>#</code> es un comentario.</li></ul><p>Un valor con dos puntos o con comillas adentro conviene ponerlo entre comillas (<code>title: "Roto: sin cerrar"</code>); sin ellas, Jekyll se queja: si el error está en <code>_config.yml</code>, no construye nada; si está en el front matter de una página, avisa con un <code>YAML Exception</code> y sigue con las demás (el capítulo 2 muestra los dos mensajes).</p><p>Lo importante es lo que Jekyll hace con el archivo: convierte cada clave en una <b>variable del sitio</b> (<i>site variable</i>) que puedes usar en cualquier plantilla con la forma <code>{{ site.clave }}</code>. En <code>base.html</code> de Rocío hay dos: <code>{{ site.title }}</code> escribe «Rocío Andrade» en el enlace de la marca, y <code>{{ site.description }}</code> llena la <code>meta description</code>. Cambias el título en un solo lugar y cambia en todas las páginas. (La sintaxis de las dobles llaves es <b>Liquid</b>, que ves a fondo en el capítulo 4.)</p><p>Además de lo que tú escribes, Jekyll agrega variables propias: <code>site.time</code> (la hora de la construcción), <code>site.pages</code> (la lista de páginas), <code>site.posts</code> (los artículos) y otras. Y puedes inventar las que quieras: <code>lang: es</code> está ahí para que, a partir del capítulo 4, la plantilla escriba <code>&lt;html lang="{{ site.lang }}"&gt;</code> sin repetir «es».</p><p>Algunas claves que verás en el curso, con el capítulo donde aparecen: <code>url</code> y <code>baseurl</code> (capítulo 9), <code>plugins</code> (el 10), <code>collections</code> (<i>colecciones</i>, grupos de archivos del mismo tipo) y <code>defaults</code> (<i>valores por omisión</i>: claves de front matter que se aplican a todas las páginas de un tipo), ambas en el 7; <code>permalink</code> (la dirección final de una página, el 6) y <code>exclude</code> (esta sección y la cuarta). La regla que no se olvida: <b><code>_config.yml</code> solo se lee al arrancar</b>. Si lo cambias con <code>jekyll serve</code> encendido, detén el servidor y arráncalo de nuevo.</p></div><div class="analogia"><b>Imagínalo así</b><p><code>_config.yml</code> es la hoja de datos de la casa que pegas junto al tablero de llaves: el nombre de la familia, la dirección, el idioma, qué habitaciones no se alquilan. Todo el que entra a la casa (cada página) consulta la misma hoja, y cuando algo cambia, se corrige en un solo papel.</p></div><figure class="fig fig-esquema" id="03-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 330" style="min-width:780px" role="img" aria-label="De una clave del _config.yml a una página. Tres columnas. A la izquierda, el _config.yml de Rocío con title: Rocío Andrade, description: Ilustradora y diseñadora gráfica en Medellín, lang: es y una lista exclude con README.md. En el centro, el _layouts/base.html con dos huecos: site.title dentro del enlace de la marca y site.description dentro de la meta description. A la derecha, el HTML resultante en _site/index.html: el enlace de la marca con el texto Rocío Andrade y la meta description con el texto de la descripción. Flechas unen cada clave con su hueco y con su resultado. Notas: lang se usa desde el capítulo 4; exclude le dice a Jekyll qué no procesar.">
+<defs>
+<marker id="f03d1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<text x="10" y="20" class="t t-xs t-m">_CONFIG.YML</text>
+<text x="290" y="20" class="t t-xs t-m">_LAYOUTS/BASE.HTML</text>
+<text x="640" y="20" class="t t-xs t-m">_SITE/INDEX.HTML</text>
+<rect x="10" y="30" width="250" height="250" rx="8" class="caja"/>
+<g class="t t-s t-mono">
+<text x="24" y="62">title: Rocío Andrade</text>
+<text x="24" y="104">description: Ilustradora y</text>
+<text x="24" y="120">  diseñadora gráfica…</text>
+<text x="24" y="156">lang: es</text>
+<text x="24" y="190">exclude:</text>
+<text x="24" y="206">  - README.md</text>
+<text x="24" y="222">  - Gemfile</text>
+</g>
+<rect x="290" y="30" width="320" height="250" rx="8" class="caja"/>
+<rect x="302" y="46" width="296" height="52" rx="5" class="c-apl"/>
+<text x="312" y="66" class="t t-s t-mono">&lt;a class="marca" href="…"&gt;</text>
+<text x="312" y="84" class="t t-s t-mono">  {{ site.title }}&lt;/a&gt;</text>
+<rect x="302" y="116" width="296" height="52" rx="5" class="c-red"/>
+<text x="312" y="136" class="t t-s t-mono">&lt;meta name="description"</text>
+<text x="312" y="154" class="t t-s t-mono">  content="{{ site.description }}"&gt;</text>
+<rect x="302" y="186" width="296" height="40" rx="5" class="caja"/>
+<text x="312" y="210" class="t t-s t-mono">&lt;html lang="es"&gt; (fijo, aún)</text>
+<text x="312" y="256" class="t t-s t-m">Un hueco por cada lugar donde se usa.</text>
+<rect x="640" y="30" width="250" height="250" rx="8" class="caja"/>
+<rect x="652" y="46" width="226" height="52" rx="5" class="c-apl"/>
+<text x="662" y="66" class="t t-s t-mono">&lt;a class="marca" href="/"&gt;</text>
+<text x="662" y="84" class="t t-s t-mono">  Rocío Andrade&lt;/a&gt;</text>
+<rect x="652" y="116" width="226" height="64" rx="5" class="c-red"/>
+<text x="662" y="136" class="t t-s t-mono">&lt;meta name="description"</text>
+<text x="662" y="152" class="t t-s t-mono">  content="Ilustradora y</text>
+<text x="662" y="168" class="t t-s t-mono">  diseñadora gráfica…"&gt;</text>
+<path d="M264 58C276 58 276 72 298 72" class="ln" marker-end="url(#f03d1-a)"/>
+<path d="M264 100C278 100 278 142 298 142" class="ln" marker-end="url(#f03d1-a)"/>
+<path d="M614 72H648" class="ln" marker-end="url(#f03d1-a)"/>
+<path d="M614 142H648" class="ln" marker-end="url(#f03d1-a)"/>
+<text x="24" y="248" class="t t-s t-m">lang se usa desde el capítulo 4;</text>
+<text x="24" y="262" class="t t-s t-m">exclude: qué no procesar.</text>
+<text x="450" y="312" class="t t-s t-m" text-anchor="middle">Cambias la clave en un lugar y cambia en todas las páginas.</text>
+</svg></div><figcaption><b>De una clave del <code>_config.yml</code> a una página.</b> Tres columnas de izquierda a derecha. A la izquierda, el <code>_config.yml</code> de Rocío con sus claves <code>title</code>, <code>description</code>, <code>lang</code> y la lista <code>exclude</code>. En el centro, el <code>_layouts/base.html</code> con los dos puntos donde se usan: <code>{{ site.title }}</code> en el enlace de la marca, y <code>{{ site.description }}</code> en la <code>meta description</code>. A la derecha, el HTML de <code>_site/index.html</code>: <code>&lt;a class="marca" href="/"&gt;Rocío Andrade&lt;/a&gt;</code> y <code>&lt;meta name="description" content="Ilustradora y diseñadora gráfica en Medellín…"&gt;</code>. Flechas unen cada clave con su hueco y su resultado; <code>lang</code> y <code>exclude</code> tienen una nota: «<code>lang</code> se usa desde el capítulo 4» y «<code>exclude</code> le dice a Jekyll qué no procesar».</figcaption></figure></section>
+<section><h2><code>_layouts</code>, <code>_includes</code>, <code>_data</code>, <code>_posts</code> y <code>_sass</code></h2><div class="prose"><p>Jekyll reconoce un puñado de carpetas por su nombre. Empiezan con un guion bajo, y eso las marca como <b>especiales</b>: Jekyll las <b>lee</b>, pero no las copia al sitio. La tabla de abajo es el mapa de todo el curso; en este capítulo solo hay <code>_layouts</code>, y cada una de las demás se estrena en un capítulo:</p><div class="tbl"><table><thead><tr><th>Carpeta</th><th>Qué guarda</th><th>Se estrena en</th></tr></thead><tbody><tr><td><code>_layouts/</code></td><td>Las <b>plantillas de página</b> (<i>layouts</i>): el esqueleto HTML en el que se envuelve cada página</td><td>Aquí (<code>base.html</code>) y en el capítulo 5</td></tr><tr><td><code>_includes/</code></td><td>Las <b>piezas reutilizables</b> (<i>includes</i>): el menú, el pie, una tarjeta</td><td>Capítulo 5</td></tr><tr><td><code>_posts/</code></td><td>Los <b>artículos</b> (<i>posts</i>) del blog, con la fecha en el nombre del archivo</td><td>Capítulo 6</td></tr><tr><td><code>_drafts/</code></td><td>Borradores de artículos, sin fecha, que no se publican</td><td>Capítulo 6</td></tr><tr><td><code>_data/</code></td><td><b>Datos</b> en YAML, JSON o CSV (formatos de texto para listas y tablas) que las plantillas leen: el menú, los proyectos</td><td>Capítulo 7</td></tr><tr><td><code>_sass/</code></td><td>Los <b>parciales de Sass</b>, hojas de estilo en pedazos que se compilan a CSS</td><td>Capítulo 8</td></tr><tr><td><code>_site/</code></td><td>El <b>resultado</b> de la construcción</td><td>Sección 5 de este capítulo</td></tr></tbody></table></div><p>(Hay carpetas con otro papel que no empiezan con guion bajo: <code>assets/</code>, donde Rocío guarda CSS e imágenes, es una carpeta común y corriente que Jekyll copia, y de la que se habla en la sección 4.) Detalles de la documentación de Jekyll que vale la pena guardar:</p><ul><li><b><code>_layouts/</code> y <code>_includes/</code></b> son las dos carpetas de plantillas. El layout es el <b>molde grande</b> (el cuerpo completo de una página) y el include, la <b>pieza pequeña</b> que se pega dentro. Rocío solo tiene el primero, <code>base.html</code>, con todo el HTML.</li><li><b><code>_posts/</code></b> exige un nombre con forma <code>AÑO-MES-DÍA-título.md</code>: la fecha del artículo sale del nombre.</li><li><b><code>_data/</code></b> carga sola todos los archivos <code>.yml</code>, <code>.yaml</code>, <code>.json</code>, <code>.csv</code> y <code>.tsv</code>: un archivo <code>menu.yml</code> queda disponible como <code>site.data.menu</code>.</li><li><b><code>_sass/</code></b>, a diferencia de las otras, no se lee sola: un archivo de <code>assets/</code> la importa (capítulo 8).</li></ul><p>Fíjate en el <code>base.html</code> de Rocío, que es el único archivo de plantilla de esta carpeta. Completo, porque es corto:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">&lt;!doctype html&gt;</span>
+<span class="ln">&lt;html lang="es"&gt;</span>
+<span class="ln">&lt;head&gt;</span>
+<span class="ln">  &lt;meta charset="utf-8"&gt;</span>
+<span class="ln">  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;</span>
+<span class="ln">  &lt;title&gt;{{ page.title }}&lt;/title&gt;</span>
+<span class="ln">  &lt;meta name="description" content="{{ site.description }}"&gt;</span>
+<span class="ln">  &lt;link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml"&gt;</span>
+<span class="ln">  &lt;link rel="stylesheet" href="/assets/css/estilos.css"&gt;</span>
+<span class="ln">&lt;/head&gt;</span>
+<span class="ln">&lt;body&gt;</span>
+<span class="ln">  &lt;a class="saltar" href="#contenido"&gt;Saltar al contenido&lt;/a&gt;</span>
+<span class="ln"></span>
+<span class="ln">  &lt;header class="cabecera"&gt;</span>
+<span class="ln">    &lt;a class="marca" href="{{ '/' | relative_url }}"&gt;{{ site.title }}&lt;/a&gt;</span>
+<span class="ln">    &lt;nav aria-label="Principal"&gt;</span>
+<span class="ln">      &lt;ul class="menu"&gt;</span>
+<span class="ln">        &lt;li&gt;&lt;a href="/"&gt;Inicio&lt;/a&gt;&lt;/li&gt;</span>
+<span class="ln">        &lt;li&gt;&lt;a href="/proyectos.html"&gt;Proyectos&lt;/a&gt;&lt;/li&gt;</span>
+<span class="ln">        &lt;li&gt;&lt;a href="/contacto.html"&gt;Contacto&lt;/a&gt;&lt;/li&gt;</span>
+<span class="ln">      &lt;/ul&gt;</span>
+<span class="ln">    &lt;/nav&gt;</span>
+<span class="ln">  &lt;/header&gt;</span>
+<span class="ln"></span>
+<span class="ln">  &lt;main id="contenido"&gt;</span>
+<span class="ln">    {{ content }}</span>
+<span class="ln">  &lt;/main&gt;</span>
+<span class="ln"></span>
+<span class="ln">  &lt;footer class="pie"&gt;</span>
+<span class="ln">    &lt;p&gt;© 2026 Rocío Andrade. Sitio hecho con Jekyll.&lt;/p&gt;</span>
+<span class="ln">  &lt;/footer&gt;</span>
+<span class="ln">&lt;/body&gt;</span>
+<span class="ln">&lt;/html&gt;</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 33 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Es el HTML de «Páginas web» con tres objetos de Liquid: <code>{{ page.title }}</code> (el título de <b>cada</b> página), <code>{{ site.description }}</code> y <code>{{ site.title }}</code> (los de <code>_config.yml</code>); un filtro, <code>relative_url</code>, que escribe bien la ruta de la marca (capítulo 4); y uno más, el más importante, <code>{{ content }}</code>: el lugar donde Jekyll pega el contenido de la página que está construyendo. Rocío tiene tres páginas y un solo molde: lo que se repetía (el <code>head</code>, el menú, el pie) ya vive una sola vez. Cómo hacer que el menú y el año dejen de estar escritos a mano es el tema del capítulo 4.</p></div><figure class="fig fig-arquitectura" id="03-diagrama-2"><div class="lienzo"><svg viewBox="0 0 860 470" style="min-width:740px" role="img" aria-label="El mapa de carpetas de cap03_estructura. A la izquierda, el árbol: _config.yml y _layouts con base.html, que se leen y no se copian; _includes, _posts, _drafts, _data y _sass, dibujadas con trazo punteado porque aparecen en los capítulos 5, 6, 7 y 8; assets, que se copia tal cual; index.md, proyectos.html y contacto.md, que se procesan; y _site, el resultado, que nunca se edita. A la derecha, una etiqueta de color con lo que Jekyll hace con cada una.">
+<text x="24" y="50" class="t t-s t-mono">cap03_estructura/</text>
+<text x="46" y="80" class="t t-s t-mono">_config.yml</text>
+<rect x="330" y="64" width="510" height="24" rx="5" class="c-red"/>
+<text x="344" y="80" class="t t-s">se lee: las variables del sitio</text>
+<path d="M127 76H324" class="ln ln-d" style="stroke-width:1"/>
+<text x="46" y="110" class="t t-s t-mono">_layouts/</text>
+<text x="68" y="140" class="t t-s t-mono t-b">base.html</text>
+<rect x="330" y="124" width="510" height="24" rx="5" class="c-red" style="stroke-width:2.4"/>
+<text x="344" y="140" class="t t-s">se lee: el molde de todas las páginas</text>
+<path d="M135 136H324" class="ln ln-d" style="stroke-width:1"/>
+<text x="46" y="170" class="t t-s t-mono">_includes/</text>
+<rect x="330" y="154" width="510" height="24" rx="5" style="fill:none;stroke:var(--muted);stroke-dasharray:4 3"/>
+<text x="344" y="170" class="t t-s t-m">aparece en el capítulo 5</text>
+<path d="M120 166H324" class="ln ln-d" style="stroke-width:1"/>
+<text x="46" y="200" class="t t-s t-mono">_posts/</text>
+<rect x="330" y="184" width="510" height="24" rx="5" style="fill:none;stroke:var(--muted);stroke-dasharray:4 3"/>
+<text x="344" y="200" class="t t-s t-m">aparece en el capítulo 6</text>
+<path d="M100 196H324" class="ln ln-d" style="stroke-width:1"/>
+<text x="46" y="230" class="t t-s t-mono">_drafts/</text>
+<rect x="330" y="214" width="510" height="24" rx="5" style="fill:none;stroke:var(--muted);stroke-dasharray:4 3"/>
+<text x="344" y="230" class="t t-s t-m">aparece en el capítulo 6</text>
+<path d="M107 226H324" class="ln ln-d" style="stroke-width:1"/>
+<text x="46" y="260" class="t t-s t-mono">_data/</text>
+<rect x="330" y="244" width="510" height="24" rx="5" style="fill:none;stroke:var(--muted);stroke-dasharray:4 3"/>
+<text x="344" y="260" class="t t-s t-m">aparece en el capítulo 7</text>
+<path d="M94 256H324" class="ln ln-d" style="stroke-width:1"/>
+<text x="46" y="290" class="t t-s t-mono">_sass/</text>
+<rect x="330" y="274" width="510" height="24" rx="5" style="fill:none;stroke:var(--muted);stroke-dasharray:4 3"/>
+<text x="344" y="290" class="t t-s t-m">aparece en el capítulo 8</text>
+<path d="M94 286H324" class="ln ln-d" style="stroke-width:1"/>
+<text x="46" y="320" class="t t-s t-mono">assets/</text>
+<rect x="330" y="304" width="510" height="24" rx="5" class="c-fis"/>
+<text x="344" y="320" class="t t-s">se copia tal cual (CSS e imágenes)</text>
+<path d="M100 316H324" class="ln ln-d" style="stroke-width:1"/>
+<text x="46" y="350" class="t t-s t-mono">index.md</text>
+<rect x="330" y="334" width="510" height="24" rx="5" class="c-apl"/>
+<text x="344" y="350" class="t t-s">se procesa → index.html</text>
+<path d="M107 346H324" class="ln ln-d" style="stroke-width:1"/>
+<text x="46" y="380" class="t t-s t-mono">proyectos.html</text>
+<rect x="330" y="364" width="510" height="24" rx="5" class="c-apl"/>
+<text x="344" y="380" class="t t-s">se procesa → proyectos.html</text>
+<path d="M146 376H324" class="ln ln-d" style="stroke-width:1"/>
+<text x="46" y="410" class="t t-s t-mono">contacto.md</text>
+<rect x="330" y="394" width="510" height="24" rx="5" class="c-apl"/>
+<text x="344" y="410" class="t t-s">se procesa → contacto.html</text>
+<path d="M127 406H324" class="ln ln-d" style="stroke-width:1"/>
+<text x="46" y="440" class="t t-s t-mono">_site/</text>
+<rect x="330" y="424" width="510" height="24" rx="5" class="d-inet"/>
+<text x="344" y="440" class="t t-s">el resultado: sale de aquí, nunca se edita</text>
+<path d="M94 436H324" class="ln ln-d" style="stroke-width:1"/>
+<text x="24" y="468" class="t t-s t-m">Las carpetas con guion bajo son especiales: Jekyll las lee, no las copia.</text>
+</svg></div><figcaption><b>El mapa de carpetas.</b> El árbol de <code>cap03_estructura/</code> a la izquierda y, a la derecha, lo que cada parte hace. Las carpetas con guion bajo en un color («Jekyll las lee, no las copia»), con <code>_layouts/base.html</code> resaltado porque es la única que tiene contenido en este capítulo; <code>_includes/</code>, <code>_posts/</code>, <code>_drafts/</code>, <code>_data/</code> y <code>_sass/</code> dibujadas con trazo punteado y su capítulo («aparece en el capítulo 5», «en el 6», «en el 7», «en el 8»). <code>assets/</code> en otro color («se copia tal cual»), y <code>index.md</code>, <code>proyectos.html</code> y <code>contacto.md</code> en un tercero («se procesan»). Aparte, <code>_site/</code> en gris con la etiqueta «sale de aquí, nunca se edita».</figcaption></figure><div class="prose"><h3>Un sitio real por dentro: el que estás leyendo</h3><p>El sitio donde lees este curso, <code>aaramirez.github.io</code>, es un Jekyll de verdad, publicado con la construcción clásica de GitHub Pages desde 2015 (su primer <i>commit</i>, un punto guardado en el historial de Git, es del 17 de octubre de ese año). Tiene el mismo esquema que el de Rocío, más grande. Esto es lo que se ve al mirar su repositorio, que es público:</p><ul><li><b>No hay <code>Gemfile</code> ni carpeta <code>.github/workflows</code></b>: no los necesita. Con la construcción clásica, GitHub construye el sitio solo, con sus versiones de Jekyll.</li><li><b><code>_config.yml</code></b> fija el título, la descripción, el idioma (<code>es</code>), el convertidor de Markdown (kramdown, con <i>syntax highlighting</i>, resaltado de sintaxis: colorea el código) y una regla de direcciones para los artículos: <code>permalink: none</code>, que arma la ruta con las categorías y el nombre del artículo. Pide <code>include: _pages</code> (para que Jekyll lea esa carpeta con guion bajo) y excluye algunos directorios con demos viejas. También define los <code>defaults</code>: todo artículo y toda página usan el layout <code>inner</code>.</li><li><b><code>_layouts/</code></b> tiene cuatro: <code>base.html</code> (el esqueleto, con el menú, el pie y la analítica), y tres que <b>heredan</b> de él (<i>inherit</i>: se construyen sobre él, como una plantilla que se mete dentro de otra): <code>default</code>, <code>inner</code> (el de los artículos) y <code>cv</code> (el de la página del CV).</li><li><b><code>_includes/</code></b> tiene cuatro piezas: la etiqueta de analítica en dos partes (<code>gtm-head.html</code> y <code>gtm-body.html</code>), la tarjeta de cada curso (<code>tarjeta-curso.html</code>) y una pequeña que escribe fechas en español (<code>fecha.html</code>).</li><li><b><code>_data/</code></b> tiene ocho archivos: el menú (<code>nav.yml</code>), el catálogo de cursos (<code>catalogo.yml</code>), el CV (<code>cv.yml</code>) y algunos más. <b>El catálogo se genera con un script de otro repositorio, privado</b>: su primera línea dice «Generado por … No editar a mano». Es el caso del capítulo 7.</li><li><b><code>_posts/</code></b> tiene 100 archivos, en subcarpetas por tema: 99 son artículos en Markdown y uno es un PDF. Al construir una copia del repositorio en esta máquina, 71 se publicaron; 28 tienen <code>published: false</code>.</li></ul></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en una imprenta pequeña. La plancha del encabezado (el layout), las viñetas que se repiten (los includes) y la libreta de direcciones (los datos) están guardadas en un cuarto de trabajo, y no salen a la calle. Lo que sale a la calle son las páginas ya impresas, y las imágenes y los PDF que simplemente se fotocopian. Abrir el cuarto de trabajo de un sitio real es lo que hace el laboratorio.</p></div><div class="prose"><p>Los cursos que cuelgan de este sitio, en cambio, <b>no son Jekyll</b>: cada uno es un repositorio aparte con HTML ya generado por un programa en Python y un archivo <code>.nojekyll</code>, y GitHub Pages los sirve bajo <code>aaramirez.github.io/&lt;curso&gt;/</code> como sitios de proyecto (el capítulo 9 explica el archivo). Es un ejemplo de cuándo Jekyll no hace falta: como el HTML llega ya generado, no hay nada que procesar, y el <code>.nojekyll</code> le avisa a GitHub Pages que lo deje así.</p></div><div class="lab" id="03-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Explorador de un sitio real: abre cada carpeta de este mismo sitio y mira qué página genera</h3></div><p class="hint">Recorre la estructura de <code>aaramirez.github.io</code>: toca cada carpeta o archivo y mira qué es, qué hace Jekyll con él y qué produce en <code>_site</code>. Usa el filtro para ver solo lo que se publica, lo que no, o las plantillas y los datos. Los números salen de construir una copia del repositorio en esta máquina.</p><style>
+[id="03-lab-2"] .readout.texto{display:block;line-height:1.55}
+[id="03-lab-2"] .readout code,[id="03-lab-2"] .readout b{display:inline}
+[id="03-lab-2"] .c03b-filtro{display:flex;gap:6px;flex-wrap:wrap}
+[id="03-lab-2"] .c03b-filtro button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--ink);font-weight:700}
+[id="03-lab-2"] .c03b-cuerpo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;align-items:start}
+@media (max-width:640px){[id="03-lab-2"] .c03b-cuerpo{grid-template-columns:minmax(0,1fr)}}
+[id="03-lab-2"] .c03b-arbol{list-style:none;margin:0;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);display:grid;gap:3px;max-height:430px;overflow:auto}
+[id="03-lab-2"] .c03b-arbol li{margin:0}
+[id="03-lab-2"] .c03b-it{display:flex;gap:8px;align-items:center;width:100%;text-align:left;border:1.5px solid transparent;border-radius:7px;background:transparent;padding:5px 8px;font:500 .8rem var(--f-mono);color:var(--ink);cursor:pointer;min-height:34px}
+[id="03-lab-2"] .c03b-it:hover{background:var(--paper)}
+[id="03-lab-2"] .c03b-it[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+[id="03-lab-2"] .c03b-it .c03b-p{width:10px;height:10px;border-radius:50%;flex:none;border:2px solid var(--muted)}
+[id="03-lab-2"] .c03b-it .c03b-p.pub{background:var(--good);border-color:var(--good)}
+[id="03-lab-2"] .c03b-it .c03b-p.plan{background:var(--accent);border-color:var(--accent)}
+[id="03-lab-2"] .c03b-it .c03b-p.dat{background:var(--warm);border-color:var(--warm)}
+[id="03-lab-2"] .c03b-it .c03b-p.ign{background:transparent}
+[id="03-lab-2"] .c03b-it .c03b-n{margin-left:auto;font:600 .7rem var(--f-display);color:var(--muted);white-space:nowrap}
+[id="03-lab-2"] .c03b-hijo{padding-left:18px}
+[id="03-lab-2"] .c03b-ficha{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:12px 14px;display:grid;gap:8px;min-width:0}
+[id="03-lab-2"] .c03b-ficha h4{margin:0;font:700 1rem var(--f-mono);overflow-wrap:anywhere}
+[id="03-lab-2"] .c03b-ficha p{margin:0;font-size:.88rem;line-height:1.5}
+[id="03-lab-2"] .c03b-ficha dl{margin:0;display:grid;gap:6px}
+[id="03-lab-2"] .c03b-ficha dt{font:700 .68rem var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+[id="03-lab-2"] .c03b-ficha dd{margin:0;font-size:.86rem;line-height:1.5;overflow-wrap:anywhere}
+[id="03-lab-2"] .c03b-tag{display:inline-block;padding:2px 9px;border-radius:999px;font:700 .72rem var(--f-display);border:1.5px solid var(--line)}
+[id="03-lab-2"] .c03b-leyenda{display:flex;gap:12px;flex-wrap:wrap;font:500 .76rem var(--f-display);color:var(--muted)}
+[id="03-lab-2"] .c03b-leyenda span{display:inline-flex;gap:5px;align-items:center}
+[id="03-lab-2"] .c03b-leyenda i{width:10px;height:10px;border-radius:50%;border:2px solid var(--muted);display:inline-block}
+</style>
+<p class="hint">Esta es la estructura del repositorio de <code>aaramirez.github.io</code> (el sitio donde lees el curso). Toca un elemento para ver qué es y qué produce. Los números salen de construir una copia en esta máquina: 77 páginas HTML y 97 archivos en <code>_site</code>.</p>
+<div class="c03b-filtro" role="group" aria-label="Filtrar el árbol">
+  <button type="button" data-f="todo" aria-pressed="true">Todo</button>
+  <button type="button" data-f="pub" aria-pressed="false">Lo que se publica</button>
+  <button type="button" data-f="plan" aria-pressed="false">Plantillas</button>
+  <button type="button" data-f="dat" aria-pressed="false">Datos</button>
+  <button type="button" data-f="ign" aria-pressed="false">Lo que no se publica</button>
+</div>
+<div class="c03b-leyenda" aria-hidden="true">
+  <span><i style="background:var(--good);border-color:var(--good)"></i>se publica</span>
+  <span><i style="background:var(--accent);border-color:var(--accent)"></i>plantilla</span>
+  <span><i style="background:var(--warm);border-color:var(--warm)"></i>datos</span>
+  <span><i></i>no se publica</span>
+</div>
+<div class="c03b-cuerpo">
+  <ul class="c03b-arbol" id="c03b-arbol" aria-label="Árbol del repositorio"></ul>
+  <div class="c03b-ficha" id="c03b-ficha" aria-live="polite"></div>
+</div>
+<div class="readout texto" id="c03b-out"></div></div></section>
+<section><h2>El front matter: la ficha YAML de cada página</h2><div class="prose"><p>Cada página que Jekyll debe procesar empieza con una <b>ficha</b> entre dos líneas de tres guiones. Se llama <b>front matter</b> (<i>materia frontal</i>) y es YAML, igual que <code>_config.yml</code>. Así empieza <code>index.md</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">---</span>
+<span class="ln">layout: base</span>
+<span class="ln">title: Rocío Andrade · Ilustradora y diseñadora gráfica en Medellín</span>
+<span class="ln">---</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Después de la segunda línea de guiones viene el contenido de la página. Esa es toda la receta: una ficha arriba, el contenido abajo. Las dos claves de la ficha de Rocío hacen cosas distintas:</p><ul><li><code>layout: base</code> le dice a Jekyll que envuelva esta página en <code>_layouts/base.html</code>. Sin la clave, la página sale sin plantilla; y si el nombre no existe, Jekyll avisa con <code>Layout 'x' requested in … does not exist</code>.</li><li><code>title</code> es un dato de la página. Dentro de la plantilla se lee como <code>{{ page.title }}</code>: la <code>page</code> es la página que se está construyendo, y cada clave de su ficha es una de sus propiedades. Por eso <code>&lt;title&gt;</code> cambia de una página a otra: la de contacto dice «Contacto · Rocío Andrade», la de proyectos, «Proyectos · Rocío Andrade».</li></ul><p>Puedes inventar las claves que quieras (<code>autor</code>, <code>resumen</code>, <code>destacado: true</code>) y usarlas como <code>{{ page.autor }}</code>. Algunas claves tienen significado especial para Jekyll y las irás conociendo: <code>permalink</code> (la dirección final, capítulo 6), <code>date</code> y <code>categories</code> (los artículos), <code>published: false</code> (no publicar), <code>description</code> y otras de los complementos.</p><p>Dos reglas que ahorran confusiones. Primero: <b>sin front matter, Jekyll no procesa el archivo</b>; aunque tenga <code>{{ }}</code> adentro, lo copia tal cual (más abajo, en la cuarta sección, lo comprobarás). Segundo: la ficha puede ir <b>vacía</b>: dos líneas <code>---</code> seguidas bastan para pedirle a Jekyll que procese el archivo.</p><p>Los tres puntos donde falla la ficha, todos de YAML: olvidar los <code>---</code> de cierre, poner dos puntos dentro de un valor sin comillas y usar tabuladores. Cuando falla, el error nombra el archivo y la línea.</p></div><figure class="fig fig-esquema" id="03-diagrama-3"><div class="lienzo"><svg viewBox="0 0 860 340" style="min-width:740px" role="img" aria-label="Anatomía de una página de Jekyll. El archivo index.md de Rocío dividido en tres zonas. Zona uno: una línea con tres guiones, la cerca de apertura. Zona dos: la ficha YAML con layout: base y title: Rocío Andrade, Ilustradora y diseñadora gráfica en Medellín. Después, otra línea de tres guiones, la cerca de cierre. Zona tres: el contenido, que empieza con section class presentacion. A la derecha, flechas: layout elige la plantilla _layouts/base.html; title queda como page.title; el contenido se pega donde dice content en la plantilla.">
+<defs>
+<marker id="f03d3-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<text x="10" y="18" class="t t-xs t-m">INDEX.MD</text>
+<rect x="10" y="28" width="450" height="290" rx="8" class="caja"/>
+<rect x="22" y="40" width="426" height="28" rx="4" class="c-fis"/>
+<text x="34" y="59" class="t t-s t-mono">---</text>
+<rect x="22" y="74" width="426" height="84" rx="4" class="c-red"/>
+<text x="34" y="96" class="t t-s t-mono">layout: base</text>
+<text x="34" y="118" class="t t-s t-mono">title: Rocío Andrade · Ilustradora y</text>
+<text x="34" y="138" class="t t-s t-mono">  diseñadora gráfica en Medellín</text>
+<rect x="22" y="164" width="426" height="28" rx="4" class="c-fis"/>
+<text x="34" y="183" class="t t-s t-mono">---</text>
+<rect x="22" y="198" width="426" height="108" rx="4" class="c-apl"/>
+<text x="34" y="220" class="t t-s t-mono">&lt;section class="presentacion"&gt;</text>
+<text x="34" y="240" class="t t-s t-mono">  &lt;picture&gt; … &lt;/picture&gt;</text>
+<text x="34" y="260" class="t t-s t-mono">  &lt;h1&gt;Rocío Andrade&lt;/h1&gt;</text>
+<text x="34" y="280" class="t t-s t-mono">  …</text>
+<text x="34" y="298" class="t t-s t-mono">&lt;/section&gt;</text>
+<text x="476" y="52" class="t t-s t-b">1. Las dos cercas</text>
+<text x="476" y="68" class="t t-s t-m">Tres guiones solos en su línea:</text>
+<text x="476" y="82" class="t t-s t-m">marcan dónde empieza y acaba la ficha.</text>
+<path d="M452 54H468" class="ln" marker-end="url(#f03d3-a)"/>
+<text x="476" y="108" class="t t-s t-b k-red">2. La ficha (YAML)</text>
+<text x="476" y="124" class="t t-s">layout → elige _layouts/base.html</text>
+<text x="476" y="140" class="t t-s">title → queda como page.title</text>
+<text x="476" y="156" class="t t-s t-m">y puedes inventar más claves.</text>
+<path d="M452 112H468" class="ln" marker-end="url(#f03d3-a)"/>
+<text x="476" y="212" class="t t-s t-b k-apl">3. El contenido</text>
+<text x="476" y="228" class="t t-s">se pega en la plantilla, donde</text>
+<text x="476" y="244" class="t t-s">dice {{ content }}.</text>
+<path d="M452 214H468" class="ln" marker-end="url(#f03d3-a)"/>
+<text x="476" y="290" class="t t-s t-b" style="fill:var(--warm)">Sin la ficha, Jekyll no procesa</text>
+<text x="476" y="306" class="t t-s" style="fill:var(--warm)">el archivo: lo copia tal cual.</text>
+</svg></div><figcaption><b>Anatomía de una página de Jekyll.</b> El archivo <code>index.md</code> de Rocío dividido en tres zonas, de arriba abajo. Zona 1, dos líneas <code>---</code> como una cerca. Zona 2, entre ellas, la ficha YAML: <code>layout: base</code> y <code>title: Rocío Andrade · Ilustradora…</code>. Zona 3, debajo de la segunda cerca, el contenido: <code>&lt;section class="presentacion"&gt;…</code>. A la derecha, flechas: <code>layout</code> lleva a «elige la plantilla <code>_layouts/base.html</code>»; <code>title</code> lleva a «queda como <code>page.title</code>»; el contenido lleva a «se pega donde dice <code>{{ content }}</code>».</figcaption></figure></section>
+<section><h2>Lo que se procesa y lo que se copia tal cual</h2><div class="prose"><p>Jekyll decide archivo por archivo qué hacer, con una regla simple:</p><ol class="steps"><li><span><b>Con front matter</b>: se <b>procesa</b>. Se evalúa su Liquid (<code>{{ }}</code> y <code>{% %}</code>), si es Markdown (<code>.md</code>, <code>.markdown</code>) se convierte a HTML, y se envuelve en su layout.</span></li><li><span><b>Sin front matter</b>: se <b>copia tal cual</b>, sin tocar un byte. Así viajan el CSS, las imágenes, los PDF, los <code>.txt</code>.</span></li><li><span><b>Con guion bajo, punto, <code>#</code> o <code>~</code> al inicio del nombre</b>: se <b>ignora</b> (no se copia). Eso protege <code>_layouts</code>, <code>.git</code>, <code>.gitignore</code> y las carpetas especiales. Se puede forzar con <code>include:</code> en <code>_config.yml</code>: el sitio de este curso lo hace con una carpeta (<code>_pages</code>).</span></li><li><span><b>En la lista <code>exclude:</code></b> de <code>_config.yml</code>: se <b>ignora</b> también. Jekyll además excluye por su cuenta <code>Gemfile</code>, <code>Gemfile.lock</code>, <code>node_modules</code> y las carpetas de gemas de <code>vendor</code>; las que Rocío agrega (<code>README.md</code>) son para que su documentación no se publique.</span></li></ol><p>En el sitio de Rocío, el reparto es este:</p><div class="tbl"><table><thead><tr><th>En el código fuente</th><th>Qué hace Jekyll</th><th>Resultado en <code>_site/</code></th></tr></thead><tbody><tr><td><code>index.md</code>, <code>contacto.md</code></td><td>Procesa y convierte Markdown a HTML, en <code>base.html</code></td><td><code>index.html</code>, <code>contacto.html</code></td></tr><tr><td><code>proyectos.html</code></td><td>Procesa (no convierte: ya es HTML), en <code>base.html</code></td><td><code>proyectos.html</code></td></tr><tr><td><code>assets/css/estilos.css</code> y <code>assets/img/</code> (13 archivos)</td><td>Copia</td><td>los mismos archivos, en las mismas rutas</td></tr><tr><td><code>_config.yml</code>, <code>_layouts/base.html</code></td><td>Los lee (no los copia)</td><td>nada</td></tr><tr><td><code>README.md</code></td><td>Ignora (está en <code>exclude</code>)</td><td>nada</td></tr><tr><td><code>Gemfile</code>, <code>Gemfile.lock</code>, <code>.gitignore</code></td><td>Ignora (de fábrica)</td><td>nada</td></tr></tbody></table></div><p>Fíjate en que <code>index.md</code> pasa a ser <code>index.html</code>: la extensión del resultado la decide la conversión, no el nombre del archivo fuente.</p></div><figure class="fig fig-flujo" id="03-diagrama-4"><div class="lienzo"><svg viewBox="0 0 860 440" style="min-width:740px" role="img" aria-label="Qué pasa con cada archivo del sitio de Rocío. A la izquierda, los archivos de cap03_estructura con su destino. Se procesan: index.md, contacto.md y proyectos.html. Se leen: _config.yml y _layouts/base.html. Se copian: assets/css/estilos.css y las 13 imágenes de assets/img. Se ignoran: README.md, por la lista exclude; Gemfile y Gemfile.lock, de fábrica; y .gitignore, por el punto inicial. Las flechas de los procesados y leídos entran a Jekyll; de Jekyll sale a _site el resultado: index.html, contacto.html y proyectos.html. Los copiados pasan por un carril que evita a Jekyll y llegan sin cambios a _site, junto con los procesados. En total, 17 archivos: tres páginas, un CSS y trece imágenes.">
+<defs>
+<marker id="f03d4-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<text x="10" y="22" class="t t-xs t-m">EL CÓDIGO FUENTE</text>
+<rect x="10" y="34" width="330" height="32" rx="6" class="c-apl"/>
+<text x="22" y="54" class="t t-s t-mono">index.md</text>
+<text x="330" y="54" class="t t-s t-b" text-anchor="end">se procesa</text>
+<rect x="10" y="74" width="330" height="32" rx="6" class="c-apl"/>
+<text x="22" y="94" class="t t-s t-mono">contacto.md</text>
+<text x="330" y="94" class="t t-s t-b" text-anchor="end">se procesa</text>
+<rect x="10" y="114" width="330" height="32" rx="6" class="c-apl"/>
+<text x="22" y="134" class="t t-s t-mono">proyectos.html</text>
+<text x="330" y="134" class="t t-s t-b" text-anchor="end">se procesa</text>
+<rect x="10" y="154" width="330" height="32" rx="6" class="c-red"/>
+<text x="22" y="174" class="t t-s t-mono">_config.yml</text>
+<text x="330" y="174" class="t t-s t-b" text-anchor="end">se lee</text>
+<rect x="10" y="194" width="330" height="32" rx="6" class="c-red"/>
+<text x="22" y="214" class="t t-s t-mono">_layouts/base.html</text>
+<text x="330" y="214" class="t t-s t-b" text-anchor="end">se lee</text>
+<rect x="10" y="234" width="330" height="32" rx="6" class="c-fis"/>
+<text x="22" y="254" class="t t-s t-mono">assets/css/estilos.css</text>
+<text x="330" y="254" class="t t-s t-b" text-anchor="end">se copia</text>
+<rect x="10" y="274" width="330" height="32" rx="6" class="c-fis"/>
+<text x="22" y="294" class="t t-s t-mono">assets/img/ (13 archivos)</text>
+<text x="330" y="294" class="t t-s t-b" text-anchor="end">se copia</text>
+<rect x="10" y="314" width="330" height="32" rx="6" class="caja apagado"/>
+<text x="22" y="334" class="t t-s t-mono apagado">README.md</text>
+<text x="330" y="334" class="t t-s t-m" text-anchor="end">se ignora: exclude  ✕</text>
+<rect x="10" y="354" width="330" height="32" rx="6" class="caja apagado"/>
+<text x="22" y="374" class="t t-s t-mono apagado">Gemfile y Gemfile.lock</text>
+<text x="330" y="374" class="t t-s t-m" text-anchor="end">se ignora: de fábrica  ✕</text>
+<rect x="10" y="394" width="330" height="32" rx="6" class="caja apagado"/>
+<text x="22" y="414" class="t t-s t-mono apagado">.gitignore</text>
+<text x="330" y="414" class="t t-s t-m" text-anchor="end">se ignora: punto inicial  ✕</text>
+<rect x="400" y="34" width="110" height="232" rx="10" class="c-tra"/>
+<text x="455" y="130" class="t t-b k-tra" text-anchor="middle">Jekyll</text>
+<text x="455" y="150" class="t t-s t-m" text-anchor="middle">lee, procesa</text>
+<text x="455" y="166" class="t t-s t-m" text-anchor="middle">y escribe</text>
+<path d="M342 50H396" class="ln" marker-end="url(#f03d4-a)"/>
+<path d="M342 90H396" class="ln" marker-end="url(#f03d4-a)"/>
+<path d="M342 130H396" class="ln" marker-end="url(#f03d4-a)"/>
+<path d="M342 170H396" class="ln" marker-end="url(#f03d4-a)"/>
+<path d="M342 210H396" class="ln" marker-end="url(#f03d4-a)"/>
+<path d="M342 250H356V250" class="ln"/>
+<path d="M342 290H356V250" class="ln"/>
+<path d="M356 250H600" class="ln" marker-end="url(#f03d4-a)" style="stroke:var(--c-fis);stroke-width:2"/>
+<text x="470" y="242" class="t t-xs t-m" text-anchor="middle">SIN TOCAR UN BYTE</text>
+<rect x="610" y="34" width="240" height="342" rx="10" class="d-inet"/>
+<text x="730" y="58" class="t t-b k-inet t-mono" text-anchor="middle">_site/</text>
+<rect x="624" y="76" width="212" height="32" rx="6" class="c-apl"/>
+<text x="636" y="96" class="t t-s t-mono">index.html</text>
+<rect x="624" y="116" width="212" height="32" rx="6" class="c-apl"/>
+<text x="636" y="136" class="t t-s t-mono">contacto.html</text>
+<rect x="624" y="156" width="212" height="32" rx="6" class="c-apl"/>
+<text x="636" y="176" class="t t-s t-mono">proyectos.html</text>
+<rect x="624" y="196" width="212" height="32" rx="6" class="c-fis"/>
+<text x="636" y="216" class="t t-s t-mono">assets/css/estilos.css</text>
+<rect x="624" y="236" width="212" height="32" rx="6" class="c-fis"/>
+<text x="636" y="256" class="t t-s t-mono">assets/img/ (13 archivos)</text>
+<path d="M514 100H620" class="ln" marker-end="url(#f03d4-a)"/>
+<path d="M600 250V212H620" class="ln" style="stroke:var(--c-fis);stroke-width:2" marker-end="url(#f03d4-a)"/>
+<path d="M600 212V252H620" class="ln" style="stroke:var(--c-fis);stroke-width:2" marker-end="url(#f03d4-a)"/>
+<text x="730" y="298" class="t t-s t-m" text-anchor="middle">17 archivos en total:</text>
+<text x="730" y="314" class="t t-s t-m" text-anchor="middle">3 páginas, 1 CSS y 13 imágenes</text>
+</svg></div><figcaption><b>Qué pasa con cada archivo del sitio de Rocío.</b> A la izquierda, la lista de archivos de <code>cap03_estructura/</code>, cada uno con una etiqueta de color: «se procesa» (<code>index.md</code>, <code>contacto.md</code>, <code>proyectos.html</code>), «se copia» (<code>assets/css/estilos.css</code>, <code>assets/img/*</code>), «se lee» (<code>_config.yml</code>, <code>_layouts/base.html</code>) y «se ignora» (<code>README.md</code>, <code>Gemfile</code>, <code>Gemfile.lock</code>, <code>.gitignore</code>). A la derecha, la carpeta <code>_site/</code> con lo que llega: <code>index.html</code>, <code>contacto.html</code>, <code>proyectos.html</code> y <code>assets/</code> completo. Las flechas de «se procesa» pasan por un recuadro «Jekyll» y las de «se copia» lo evitan por un carril de abajo; las de «se lee» entran a Jekyll y no salen; las de «se ignora» terminan en una cruz.</figcaption></figure><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Compara el código fuente con <code>_site</code></h3></div><p>Vas a construir el sitio de Rocío del capítulo 3 y a comparar, archivo por archivo, lo que escribiste con lo que Jekyll produjo. No cambia nada en tus archivos. Necesitas haber instalado Jekyll (capítulo 2) y tener la carpeta <code>cap03_estructura/</code> del código de ejemplo, que se descarga en <code>https://aaramirez.github.io/jekyll/portafolio.zip</code> (descomprímelo en tu carpeta de trabajo).</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>cd portafolio\cap03_estructura</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>bundle install</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>bundle exec jekyll build</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>tree _site /F</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd portafolio/cap03_estructura</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>bundle install</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>bundle exec jekyll build</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>find _site -type f | sort</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Cuenta las páginas HTML de <code>_site</code> y compáralas con los archivos de la raíz del código fuente.</span></li><li><span>Busca en la lista los archivos que <b>no</b> están: <code>README.md</code>, <code>Gemfile</code>, <code>_config.yml</code>, <code>_layouts</code>. Y los que sí están pero no escribiste con ese nombre: <code>index.html</code> (tu fuente es <code>index.md</code>).</span></li><li><span>Abre <code>_site/index.html</code> y <code>index.md</code> y compáralos: el <code>head</code> y el menú del resultado no están en <code>index.md</code>; vienen de <code>base.html</code>.</span></li><li><span>Busca el título de cada página en el resultado:</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>Select-String -Path _site\*.html -Pattern '&lt;title&gt;'</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>grep -n '&lt;title&gt;' _site/*.html</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> <code>_site</code> tiene tres páginas (<code>contacto.html</code>, <code>index.html</code>, <code>proyectos.html</code>) más <code>assets/</code>, con el CSS y las 13 imágenes copiados tal cual. Son 17 archivos en total, medidos en esta máquina. <code>index.md</code> tiene 81 líneas y <code>index.html</code>, 107: las 26 de más son, sobre todo, el <code>head</code>, el menú y el pie de <code>base.html</code>. Cada página trae su propio <code>&lt;title&gt;</code> (el de <code>index.html</code> dice «Rocío Andrade · Ilustradora y diseñadora gráfica en Medellín»), aunque el <code>head</code> está escrito una sola vez. El <code>bundle install</code> crea además <code>Gemfile.lock</code> y la construcción, la carpeta oculta <code>.jekyll-cache</code>: no entran en <code>_site</code>.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Qué se procesa y qué se copia: dos archivos casi iguales</h3></div><p>Vas a crear dos archivos de texto con el mismo contenido, uno sin front matter y otro con la ficha vacía, y a ver qué hace Jekyll con cada uno. Hazlo sobre una <b>copia</b> de <code>cap03_estructura/</code>, no sobre el original. Necesitas un editor de texto.</p><ol class="steps"><li><span>En la carpeta del sitio crea <code>copiado.txt</code> con una sola línea: <code>Sitio: {{ site.title }}</code>.</span></li><li><span>Crea <code>procesado.txt</code> con tres líneas: <code>---</code>, <code>---</code> y <code>Sitio: {{ site.title }}</code>.</span></li><li><span>Construye y mira los dos resultados:</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>bundle exec jekyll build</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-Content _site\copiado.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-Content _site\procesado.txt</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>bundle exec jekyll build</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cat _site/copiado.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cat _site/procesado.txt</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps" start="4" style="counter-reset:st 3"><li><span>Ahora crea a mano <code>_site/mio.txt</code> con cualquier texto y vuelve a ejecutar <code>bundle exec jekyll build</code>. Mira si sigue ahí.</span></li></ol><p><b>Qué observar:</b> en esta máquina, <code>copiado.txt</code> salió idéntico, con las llaves incluidas: <code>Sitio: {{ site.title }}</code>, porque no tiene front matter y Jekyll no lo procesa. <code>procesado.txt</code>, con la ficha vacía, salió como <code>Sitio: Rocío Andrade</code>: Jekyll evaluó el Liquid. Y <code>_site/mio.txt</code> desapareció en la siguiente construcción, que es lo que explica la próxima sección. El mismo experimento con un <code>.md</code>: sin ficha, <code>nota.md</code> se copió como <code>nota.md</code>; con la ficha vacía, <code>nota2.md</code> salió como <code>nota2.html</code>, ya convertida de Markdown.</p></div></section>
+<section><h2><code>_site</code>: el resultado, que nunca se edita a mano</h2><div class="prose"><p><code>_site/</code> es la carpeta donde Jekyll escribe el resultado: el sitio terminado, listo para servir. Es <b>lo único que un visitante ve</b>. Tiene la misma forma que el sitio publicado: la ruta de cada archivo en <code>_site</code> es la ruta de su dirección (<code>_site/proyectos.html</code> es <code>…/proyectos.html</code>).</p><p>La regla de oro: <b>nunca se edita a mano</b>. Hay dos razones:</p><ol class="steps"><li><span><b>Cada construcción la reescribe.</b> Jekyll no solo regenera los archivos: borra de <code>_site</code> lo que no vino de la construcción. Lo viste en la práctica: el <code>mio.txt</code> que pusiste a mano desapareció. Cualquier arreglo que hagas ahí se pierde en el siguiente cambio.</span></li><li><span><b>No es la fuente.</b> El texto de una página vive en <code>index.md</code>, no en <code>index.html</code>. Si arreglas el resultado y no la fuente, el error vuelve a aparecer la próxima vez.</span></li></ol><p>Por eso <code>_site/</code> va en el <code>.gitignore</code> (el de la carpeta lo trae: <code>_site</code>, <code>.jekyll-cache</code>, <code>vendor</code>…): no se guarda en Git, porque se puede reconstruir en cualquier momento. Y en la construcción clásica de GitHub Pages, ni siquiera la subes: GitHub construye la suya en sus servidores y publica esa.</p><p>Este es el patrón del capítulo, y de todo el curso: <b>fuente y resultado separados</b>. Se edita la fuente, se regenera y se mira el resultado. Es lo mismo que haces con cualquier programa: no editas el archivo ejecutable, editas el código y lo compilas.</p></div><figure class="fig fig-flujo" id="03-diagrama-5"><div class="lienzo"><svg viewBox="0 0 860 400" style="min-width:740px" role="img" aria-label="Fuente y resultado: de qué lado se edita. Dos cajas unidas por una flecha gruesa que dice bundle exec jekyll build. A la izquierda, la fuente, con index.md, _layouts y assets, y la nota: aquí se edita y aquí va Git. A la derecha, el resultado, la carpeta _site, con una cruz y la nota: aquí no se edita. Debajo, un ciclo: edito la fuente, construyo, miro _site. Una línea punteada une editar _site a mano con la próxima construcción lo borra. Otra nota: _site va en el .gitignore.">
+<defs>
+<marker id="f03d5-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="f03d5-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker>
+</defs>
+<rect x="10" y="10" width="300" height="190" rx="10" class="c-enl"/>
+<text x="160" y="38" class="t t-b k-enl" text-anchor="middle">La fuente</text>
+<g class="t t-s t-mono"><text x="40" y="70">index.md</text><text x="40" y="92">_layouts/</text><text x="40" y="114">_data/</text><text x="40" y="136">assets/</text></g>
+<text x="160" y="170" class="t t-s t-b" text-anchor="middle">✎ aquí se edita, aquí va Git</text>
+<path d="M316 105H544" class="ln" style="stroke-width:5"/>
+<path d="M544 105l-10 -7v14z" style="fill:var(--muted)"/>
+<text x="430" y="92" class="t t-s t-mono" text-anchor="middle">bundle exec jekyll build</text>
+<text x="430" y="132" class="t t-s t-m" text-anchor="middle">reescribe todo, cada vez</text>
+<rect x="550" y="10" width="300" height="190" rx="10" class="d-inet"/>
+<text x="700" y="38" class="t t-b k-inet" text-anchor="middle">El resultado</text>
+<g class="t t-s t-mono"><text x="580" y="70">_site/index.html</text><text x="580" y="92">_site/proyectos.html</text><text x="580" y="114">_site/assets/…</text></g>
+<text x="700" y="170" class="t t-s t-b" text-anchor="middle" style="fill:var(--warm)">✕ aquí no se edita</text>
+<text x="700" y="188" class="t t-s t-m" text-anchor="middle">va en el .gitignore</text>
+<text x="10" y="236" class="t t-xs t-m">EL CICLO DE TRABAJO</text>
+<rect x="10" y="248" width="180" height="46" rx="8" class="c-enl"/><text x="100" y="276" class="t t-s t-b" text-anchor="middle">1. Edito la fuente</text>
+<path d="M194 271H226" class="ln" marker-end="url(#f03d5-a)"/>
+<rect x="230" y="248" width="180" height="46" rx="8" class="c-tra"/><text x="320" y="276" class="t t-s t-b" text-anchor="middle">2. Construyo</text>
+<path d="M414 271H446" class="ln" marker-end="url(#f03d5-a)"/>
+<rect x="450" y="248" width="180" height="46" rx="8" class="d-inet"/><text x="540" y="276" class="t t-s t-b" text-anchor="middle">3. Miro _site</text>
+<path d="M540 298V320H100V298" class="ln ln-d" marker-end="url(#f03d5-a)"/>
+<text x="320" y="338" class="t t-s t-m" text-anchor="middle">y vuelta al paso 1</text>
+<rect x="650" y="248" width="200" height="86" rx="8" style="fill:var(--warm-soft);stroke:var(--warm)"/>
+<text x="750" y="272" class="t t-s t-b" text-anchor="middle" style="fill:var(--warm)">Editar _site a mano…</text>
+<text x="750" y="292" class="t t-s" text-anchor="middle">…y la próxima construcción</text>
+<text x="750" y="308" class="t t-s" text-anchor="middle">lo borra (se comprobó con</text>
+<text x="750" y="324" class="t t-s" text-anchor="middle">un archivo mio.txt)</text>
+</svg></div><figcaption><b>Fuente y resultado: de qué lado se edita.</b> Dos cajas grandes unidas por una flecha gruesa que dice «<code>bundle exec jekyll build</code>». A la izquierda, «La fuente»: <code>index.md</code>, <code>_layouts/</code>, <code>assets/</code>, con un lápiz y la nota «aquí se edita, aquí va Git». A la derecha, «El resultado»: <code>_site/</code>, con una cruz sobre el lápiz y la nota «aquí no se edita». Debajo, un ciclo: «edito la fuente → construyo → miro <code>_site</code>», y una línea punteada roja desde «edito <code>_site</code> a mano» hacia «la próxima construcción lo borra». Una nota: «<code>_site</code> va en el <code>.gitignore</code>».</figcaption></figure></section>
+<section><h2>El orden de la construcción: leer, renderizar Liquid, convertir Markdown y escribir</h2><div class="prose"><p>Cuando ejecutas <code>bundle exec jekyll build</code> (o cuando <code>serve</code> regenera un cambio), Jekyll hace siempre las mismas etapas, en el mismo orden. La documentación oficial las nombra así: preparar los complementos, <b>leer</b> los archivos, correr los <b>generadores</b>, <b>renderizar</b> (con tres pasos propios) y <b>escribir</b>. Para tu primer sitio, es más útil verlas como cinco:</p><ol class="steps"><li><span><b>Leer</b> (<i>read</i>): Jekyll lee <code>_config.yml</code>, recorre la carpeta y separa cada archivo en front matter y contenido. Decide, por la regla de la sección anterior, qué se procesa y qué se copia. Aquí cargan también <code>_data/</code> y se arma la lista de páginas.</span></li><li><span><b>Liquid</b>: en cada archivo procesado, Jekyll evalúa el Liquid del <b>contenido</b> (<code>{{ }}</code> y <code>{% %}</code>). Es una sola pasada: el resultado no se vuelve a evaluar, y el Liquid de la ficha YAML queda sin tocar.</span></li><li><span><b>Convertir</b> (<i>convert</i>): según la <b>extensión</b>, el contenido pasa por un convertidor. Un <code>.md</code> pasa por <b>kramdown</b> (el convertidor de Markdown de Jekyll) y se vuelve HTML; un <code>.scss</code>, por Sass, y queda CSS. Un <code>.html</code> no se convierte. Esa es la razón de que <code>index.md</code> y <code>proyectos.html</code> den el mismo tipo de resultado por caminos distintos. Y Markdown dentro de un <code>.html</code> queda sin convertir: lo decide la extensión.</span></li><li><span><b>Layout</b>: el contenido ya convertido se mete en su layout, en el lugar de <code>{{ content }}</code>; si el layout tiene un <code>layout:</code> propio, se mete en el siguiente, como muñecas rusas (capítulo 5). El layout también pasa por Liquid: ahí se llenan <code>{{ page.title }}</code> y <code>{{ site.title }}</code>.</span></li><li><span><b>Escribir</b> (<i>write</i>): Jekyll escribe el resultado en <code>_site/</code>, copia los archivos estáticos y borra lo sobrante.</span></li></ol><p>Un detalle de kramdown se ve en el resultado: en <code>index.md</code>, las etiquetas <code>&lt;source ...&gt;</code> de las imágenes están escritas con <code>&gt;</code> y, en <code>_site/index.html</code>, salen cerradas con <code> /&gt;</code>. Es el convertidor, que reescribe el HTML que le pasaste en un <code>.md</code>. En <code>proyectos.html</code>, que es <code>.html</code>, no pasa.</p></div><figure class="fig fig-flujo" id="03-diagrama-6"><div class="lienzo"><svg viewBox="0 0 880 420" style="min-width:780px" role="img" aria-label="Las etapas de la construcción, con index.md como ejemplo. Cinco cajas de izquierda a derecha. Uno, leer: index.md se parte en ficha con layout base y title, y en contenido. Dos, Liquid: se evalúan las llaves del contenido; aquí no hay y queda igual. Tres, convertir: kramdown pasa el Markdown a HTML y conserva el HTML que ya había. Cuatro, layout: el resultado entra en base.html donde dice content, y se llenan page.title y site.title. Cinco, escribir: _site/index.html. Debajo, un segundo carril: el archivo estilos.css, sin front matter, salta de leer directamente a escribir.">
+<defs>
+<marker id="f03d6-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<g>
+<rect x="10" y="10" width="160" height="56" rx="8" class="c-enl"/><text x="26" y="34" class="t t-b">1</text><text x="46" y="34" class="t t-s t-b">Leer</text><text x="46" y="52" class="t t-s t-m">read</text>
+<rect x="186" y="10" width="160" height="56" rx="8" class="c-red"/><text x="202" y="34" class="t t-b">2</text><text x="222" y="34" class="t t-s t-b">Liquid</text><text x="222" y="52" class="t t-s t-m">solo el contenido</text>
+<rect x="362" y="10" width="160" height="56" rx="8" class="c-tra"/><text x="378" y="34" class="t t-b">3</text><text x="398" y="34" class="t t-s t-b">Convertir</text><text x="398" y="52" class="t t-s t-m">según la extensión</text>
+<rect x="538" y="10" width="160" height="56" rx="8" class="c-apl"/><text x="554" y="34" class="t t-b">4</text><text x="574" y="34" class="t t-s t-b">Layout</text><text x="574" y="52" class="t t-s t-m">y su Liquid</text>
+<rect x="714" y="10" width="156" height="56" rx="8" class="c-fis"/><text x="730" y="34" class="t t-b">5</text><text x="750" y="34" class="t t-s t-b">Escribir</text><text x="750" y="52" class="t t-s t-m">y borrar lo sobrante</text>
+</g>
+<path d="M172 38H182M348 38H358M524 38H534M700 38H710" class="ln" marker-end="url(#f03d6-a)"/>
+<g class="caja">
+<rect x="10" y="84" width="160" height="150" rx="8" class="caja"/><rect x="186" y="84" width="160" height="150" rx="8" class="caja"/><rect x="362" y="84" width="160" height="150" rx="8" class="caja"/><rect x="538" y="84" width="160" height="150" rx="8" class="caja"/><rect x="714" y="84" width="156" height="150" rx="8" class="caja"/>
+</g>
+<g class="t t-s t-mono">
+<text x="20" y="106">ficha:</text><text x="20" y="122">layout: base</text><text x="20" y="138">title: Rocío…</text><text x="20" y="162">contenido:</text><text x="20" y="178">&lt;section …&gt;</text><text x="20" y="194">  &lt;h1&gt;…&lt;/h1&gt;</text>
+<text x="196" y="106">{{ }} y {% %}</text><text x="196" y="122">en el contenido:</text><text x="196" y="146" class="t-m">aquí no hay,</text><text x="196" y="162" class="t-m">queda igual.</text><text x="196" y="196" class="t-m">(una sola pasada)</text>
+<text x="372" y="106">.md → HTML</text><text x="372" y="124" class="t-m">kramdown</text><text x="372" y="154" class="t-m">el HTML que ya</text><text x="372" y="170" class="t-m">había se conserva</text><text x="372" y="202" class="t-m">.html: no cambia</text>
+<text x="548" y="106">base.html</text><text x="548" y="124">  &lt;main&gt;</text><text x="548" y="142">    {{ content }}</text><text x="548" y="160">  &lt;/main&gt;</text><text x="548" y="186" class="t-m">←  el contenido entra</text><text x="548" y="202" class="t-m">y se llenan page.title</text><text x="548" y="218" class="t-m">y site.title</text>
+<text x="724" y="106">_site/</text><text x="724" y="124">  index.html</text><text x="724" y="160" class="t-m">y los estáticos se</text><text x="724" y="176" class="t-m">copian aquí</text>
+</g>
+<path d="M90 236V262" class="ln"/>
+<text x="10" y="290" class="t t-xs t-m">UN ARCHIVO ESTÁTICO (SIN FRONT MATTER)</text>
+<rect x="10" y="302" width="160" height="40" rx="8" class="c-fis"/><text x="90" y="326" class="t t-s t-mono" text-anchor="middle">estilos.css</text>
+<path d="M174 322H706" class="ln" style="stroke:var(--c-fis);stroke-width:2.4" marker-end="url(#f03d6-a)"/>
+<text x="440" y="314" class="t t-s t-m" text-anchor="middle">salta 2, 3 y 4: se copia sin tocar</text>
+<rect x="714" y="302" width="156" height="40" rx="8" class="c-fis"/><text x="792" y="326" class="t t-s t-mono" text-anchor="middle">_site/…/estilos.css</text>
+<text x="440" y="392" class="t t-s t-m" text-anchor="middle">Siempre el mismo orden: leer, Liquid, convertir, layout y escribir.</text>
+</svg></div><figcaption><b>Las etapas de la construcción, con <code>index.md</code> como ejemplo.</b> Una línea de cinco cajas de izquierda a derecha, cada una con su producto debajo. 1. Leer: «<code>index.md</code> se parte en ficha (<code>layout: base</code>, <code>title: …</code>) y contenido». 2. Liquid: «se evalúan las <code>{{ }}</code> y <code>{% %}</code> del contenido (aquí no hay)». 3. Convertir: «kramdown pasa de Markdown a HTML; el HTML que ya había se conserva». 4. Layout: «el resultado entra en <code>base.html</code> donde dice <code>{{ content }}</code>, y se llenan <code>page.title</code> y <code>site.title</code>». 5. Escribir: «<code>_site/index.html</code>». Debajo, un segundo carril para el archivo estático: <code>estilos.css</code> salta de «Leer» directamente a «Escribir».</figcaption></figure><div class="lab" id="03-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El recorrido de un archivo: elige uno del proyecto y mira por qué etapas pasa</h3></div><p class="hint">Elige un archivo del sitio de Rocío (una página, el CSS, una imagen, <code>README.md</code>, <code>_config.yml</code>…) y avanza por las cinco etapas. En cada una ves qué le hace Jekyll, en qué estado queda y por qué. Prueba las dos casillas: quitar el front matter de una página, o quitar <code>README.md</code> de <code>exclude</code>, y mira dónde cambia el recorrido.</p><style>
+[id="03-lab-1"] .readout.texto{display:block;line-height:1.55}
+[id="03-lab-1"] .readout code,[id="03-lab-1"] .readout b{display:inline}
+[id="03-lab-1"] .c03a-ctls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px 16px;align-items:end}
+[id="03-lab-1"] .c03a-ctls label{display:grid;gap:4px;font:600 .82rem var(--f-display);color:var(--muted)}
+[id="03-lab-1"] .c03a-chk{display:flex!important;gap:6px;align-items:center;font:500 .84rem var(--f-display)!important;color:var(--ink)!important}
+[id="03-lab-1"] .c03a-etapas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:6px}
+[id="03-lab-1"] .c03a-et{border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:7px 8px;display:grid;gap:3px;min-width:0;opacity:.5}
+[id="03-lab-1"] .c03a-et.c03a-hecha{opacity:.9}
+[id="03-lab-1"] .c03a-et.c03a-actual{opacity:1;border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+[id="03-lab-1"] .c03a-et.c03a-salta{border-style:dashed}
+[id="03-lab-1"] .c03a-et.c03a-alto{border-color:var(--warm);background:var(--warm-soft)}
+[id="03-lab-1"] .c03a-num{font:700 .64rem var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+[id="03-lab-1"] .c03a-nom{font:700 .86rem var(--f-display)}
+[id="03-lab-1"] .c03a-est{font:600 .72rem var(--f-body);color:var(--muted)}
+[id="03-lab-1"] .c03a-et.c03a-alto .c03a-est{color:var(--warm)}
+[id="03-lab-1"] pre.c03a-cod{margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);font:500 .76rem/1.5 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
+[id="03-lab-1"] .c03a-res{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:600 .86rem var(--f-display)}
+[id="03-lab-1"] .c03a-ins{padding:2px 9px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper)}
+[id="03-lab-1"] .c03a-ins.c03a-si{border-color:var(--good);background:var(--good-soft);color:var(--good)}
+[id="03-lab-1"] .c03a-ins.c03a-no{border-color:var(--warm);background:var(--warm-soft);color:var(--warm)}
+[id="03-lab-1"] .readout.texto{display:block;line-height:1.55}
+</style>
+<p class="hint">Los archivos son los de <code>cap03_estructura/</code>. Las líneas y los tamaños son los medidos al construir ese sitio en esta máquina; el recorrido sigue el orden de la documentación de Jekyll.</p>
+<div class="c03a-ctls">
+  <label>Archivo del sitio de Rocío
+    <select id="c03a-arch"></select>
+  </label>
+  <div style="display:grid;gap:6px">
+    <label class="c03a-chk" id="c03a-lfm"><input type="checkbox" id="c03a-fm"> Borrar su front matter (las líneas <code>---</code>)</label>
+    <label class="c03a-chk" id="c03a-lex"><input type="checkbox" id="c03a-ex"> Quitar <code>README.md</code> de <code>exclude</code></label>
+  </div>
+</div>
+<div class="btns">
+  <button type="button" id="c03a-ant">← Etapa anterior</button>
+  <button type="button" id="c03a-sig" class="primary">Etapa siguiente →</button>
+  <button type="button" id="c03a-fin">Hasta el final</button>
+  <button type="button" id="c03a-ini">Volver al inicio</button>
+</div>
+<div class="c03a-etapas" id="c03a-etapas"></div>
+<pre class="c03a-cod" id="c03a-cod" tabindex="0" aria-label="Estado del archivo en esta etapa"></pre>
+<div class="c03a-res" id="c03a-resumen"></div>
+<div class="readout texto" id="c03a-out" aria-live="polite"></div></div><div class="ml"><b>En la práctica</b><p>Cuando un equipo hereda un sitio Jekyll que no escribió, lo primero que hace es abrir esta misma lista: <code>_config.yml</code> (qué opciones tiene), <code>_layouts/</code> (cuántas plantillas hay y cuál es la base), <code>_includes/</code> y <code>_data/</code> (qué se reutiliza y de dónde salen los datos). Con esos cuatro lugares se entiende el sitio en minutos, y se sabe dónde tocar: el texto en la página, el aspecto en la plantilla, la lista en el dato. Es también lo primero que le muestras a un asistente de IA para que no desordene el sitio (la cuarta parte del curso).</p></div></section>
+<section><h2>Lo que te llevas</h2><div class="prose"><p><b>Fuente y resultado separados: se edita la fuente y se regenera.</b> Un sitio Jekyll tiene un <code>_config.yml</code> cuyas claves son variables (<code>site.title</code>), carpetas con guion bajo que Jekyll lee y no copia (<code>_layouts</code>, <code>_includes</code>, <code>_data</code>, <code>_posts</code>, <code>_sass</code>) y páginas con una ficha YAML, el front matter, que dice qué layout usar y trae sus propios datos (<code>page.title</code>). Jekyll procesa lo que tiene front matter, copia tal cual lo que no lo tiene, e ignora lo que empieza con guion bajo, punto o está en <code>exclude</code>. El resultado vive en <code>_site/</code>, que cada construcción reescribe: nunca se edita a mano y no va en Git. El orden es siempre el mismo: leer, evaluar Liquid, convertir Markdown, meter en el layout y escribir.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué diferencia hay entre <code>{{ site.title }}</code> y <code>{{ page.title }}</code>?</summary><p><code>site.title</code> sale de <code>_config.yml</code> y es igual en todo el sitio. <code>page.title</code> sale del front matter de cada página y cambia de una a otra.</p></details><details><summary>¿Qué pasa con un archivo <code>.txt</code> que tiene <code>{{ site.title }}</code> y no tiene front matter?</summary><p>Jekyll lo copia tal cual a <code>_site</code>, con las llaves, porque sin front matter no lo procesa.</p></details><details><summary>Cambias el <code>title</code> del <code>_config.yml</code> con el servidor encendido y la página sigue igual. ¿Por qué y qué haces?</summary><p>Porque <code>_config.yml</code> solo se lee al arrancar; detienes el servidor y lo vuelves a arrancar.</p></details><details><summary>¿Por qué no conviene arreglar un error directamente en <code>_site/index.html</code>?</summary><p>Porque la siguiente construcción reescribe <code>_site</code> y borra el arreglo, y porque el texto verdadero vive en la fuente (<code>index.md</code>): el error volvería a aparecer.</p></details><details><summary>¿En qué se diferencia un layout de un include?</summary><p>Un layout es la plantilla de una página completa, el molde grande donde se pega <code>{{ content }}</code>; un include es una pieza pequeña (un menú, una tarjeta) que se inserta dentro de otra plantilla.</p></details><details><summary>¿En qué orden hace Jekyll sus etapas con un archivo <code>.md</code> que tiene front matter?</summary><p>Lee y separa la ficha; evalúa el Liquid del contenido; convierte el Markdown a HTML; lo mete en su layout; y escribe el resultado en <code>_site</code>.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es YAML y qué diferencia hay entre YAML y JSON? ¿Por qué Jekyll acepta los dos en <code>_data</code>?<small>Pista: busca «YAML vs JSON».</small></li><li>¿Qué es Sass y qué ventajas tiene sobre escribir CSS directamente?<small>Pista: busca «sass-lang.com guide».</small></li><li>¿Qué es kramdown y en qué se diferencia de otros convertidores de Markdown, como CommonMark?<small>Pista: busca «kramdown vs commonmark».</small></li><li>¿Qué es la carpeta <code>.jekyll-cache</code> y para qué la usa Jekyll?<small>Pista: busca «jekyll .jekyll-cache».</small></li><li>¿Qué otros estilos de <code>permalink</code> trae Jekyll (<code>date</code>, <code>pretty</code>, <code>ordinal</code>) y en qué se diferencian?<small>Pista: busca «jekyll permalinks built-in styles».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://jekyllrb.com/docs/structure/" target="_blank" rel="noopener">Estructura de directorios <small>qué es cada carpeta y archivo, en la documentación de Jekyll, en inglés</small></a><a class="vid" href="https://jekyllrb.com/docs/front-matter/" target="_blank" rel="noopener">Front matter <small>la ficha de cada página y las variables especiales, en inglés</small></a><a class="vid" href="https://jekyllrb.com/docs/rendering-process/" target="_blank" rel="noopener">Proceso de renderizado <small>las etapas de la construcción: Liquid, convertidores y layouts, en inglés</small></a><a class="vid" href="https://jekyllrb.com/docs/configuration/" target="_blank" rel="noopener">Configuración <small>todas las opciones de <code>_config.yml</code>, en inglés</small></a><a class="vid" href="https://jekyllrb.com/docs/static-files/" target="_blank" rel="noopener">Archivos estáticos <small>cómo trata Jekyll lo que no procesa, en inglés</small></a><a class="vid" href="https://github.com/aaramirez/aaramirez.github.io" target="_blank" rel="noopener">Repositorio de aaramirez.github.io <small>el sitio real del caso, público en GitHub</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="03-lab-2"]');
+  if(!raiz)return;
+  const $=s=>raiz.querySelector(s);
+  const NOM={pub:'se publica',plan:'plantilla',dat:'datos',ign:'no se publica'};
+  // hijos: lista de ids; cada nodo: nombre, tipo, resumen, hace, produce
+  const N=[
+   {id:'cfg',n:'_config.yml',t:'ign',c:'1 archivo',r:'La configuración. Título, descripción, <code>url</code>, idioma <code>es</code>, huso horario, kramdown con resaltado de sintaxis, <code>permalink: none</code> y <code>future: true</code>.',h:'Jekyll lo lee primero. También pide <code>include: _pages</code> y excluye carpetas con demos viejas y los archivos de desarrollo (<code>README.md</code>, <code>node_modules</code>, <code>vendor</code>).',p:'Nada: no llega a <code>_site</code>. Sus claves aparecen como <code>site.title</code>, <code>site.description</code>…',x:'Además de lo básico, define <code>defaults</code>: todo artículo y toda página usan el layout <code>inner</code> sin escribirlo.'},
+   {id:'lay',n:'_layouts/',t:'plan',c:'4 archivos',r:'Las plantillas de página. <code>base.html</code> es el esqueleto (cabecera con el menú, <code>{{ content }}</code>, pie y la etiqueta de analítica). <code>default</code>, <code>inner</code> y <code>cv</code> lo heredan.',h:'Jekyll las lee; las usa quien las pide con <code>layout:</code>. Los layouts se anidan: <code>inner</code> mete el artículo dentro de <code>base</code>.',p:'Nada como archivo: su HTML aparece dentro de las páginas.',x:'<code>inner</code> es el de los artículos (fecha, categoría, anterior y siguiente) y <code>cv</code> arma la página del CV con datos. Capítulo 5.',hijos:['l1','l2','l3','l4']},
+   {id:'l1',n:'base.html',t:'plan',r:'El esqueleto del sitio: <code>head</code>, menú generado desde datos, <code>{{ content }}</code> y pie.',h:'Todo lo demás lo hereda.',p:'Su HTML dentro de cada una de las 77 páginas.'},
+   {id:'l2',n:'default.html',t:'plan',r:'Un layout mínimo que solo usa <code>base</code>.',h:'Para páginas que no necesitan nada más.',p:'—'},
+   {id:'l3',n:'inner.html',t:'plan',r:'El de los artículos y las páginas interiores: contenedor, fecha, categoría y los enlaces al artículo anterior y siguiente.',h:'Es el layout por defecto, definido en <code>defaults</code>.',p:'La estructura de cada artículo publicado.'},
+   {id:'l4',n:'cv.html',t:'plan',r:'El layout del currículo: se arma con los datos de <code>_data/cv.yml</code>.',h:'Lo pide la página <code>about.md</code>.',p:'La página <code>/about/</code>.'},
+   {id:'inc',n:'_includes/',t:'plan',c:'4 archivos',r:'Piezas reutilizables: la etiqueta de analítica en dos mitades (<code>gtm-head.html</code> y <code>gtm-body.html</code>), la tarjeta de un curso (<code>tarjeta-curso.html</code>) y una que escribe fechas en español (<code>fecha.html</code>).',h:'Se insertan con la etiqueta <code>include</code>. La tarjeta recibe un curso como parámetro.',p:'Nada como archivo; su HTML queda donde se insertó.',x:'La tarjeta se usa en un bucle sobre el catálogo: un solo diseño para todos los cursos. Capítulo 5.'},
+   {id:'dat',n:'_data/',t:'dat',c:'8 archivos',r:'Datos en YAML y JSON: el menú (<code>nav.yml</code>), el catálogo de cursos (<code>catalogo.yml</code>), el currículo (<code>cv.yml</code>), la lista de sitios, los nombres de meses en español (<code>es.yml</code>), títulos para los canales de noticias (<code>global.yml</code>) y dos grafos en JSON.',h:'Jekyll los carga solos como <code>site.data.nombre</code>. Las plantillas los recorren con <code>for</code>.',p:'Nada como archivo; su contenido aparece en las páginas que los leen (el menú en las 77, las tarjetas en el inicio).',x:'<code>catalogo.yml</code> no se escribe a mano: lo genera un script de otro repositorio, privado, y su primera línea lo avisa. Capítulo 7.'},
+   {id:'pos',n:'_posts/',t:'pub',c:'100 archivos',r:'Los artículos, en subcarpetas por tema. Cada archivo se llama <code>AÑO-MES-DÍA-título.md</code>. 99 son Markdown y uno es un PDF.',h:'Jekyll convierte cada artículo con front matter en una página. 31 archivos del sitio tienen <code>published: false</code>: Jekyll los lee y no los escribe.',p:'71 artículos publicados. La ruta sale de las <code>categories</code> del front matter y del título, no de la subcarpeta: por ejemplo <code>_posts/tech/…-jekyll-bootstrap.md</code> con categorías <code>desarrollo/web/jekyll</code> da <code>/desarrollo/web/jekyll/jekyll-bootstrap.html</code>.',x:'La carpeta física es para ordenarte; la dirección, para el lector. Capítulo 6.'},
+   {id:'dra',n:'_drafts/',t:'ign',c:'3 archivos',r:'Borradores sin fecha en el nombre.',h:'Jekyll los ignora al construir, salvo que se pida con <code>--drafts</code>.',p:'Nada: no llegan a <code>_site</code>.'},
+   {id:'pag',n:'_pages/',t:'pub',c:'varios',r:'Páginas sueltas: <code>about.md</code> (el CV), cursos, modelos y una tarea de simulación. Es una carpeta con guion bajo, así que no se publica sola: <code>include: [_pages]</code> en el <code>_config.yml</code> la activa.',h:'Con la opción <code>include</code>, Jekyll procesa lo que está dentro. Algunas páginas tienen <code>published: false</code>.',p:'<code>/about/</code>, <code>/modelos/simulacion/</code> y otras. Su dirección sale del front matter, no del nombre de la carpeta.',x:'Es el ejemplo de cómo forzar que una carpeta con guion bajo se procese.'},
+   {id:'idx',n:'index.html',t:'pub',c:'1 archivo',r:'La portada. No tiene texto escrito a mano: recorre el catálogo de cursos y los sitios, y pega una tarjeta por cada uno.',h:'Procesa: Liquid con <code>for</code> sobre <code>site.data.catalogo</code> y un <code>include</code> de la tarjeta.',p:'<code>_site/index.html</code>',x:'Es el patrón del curso: la plantilla decide cómo se ve; los datos, qué se muestra.'},
+   {id:'ind',n:'indice.html',t:'pub',c:'1 archivo',r:'El índice de artículos, agrupado por la primera categoría de cada uno.',h:'Procesa: <code>site.posts</code> con un filtro de agrupación y un bucle.',p:'<code>_site/indice/index.html</code>, con <code>permalink: /indice/</code>.'},
+   {id:'fee',n:'feed.xml y atom.xml',t:'pub',c:'2 archivos',r:'Los canales de noticias (RSS y Atom), escritos a mano: un front matter vacío, XML y Liquid. Sin complemento.',h:'El front matter vacío (<code>---</code> dos veces) basta para que Jekyll los procese.',p:'<code>_site/feed.xml</code> y <code>_site/atom.xml</code>.',x:'Es el truco de la sección del front matter: una ficha vacía convierte cualquier archivo en una plantilla.'},
+   {id:'ass',n:'assets/',t:'pub',c:'CSS, JS y PDF',r:'La hoja de estilos del sitio, la de los grafos, el script de los grafos y algunos PDF.',h:'Sin front matter: Jekyll los copia tal cual, en la misma ruta.',p:'<code>_site/assets/…</code>, archivo por archivo.'},
+   {id:'img',n:'img/',t:'pub',c:'14 archivos',r:'Imágenes del sitio.',h:'Se copian tal cual.',p:'<code>_site/img/…</code>.'},
+   {id:'exc',n:'cursos/ionic-css, wowbook, sample-template-master',t:'ign',c:'excluidas',r:'Demos y archivos antiguos que se guardan en el repositorio pero no forman parte del sitio.',h:'Están en la lista <code>exclude</code> de <code>_config.yml</code>.',p:'Nada: Jekyll no las abre.',x:'Sin <code>exclude</code>, Jekyll copiaría todo su contenido al sitio.'},
+   {id:'sit',n:'_site/',t:'ign',c:'97 archivos',r:'El resultado de la construcción. En el repositorio no está: GitHub construye el suyo en sus servidores.',h:'Se escribe cada vez que se construye y no se edita a mano.',p:'—',x:'Sus 77 páginas HTML son de los artículos publicados, las páginas y las generadas: portada, índice, canales y los dos grafos.'},
+   {id:'gem',n:'Sin Gemfile ni .github/workflows',t:'ign',c:'no hay',r:'Este sitio usa la construcción clásica de GitHub Pages: sube el código fuente a la rama principal y GitHub lo construye con sus versiones de Jekyll.',h:'No necesita Gemfile para publicar.',p:'—',x:'Para construirlo en tu máquina sí conviene un Gemfile (capítulo 2): una copia construida con el Jekyll instalado, sin él, tardó unos 9 segundos.'}
+  ];
+  const mapa={};N.forEach(o=>mapa[o.id]=o);
+  const hijosDe={};N.forEach(o=>{if(o.hijos)o.hijos.forEach(h=>hijosDe[h]=o.id);});
+  const raices=N.filter(o=>!hijosDe[o.id]).map(o=>o.id);
+  let filtro='todo',sel='cfg';
+  function ok(o){return filtro==='todo'||o.t===filtro;}
+  function pintaArbol(){
+    const ul=$('#c03b-arbol');ul.textContent='';
+    function nodo(id,hijo){
+      const o=mapa[id];
+      const hs=(o.hijos||[]).filter(h=>ok(mapa[h]));
+      if(!ok(o)&&!hs.length)return;
+      const li=document.createElement('li');
+      if(hijo)li.className='c03b-hijo';
+      const b=document.createElement('button');b.type='button';b.className='c03b-it';
+      b.setAttribute('aria-pressed',String(sel===id));
+      const p=document.createElement('span');p.className='c03b-p '+o.t;p.setAttribute('aria-hidden','true');
+      const n=document.createElement('span');n.textContent=o.n;
+      b.append(p,n);
+      if(o.c){const c=document.createElement('span');c.className='c03b-n';c.textContent=o.c;b.append(c);}
+      b.addEventListener('click',()=>{sel=id;pinta();});
+      li.append(b);ul.append(li);
+      hs.forEach(h=>nodo(h,true));
+    }
+    raices.forEach(r=>nodo(r,false));
+    if(!ul.children.length){const li=document.createElement('li');li.textContent='Nada en esta categoría.';ul.append(li);}
+  }
+  function pintaFicha(){
+    const o=mapa[sel];
+    const f=$('#c03b-ficha');f.textContent='';
+    const h=document.createElement('h4');h.textContent=o.n;
+    const t=document.createElement('span');t.className='c03b-tag';t.textContent=NOM[o.t];
+    t.style.borderColor=o.t==='pub'?'var(--good)':o.t==='plan'?'var(--accent)':o.t==='dat'?'var(--warm)':'var(--line)';
+    const cuerpo=document.createElement('div');
+    cuerpo.innerHTML='<p>'+o.r+'</p><dl><dt>Qué hace Jekyll con ello</dt><dd>'+o.h+'</dd><dt>Qué produce en <code>_site</code></dt><dd>'+o.p+'</dd>'+(o.x?'<dt>A tener en cuenta</dt><dd>'+o.x+'</dd>':'')+'</dl>';
+    f.append(h,t,cuerpo);
+  }
+  function pinta(){
+    pintaArbol();pintaFicha();
+    const vis=N.filter(ok).length;
+    $('#c03b-out').innerHTML='Mostrando <b>'+vis+'</b> de '+N.length+' elementos. Las carpetas con guion bajo (<code>_layouts</code>, <code>_includes</code>, <code>_data</code>, <code>_drafts</code>, <code>_site</code>) Jekyll las lee y no las copia; <code>_posts</code> y <code>_pages</code> también las lee, pero lo que contienen sí se convierte en páginas.';
+  }
+  raiz.querySelectorAll('.c03b-filtro button').forEach(b=>b.addEventListener('click',()=>{
+    filtro=b.dataset.f;
+    raiz.querySelectorAll('.c03b-filtro button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+    if(!ok(mapa[sel])&&!(mapa[sel].hijos||[]).some(h=>ok(mapa[h]))){const p=N.find(ok);if(p)sel=p.id;}
+    pinta();
+  }));
+  pinta();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="03-lab-1"]');
+  if(!raiz)return;
+  const $=s=>raiz.querySelector(s);
+  const ETAPAS=['Leer','Liquid','Convertir','Layout','Escribir'];
+  const T={
+    'Liquid':'Jekyll evalúa el Liquid del <b>contenido</b>',
+    'Conv':'Según la extensión, pasa por un convertidor'
+  };
+  // páginas con front matter
+  function pagina(o,conFM){
+    if(!conFM){
+      return {
+        entra:true,
+        etapas:[
+          {e:'hace',t:'No encuentra los <code>---</code> de la ficha: sin front matter, el archivo es <b>estático</b>.',c:o.fuente_sin_fm},
+          {e:'salta',t:'Se salta: Jekyll no evalúa Liquid en un archivo sin front matter.',c:'(sin cambios)'},
+          {e:'salta',t:'Se salta: ni siquiera un <code>.md</code> se convierte sin front matter.',c:'(sin cambios)'},
+          {e:'salta',t:'Se salta: sin <code>layout</code> no hay plantilla, así que no entra en <code>base.html</code>.',c:'(sin cambios)'},
+          {e:'hace',t:'Lo <b>copia tal cual</b> a <code>_site/'+o.nombre+'</code>.',c:'_site/'+o.nombre+'   (idéntico a la fuente)'}
+        ],
+        res:{si:true,txt:'Llega a <code>_site/'+o.nombre+'</code> <b>sin procesar</b>.'},
+        nota:o.nota_sin_fm
+      };
+    }
+    return {
+      entra:true,
+      etapas:[
+        {e:'hace',t:'Separa la <b>ficha</b> (entre los <code>---</code>) del <b>contenido</b>. De la ficha salen <code>page.layout</code> y <code>page.title</code>.',c:o.leer},
+        {e:'hace',t:'Evalúa el Liquid del contenido. Aquí no hay <code>{{ }}</code> ni <code>{% %}</code>: el contenido <b>queda igual</b>. (La ficha no se evalúa.)',c:o.liquid},
+        o.md?{e:'hace',t:'Es un <code>.md</code>: <b>kramdown</b> lo convierte de Markdown a HTML y conserva el HTML que ya había.',c:o.conv}
+            :{e:'salta',t:'Se salta: es un <code>.html</code>. Jekyll solo convierte por extensión (<code>.md</code>, <code>.scss</code>…).',c:'(sin cambios: ya es HTML)'},
+        {e:'hace',t:'<code>layout: base</code>: mete el contenido en <code>_layouts/base.html</code> donde dice <code>{{ content }}</code> y llena <code>{{ page.title }}</code> y <code>{{ site.title }}</code>.',c:o.layout},
+        {e:'hace',t:'Escribe el resultado en <code>_site/'+o.salida+'</code>.',c:o.escribir}
+      ],
+      res:{si:true,txt:'Llega a <code>_site/'+o.salida+'</code>, <b>procesada</b>.'},
+      nota:o.nota
+    };
+  }
+  const DATOS={
+    'index.md':{tipo:'pagina',md:true,nombre:'index.md',salida:'index.html',
+      leer:'ficha:\n  layout: base\n  title: Rocío Andrade · Ilustradora y diseñadora gráfica en Medellín\ncontenido:\n  <section class="presentacion"> … (77 líneas)',
+      liquid:'(el contenido no tiene {{ }} ni {% %}: queda igual)',
+      conv:'<source type="image/avif" srcset="/assets/img/rocio-400.avif 400w, …" sizes="…" />\n          ^ kramdown cerró la etiqueta con " />" (en la fuente era solo ">")',
+      layout:'<title>Rocío Andrade · Ilustradora y diseñadora gráfica en Medellín</title>\n<meta name="description" content="Ilustradora y diseñadora gráfica en Medellín. …">\n…\n<main id="contenido">\n  <section class="presentacion"> …el contenido… ',
+      escribir:'_site/index.html   (107 líneas; la fuente tenía 81)',
+      fuente_sin_fm:'<section class="presentacion">\n  <picture> … (el contenido solo, sin ficha)',
+      nota:'<code>index.md</code> pasa a ser <code>index.html</code>: la extensión del resultado la decide la conversión.',
+      nota_sin_fm:'<span class="warn">Sin front matter, el sitio se queda sin página de inicio:</span> en <code>_site</code> hay un <code>index.md</code> que el navegador descarga como texto, no un <code>index.html</code>. Se comprobó así en esta máquina.'},
+    'contacto.md':{tipo:'pagina',md:true,nombre:'contacto.md',salida:'contacto.html',
+      leer:'ficha:\n  layout: base\n  title: Contacto · Rocío Andrade\ncontenido:\n  <h1>Contacto</h1> … <form class="formulario" action="https://httpbin.org/post"> …',
+      liquid:'(el contenido no tiene {{ }} ni {% %}: queda igual)',
+      conv:'<h1>Contacto</h1>\n<p>Cuéntame tu proyecto …</p>\n<form …>…</form>   (el HTML del formulario se conserva)',
+      layout:'<title>Contacto · Rocío Andrade</title>\n…\n<main id="contenido">\n  <h1>Contacto</h1> …el formulario… ',
+      escribir:'_site/contacto.html   (81 líneas; la fuente tenía 54)',
+      fuente_sin_fm:'<h1>Contacto</h1>\n<p>Cuéntame tu proyecto …</p>\n<form …> (solo el contenido)',
+      nota:'El formulario es HTML dentro de un <code>.md</code>: kramdown lo deja como está.',
+      nota_sin_fm:'<span class="warn">Sin front matter, la página de contacto no existe como página:</span> queda un <code>contacto.md</code> sin menú ni estilos.'},
+    'proyectos.html':{tipo:'pagina',md:false,nombre:'proyectos.html',salida:'proyectos.html',
+      leer:'ficha:\n  layout: base\n  title: Proyectos · Rocío Andrade\ncontenido:\n  <h1>Proyectos</h1> <ul class="proyectos"> … (tres tarjetas)',
+      liquid:'(el contenido no tiene {{ }} ni {% %}: queda igual; en el capítulo 4 la lista saldrá de datos)',
+      conv:'',
+      layout:'<title>Proyectos · Rocío Andrade</title>\n…\n<main id="contenido">\n  <h1>Proyectos</h1> …las tres tarjetas… ',
+      escribir:'_site/proyectos.html   (71 líneas; la fuente tenía 43)',
+      fuente_sin_fm:'<h1>Proyectos</h1>\n<ul class="proyectos"> … (solo el contenido)',
+      nota:'Un <code>.html</code> con front matter se procesa igual que un <code>.md</code>, salvo la conversión.',
+      nota_sin_fm:'<span class="warn">Sin front matter, la página se copia como fragmento:</span> sin <code>&lt;html&gt;</code>, menú ni estilos.'}
+  };
+  const ESTATICOS={
+    'assets/css/estilos.css':{t:'Sin front matter: es un archivo <b>estático</b>. Jekyll no lo abre para procesarlo.',c:'assets/css/estilos.css   (7.453 bytes)',salida:'assets/css/estilos.css',eq:'idéntico, 7.453 bytes'},
+    'assets/img/rocio-400.jpg':{t:'Sin front matter: es un archivo <b>estático</b>. Una imagen no tiene Liquid ni Markdown.',c:'assets/img/rocio-400.jpg   (imagen)',salida:'assets/img/rocio-400.jpg',eq:'idéntica'}
+  };
+  const OTROS={
+    '_config.yml':{leer:'Se lee <b>antes que todo lo demás</b>: sus claves pasan a ser <code>site.title</code>, <code>site.description</code>, <code>site.lang</code> y la lista <code>exclude</code>.',c:'title: Rocío Andrade\ndescription: Ilustradora y diseñadora gráfica en Medellín…\nlang: es\nexclude: [README.md, Gemfile, Gemfile.lock, vendor]',
+      res:'No llega a <code>_site</code>: es configuración, no contenido.',nota:'Por eso, al cambiarlo, hay que reiniciar <code>jekyll serve</code>: solo se lee al arrancar.'},
+    '_layouts/base.html':{leer:'Carpeta con guion bajo: Jekyll la <b>lee como plantilla</b>, no la trata como página.',c:'_layouts/base.html   (33 líneas, con {{ page.title }}, {{ site.title }} y {{ content }})',
+      layout:'Es la plantilla que usan <code>index.md</code>, <code>contacto.md</code> y <code>proyectos.html</code> (<code>layout: base</code>). Aquí es donde actúa, tres veces.',
+      res:'No llega a <code>_site</code> como archivo: su HTML aparece <b>dentro</b> de cada página.',nota:'Una carpeta con guion bajo se lee, pero no se copia.'},
+    'Gemfile':{leer:'Jekyll lo <b>excluye de fábrica</b> (igual que <code>Gemfile.lock</code>): ni lo procesa ni lo copia. Lo lee Bundler, no Jekyll.',c:'Gemfile   (la lista de gemas)',
+      res:'No llega a <code>_site</code>.',nota:'Si quisieras publicarlo, tendrías que pedirlo con <code>include:</code>.'},
+    '.gitignore':{leer:'El nombre <b>empieza con punto</b>: Jekyll ignora todo lo que empieza con <code>.</code>, <code>_</code>, <code>#</code> o <code>~</code>.',c:'.gitignore',
+      res:'No llega a <code>_site</code>.',nota:'Es un archivo para Git, no para el sitio.'}
+  };
+  const LISTA=['index.md','contacto.md','proyectos.html','assets/css/estilos.css','assets/img/rocio-400.jpg','README.md','_config.yml','_layouts/base.html','Gemfile','.gitignore'];
+  LISTA.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;$('#c03a-arch').append(o);});
+  let paso=0;
+  function camino(){
+    const n=$('#c03a-arch').value;
+    const quitaFM=$('#c03a-fm').checked, quitaEx=$('#c03a-ex').checked;
+    if(DATOS[n])return pagina(DATOS[n],!quitaFM);
+    if(ESTATICOS[n]){
+      const o=ESTATICOS[n];
+      return {etapas:[{e:'hace',t:o.t,c:o.c},{e:'salta',t:'Se salta: no hay Liquid que evaluar en un archivo estático.',c:'(sin cambios)'},{e:'salta',t:'Se salta: no hay convertidor para este archivo.',c:'(sin cambios)'},{e:'salta',t:'Se salta: no tiene layout.',c:'(sin cambios)'},{e:'hace',t:'Lo <b>copia tal cual</b> a <code>_site/'+o.salida+'</code>.',c:'_site/'+o.salida+'   ('+o.eq+')'}],
+        res:{si:true,txt:'Llega a <code>_site/'+o.salida+'</code>, <b>sin tocar un byte</b>.'},nota:'Los archivos de <code>assets/</code> son carpetas comunes: Jekyll copia lo que no tiene front matter.'};
+    }
+    if(n==='README.md'){
+      if(!quitaEx)return {etapas:[{e:'alto',t:'Está en la lista <code>exclude</code> de <code>_config.yml</code>: Jekyll <b>ni lo abre</b>.',c:'exclude:\n  - README.md   ← aquí'},{e:'salta',t:'—',c:''},{e:'salta',t:'—',c:''},{e:'salta',t:'—',c:''},{e:'salta',t:'—',c:''}],
+        res:{si:false,txt:'No llega a <code>_site</code>: lo ignora <code>exclude</code>.'},nota:'Así la documentación de la carpeta no se publica como parte del sitio.'};
+      return {etapas:[{e:'hace',t:'Ya no está en <code>exclude</code>, y no tiene front matter: es un archivo <b>estático</b>.',c:'README.md   (sin ficha)'},{e:'salta',t:'Se salta: sin front matter no hay Liquid.',c:'(sin cambios)'},{e:'salta',t:'Se salta: un <code>.md</code> sin front matter no se convierte.',c:'(sin cambios)'},{e:'salta',t:'Se salta: sin layout.',c:'(sin cambios)'},{e:'hace',t:'Lo copia tal cual.',c:'_site/README.md   (idéntico)'}],
+        res:{si:true,txt:'Llega a <code>_site/README.md</code>, <b>sin procesar</b>.'},nota:'<span class="warn">Ahora tu documentación se publica</span> como texto en el sitio. Es lo que evita <code>exclude</code>. Se comprobó con una copia llamada <code>README2.md</code>.'};
+    }
+    const o=OTROS[n];
+    return {etapas:[
+      {e:'hace',t:o.leer,c:o.c},
+      {e:'salta',t:'No aplica: no es una página.',c:''},
+      {e:'salta',t:'No aplica: no es una página.',c:''},
+      n==='_layouts/base.html'?{e:'hace',t:o.layout,c:'<html lang="es"> … {{ content }} … </html>'}:{e:'salta',t:'No aplica: no es una página.',c:''},
+      {e:'salta',t:'No se escribe nada en <code>_site</code>.',c:''}],
+      res:{si:false,txt:o.res},nota:o.nota};
+  }
+  function pintar(){
+    const cam=camino();
+    const E=cam.etapas;
+    if(paso<0)paso=0;if(paso>4)paso=4;
+    const cont=$('#c03a-etapas');cont.textContent='';
+    // si una etapa es "alto", las siguientes no se alcanzan
+    let alto=E.findIndex(x=>x.e==='alto');
+    E.forEach((x,i)=>{
+      const d=document.createElement('div');
+      let c='c03a-et';
+      if(i<paso)c+=' c03a-hecha';
+      if(i===paso)c+=' c03a-actual';
+      if(x.e==='salta')c+=' c03a-salta';
+      if(x.e==='alto'&&i<=paso)c+=' c03a-alto';
+      d.className=c;
+      const num=document.createElement('span');num.className='c03a-num';num.textContent='Etapa '+(i+1);
+      const nom=document.createElement('span');nom.className='c03a-nom';nom.textContent=ETAPAS[i];
+      const es=document.createElement('span');es.className='c03a-est';
+      es.textContent=i>paso?'pendiente':(x.e==='hace'?'se aplica':x.e==='salta'?'se salta':'se detiene aquí');
+      d.append(num,nom,es);cont.append(d);
+    });
+    const x=E[paso];
+    $('#c03a-cod').textContent=x.c||'';
+    $('#c03a-cod').hidden=!x.c;
+    const ult=paso===4||(alto>=0&&paso>=alto);
+    let html='<b>Etapa '+(paso+1)+': '+ETAPAS[paso]+'.</b> '+x.t;
+    if(ult)html+='<br>'+cam.nota;
+    $('#c03a-out').innerHTML=html;
+    const r=$('#c03a-resumen');r.textContent='';
+    if(ult){
+      const s=document.createElement('span');s.className='c03a-ins '+(cam.res.si?'c03a-si':'c03a-no');s.textContent=cam.res.si?'llega a _site':'no llega a _site';
+      const t=document.createElement('span');t.innerHTML=cam.res.txt;
+      r.append(s,t);
+    }
+    $('#c03a-ant').disabled=paso===0;
+    $('#c03a-sig').disabled=ult;
+    const esPag=!!DATOS[$('#c03a-arch').value], esRead=$('#c03a-arch').value==='README.md';
+    $('#c03a-lfm').hidden=!esPag;
+    $('#c03a-lex').hidden=!esRead;
+  }
+  $('#c03a-arch').addEventListener('change',()=>{paso=0;$('#c03a-fm').checked=false;$('#c03a-ex').checked=false;pintar();});
+  $('#c03a-fm').addEventListener('change',()=>{paso=0;pintar();});
+  $('#c03a-ex').addEventListener('change',()=>{paso=0;pintar();});
+  $('#c03a-sig').addEventListener('click',()=>{paso++;pintar();});
+  $('#c03a-ant').addEventListener('click',()=>{paso--;pintar();});
+  $('#c03a-fin').addEventListener('click',()=>{
+    const E=camino().etapas;const a=E.findIndex(x=>x.e==='alto');paso=a>=0?a:4;pintar();
+  });
+  $('#c03a-ini').addEventListener('click',()=>{paso=0;pintar();});
+  pintar();
+})();
+</script>
+</body>
+</html>

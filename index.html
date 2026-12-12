@@ -38,7 +38,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <section>
   <h2>Cómo usar este curso</h2>
   <div class="prose">
-    <p><b>Estado.</b> El curso está en preparación. La <a href="temario.html">tabla de contenido</a> ya tiene los 16 capítulos con sus secciones y sus laboratorios, y está en revisión.</p>
+    <p><b>Estado.</b> Curso completo: los 16 capítulos tienen sus laboratorios, diagramas y prácticas. Empieza por la <a href="temario.html">tabla de contenido</a> o por el primer capítulo.</p>
     <p><b>Para quién es.</b> Para quien ya sabe hacer una página con HTML y CSS (el curso Páginas web basta) y quiere un sitio personal, un blog, la documentación de un proyecto o un catálogo que crezca sin repetir código. No hace falta saber Ruby: Jekyll se usa, no se programa.</p>
     <p><b>Cómo está hecho.</b> Un mismo sitio crece en todo el curso: un portafolio con blog y un catálogo de proyectos que sale de un archivo de datos. El mismo sitio donde lees este curso es un ejemplo real que se desarma por dentro. Los laboratorios son editores en vivo: cambias una plantilla, un dato o un prompt y ves la página o la estructura de archivos que resulta.</p>
   </div>
@@ -53,37 +53,37 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 <details class="stage" id="parte-1" open><summary><h2><span class="pn">Parte 1</span> Lo estático y Jekyll</h2><span class="cuenta" data-etapa-cuenta="1"></span></summary>
   <div class="mods">
-    <div class="mod soon" data-id="por-que-un-generador"><span class="n">01</span><b>Por qué un generador de sitios estáticos</b><p>Del HTML escrito a mano a las plantillas: qué problema resuelven Jekyll y sus parecidos.</p></div>
-    <div class="mod soon" data-id="instalar-y-primer-sitio"><span class="n">02</span><b>Instalar Jekyll y el primer sitio</b><p>Ruby, Bundler y Jekyll en cada sistema operativo, `jekyll new` y el servidor local que recarga solo.</p></div>
-    <div class="mod soon" data-id="estructura-de-un-sitio"><span class="n">03</span><b>La estructura de un sitio Jekyll</b><p>Qué es cada carpeta con guion bajo, qué es el front matter y cómo se convierte todo en la carpeta `_site`.</p></div>
+    <a class="mod" data-id="por-que-un-generador" href="01-por-que-un-generador.html"><span class="n">01</span><b>Por qué un generador de sitios estáticos</b><p>Del HTML escrito a mano a las plantillas: qué problema resuelven Jekyll y sus parecidos.</p></a>
+    <a class="mod" data-id="instalar-y-primer-sitio" href="02-instalar-y-primer-sitio.html"><span class="n">02</span><b>Instalar Jekyll y el primer sitio</b><p>Ruby, Bundler y Jekyll en cada sistema operativo, jekyll new y el servidor local que recarga solo.</p></a>
+    <a class="mod" data-id="estructura-de-un-sitio" href="03-estructura-de-un-sitio.html"><span class="n">03</span><b>La estructura de un sitio Jekyll</b><p>Qué es cada carpeta con guion bajo, qué es el front matter y cómo se convierte todo en la carpeta _site.</p></a>
   </div>
 </details>
 
 <details class="stage" id="parte-2" open><summary><h2><span class="pn">Parte 2</span> Plantillas, contenido y datos</h2><span class="cuenta" data-etapa-cuenta="2"></span></summary>
   <div class="mods">
-    <div class="mod soon" data-id="liquid"><span class="n">04</span><b>Liquid: objetos, etiquetas y filtros</b><p>El lenguaje de plantillas de Jekyll: mostrar variables, decidir, repetir y transformar texto.</p></div>
-    <div class="mod soon" data-id="layouts-e-includes"><span class="n">05</span><b>Layouts e includes: no repetir HTML</b><p>Una plantilla de página que envuelve a otras y piezas pequeñas que se reúsan con parámetros.</p></div>
-    <div class="mod soon" data-id="contenido-y-markdown"><span class="n">06</span><b>Contenido: páginas, artículos y Markdown</b><p>Escribir en Markdown, organizar artículos por fecha y armar direcciones limpias.</p></div>
-    <div class="mod soon" data-id="datos-y-colecciones"><span class="n">07</span><b>Datos y colecciones</b><p>Archivos YAML como base de datos del sitio y colecciones para lo que no es un artículo.</p></div>
-    <div class="mod soon" data-id="estilos-y-temas"><span class="n">08</span><b>Estilos, recursos y temas</b><p>Sass en Jekyll, los recursos estáticos y los temas: usarlos, sobrescribirlos o no usarlos.</p></div>
+    <a class="mod" data-id="liquid" href="04-liquid.html"><span class="n">04</span><b>Liquid: objetos, etiquetas y filtros</b><p>Objetos, etiquetas, filtros y control de espacios de Liquid, y lo que el lenguaje no permite.</p></a>
+    <a class="mod" data-id="layouts-e-includes" href="05-layouts-e-includes.html"><span class="n">05</span><b>Layouts e includes: no repetir HTML</b><p>Una plantilla de página que envuelve a otras y piezas pequeñas que se reúsan con parámetros.</p></a>
+    <a class="mod" data-id="contenido-y-markdown" href="06-contenido-y-markdown.html"><span class="n">06</span><b>Contenido: páginas, artículos y Markdown</b><p>Escribir en Markdown, organizar artículos por fecha y armar direcciones limpias.</p></a>
+    <a class="mod" data-id="datos-y-colecciones" href="07-datos-y-colecciones.html"><span class="n">07</span><b>Datos y colecciones</b><p>Archivos YAML como base de datos del sitio y colecciones para lo que no es un artículo.</p></a>
+    <a class="mod" data-id="estilos-y-temas" href="08-estilos-y-temas.html"><span class="n">08</span><b>Estilos, recursos y temas</b><p>Sass con parciales, la carpeta de recursos, temas como gema o remote_theme y cuándo conviene no usar tema.</p></a>
   </div>
 </details>
 
 <details class="stage" id="parte-3" open><summary><h2><span class="pn">Parte 3</span> Publicar en GitHub Pages</h2><span class="cuenta" data-etapa-cuenta="3"></span></summary>
   <div class="mods">
-    <div class="mod soon" data-id="github-pages"><span class="n">09</span><b>Publicar en GitHub Pages</b><p>Sitio de usuario y de proyecto, la construcción clásica y la de GitHub Actions, y `baseurl`.</p></div>
-    <div class="mod soon" data-id="dominio-buscadores-y-analitica"><span class="n">10</span><b>Dominio propio, buscadores y analítica</b><p>Un dominio con HTTPS, que los buscadores entiendan el sitio y saber quién lo visita.</p></div>
-    <div class="mod soon" data-id="mantener-y-verificar"><span class="n">11</span><b>Mantener el sitio: revisiones automáticas</b><p>Una acción de GitHub que revisa enlaces, HTML y accesibilidad antes de publicar, y dependencias al día.</p></div>
+    <a class="mod" data-id="github-pages" href="09-github-pages.html"><span class="n">09</span><b>Publicar en GitHub Pages</b><p>Sitio de usuario y de proyecto, la construcción clásica y la de GitHub Actions, `baseurl` y `.nojekyll`.</p></a>
+    <a class="mod" data-id="dominio-buscadores-y-analitica" href="10-dominio-buscadores-y-analitica.html"><span class="n">10</span><b>Dominio propio, buscadores y analítica</b><p>Un dominio propio con HTTPS, `jekyll-seo-tag`, `jekyll-sitemap`, `jekyll-feed` y una analítica que ninguna página puede olvidar.</p></a>
+    <a class="mod" data-id="mantener-y-verificar" href="11-mantener-y-verificar.html"><span class="n">11</span><b>Mantener el sitio: revisiones automáticas</b><p>`html-proofer` en el flujo de publicación (que también corre en cada pull request, sin publicar), Lighthouse CI en cada pull request, Dependabot y cómo leer el registro de un fallo.</p></a>
   </div>
 </details>
 
 <details class="stage" id="parte-4" open><summary><h2><span class="pn">Parte 4</span> Generar con IA, sin perder el orden</h2><span class="cuenta" data-etapa-cuenta="4"></span></summary>
   <div class="mods">
-    <div class="mod soon" data-id="sitio-mantenible"><span class="n">12</span><b>Qué hace mantenible un sitio Jekyll</b><p>Las reglas que permiten agregar la página cincuenta sin tocar las otras cuarenta y nueve.</p></div>
-    <div class="mod soon" data-id="instrucciones-del-proyecto"><span class="n">13</span><b>El archivo de instrucciones del sitio</b><p>Un archivo en el repositorio que le dice a cualquier asistente de IA cómo está hecho el sitio y qué reglas no se rompen.</p></div>
-    <div class="mod soon" data-id="prompts-para-crear"><span class="n">14</span><b>Prompts para crear: el sitio, una página, una sección</b><p>Pedidos listos para usar, con su estructura: contexto, qué crear, dónde va y cómo se verifica.</p></div>
-    <div class="mod soon" data-id="prompts-para-cambiar"><span class="n">15</span><b>Prompts para cambiar y revisar</b><p>Pedidos para ordenar lo existente, auditarlo y revisar lo que generó el asistente antes de publicar.</p></div>
-    <div class="mod soon" data-id="proyecto-final"><span class="n">16</span><b>Proyecto final: tu sitio de punta a punta</b><p>El portafolio con blog y catálogo, publicado con dominio, revisiones automáticas, instrucciones y biblioteca de prompts.</p></div>
+    <a class="mod" data-id="sitio-mantenible" href="12-sitio-mantenible.html"><span class="n">12</span><b>Qué hace mantenible un sitio Jekyll</b><p>Una fuente para cada cosa, includes con parámetros, convenciones de nombres y las señales de un sitio que se desordena, con un detector sobre un sitio de ejemplo.</p></a>
+    <a class="mod" data-id="instrucciones-del-proyecto" href="13-instrucciones-del-proyecto.html"><span class="n">13</span><b>El archivo de instrucciones del sitio</b><p>Un archivo en el repositorio que le dice a cualquier asistente de IA cómo está hecho el sitio y qué reglas no se rompen.</p></a>
+    <a class="mod" data-id="prompts-para-crear" href="14-prompts-para-crear.html"><span class="n">14</span><b>Prompts para crear: el sitio, una página, una sección</b><p>Pedidos listos para usar, con su estructura: contexto, qué crear, dónde va y cómo se verifica.</p></a>
+    <a class="mod" data-id="prompts-para-cambiar" href="15-prompts-para-cambiar.html"><span class="n">15</span><b>Prompts para cambiar y revisar</b><p>Pedidos para ordenar lo existente, auditarlo y revisar lo que generó el asistente antes de publicar.</p></a>
+    <a class="mod" data-id="proyecto-final" href="16-proyecto-final.html"><span class="n">16</span><b>Proyecto final: tu sitio de punta a punta</b><p>El portafolio con blog y catálogo, publicado con dominio, revisiones automáticas, instrucciones y biblioteca de prompts.</p></a>
   </div>
 </details>
 

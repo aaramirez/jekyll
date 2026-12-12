@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mantener · Sitios con Jekyll y GitHub Pages · Sitios con Jekyll y GitHub Pages</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Cómo se hace un sitio estático con Jekyll, cómo se publica gratis en GitHub Pages y qué pedirle a un asistente de IA para que genere páginas con una estructura que se pueda mantener.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="mantener-y-verificar">
+<header class="topbar"><a class="brand" href="index.html">Sitios con <b>Jekyll</b></a><span class="eyebrow">Curso visual e interactivo · Desarrollo de software</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 11 DE 16</span><h1>Mantener el sitio: revisiones automáticas</h1><p class="lede">Un sitio con tres páginas se revisa con los ojos. Uno con cincuenta, no: un enlace roto, una imagen que ya no existe o una ruta mal escrita pasan sin que nadie los vea hasta que un visitante los encuentra. Este capítulo le pone al sitio de Rocío una máquina que revisa lo que se rompe siempre igual, antes de publicar. Primero, qué se rompe. Después, html-proofer, que lee la carpeta construida y busca enlaces e imágenes rotos, en cada push a main y en cada propuesta de cambio; Lighthouse CI, que mide accesibilidad y rendimiento en cada propuesta de cambio; y Dependabot, que avisa cuando una gema o una acción tiene versión nueva. Al final, cómo leer el registro cuando una construcción falla.</p><p class="descargas"><a href="11-mantener-y-verificar.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><div class="prose"><p>Hasta el capítulo anterior, el sitio de Rocío se publica solo cada vez que hace un <b>push</b> (<i>push</i>, «empujar»: enviar a GitHub los cambios que guardó con Git). Eso es una buena noticia y un riesgo: <b>también se publica solo cuando algo está roto</b>. Si borra una imagen que un artículo todavía usa, o cambia el <code>permalink</code> de un artículo que otro enlazaba, el flujo del capítulo 9 construye sin quejarse y entrega el sitio con el hueco.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en la revisión de una casa antes de entregarla. Quien construye revisa lo que le importa en el momento, pero la inmobiliaria manda además a un inspector con una lista fija: las llaves abren, las ventanas cierran, el agua sale. El inspector no es más listo que el constructor; es <b>más constante</b>. Revisa lo mismo, en el mismo orden, en cada casa. En este capítulo, el inspector es una máquina que corre una lista fija sobre el sitio antes de entregarlo.</p></div><div class="prose"><p>La carpeta de este capítulo es <code>cap11_mantener/</code>. Respecto de <code>cap10_dominio/</code>, agrega un paso <code>html-proofer</code> en <code>pages.yml</code> (que ahora corre también en cada <b>pull request</b>, <i>pull request</i>, «solicitud de cambio»: una propuesta de cambio en GitHub, hecha en una rama aparte antes de unirla a <code>main</code>, y en ese caso no publica), un flujo <code>lighthouse.yml</code> con su archivo de ajustes <code>lighthouserc.json</code>, la configuración de Dependabot en <code>.github/dependabot.yml</code> y una página <code>404.html</code>.</p></div></section>
+<section><h2>Qué se rompe en un sitio que crece: enlaces, imágenes, rutas y estilos</h2><div class="prose"><p>Un sitio estático tiene la ventaja de que casi todo lo que puede fallar falla <b>igual</b>. Sirve hacer la lista:</p><ul><li><b>Enlaces internos rotos.</b> Un enlace a <code>/blog/2025/cuentos-del-rio/</code> que se escribió a mano (la dirección real es <code>/blog/2025/como-ilustre-cuentos-del-rio/</code>), o que dejó de existir porque se cambió el <code>permalink</code> o se borró la página.</li><li><b>Imágenes rotas o sin texto alternativo.</b> El archivo cambió de nombre o de carpeta, o se agregó una imagen sin <code>alt</code>, algo que los lectores de pantalla necesitan (la accesibilidad del marcado está en <a href="https://aaramirez.github.io/paginas-web/08-accesibilidad-del-marcado.html" target="_blank" rel="noopener">«Páginas web»</a>).</li><li><b>Rutas que no llevan la <code>baseurl</code>.</b> El error del capítulo 9: funciona en tu computador y falla en el sitio de proyecto.</li><li><b>Enlaces a otros sitios que murieron.</b> Sitios que cierran, páginas que cambian de dirección. No es culpa tuya, pero la persona que hace clic lo ve igual.</li><li><b>Estilos que dejan de cargarse.</b> Un error de Sass que impide generar <code>estilos.css</code>, o una ruta mal escrita. La página sale sin diseño.</li><li><b>Cosas que faltan en la página.</b> La analítica olvidada del capítulo 10, una descripción que desapareció, una página sin <code>title</code>.</li><li><b>Errores de construcción.</b> Una etiqueta de Liquid sin cerrar, un include que no existe, una gema que no se instala.</li></ul><p>Estas siete categorías tienen una cosa en común: <b>no necesitan criterio, solo constancia</b>. Una máquina las revisa mejor que una persona, y las revisa todas las veces. Y se reparten en tres lugares donde puede mirar la máquina: el resultado construido (<code>_site/</code>, donde se ven enlaces, imágenes y rutas), la página en un navegador (donde se miden accesibilidad y rendimiento) y el proceso de construcción (donde aparecen los errores).</p><p>Hay una trampa que conviene conocer desde ahora, porque ninguna de estas revisiones la ve. <b>No todos los errores detienen la construcción.</b> En esta máquina, un artículo con una línea mal escrita en su front matter (la ficha de datos entre rayas al inicio del archivo, escrita en <b>YAML</b>, <i>YAML Ain't Markup Language</i>, un formato de texto para datos; aquí, una descripción con comillas mal puestas) hizo que Jekyll imprimiera «Error: YAML Exception reading … _posts/2025-03-14-como-ilustre-cuentos-del-rio.md» y siguiera: la construcción terminó con éxito (código de salida 0). Pero el artículo no salió bien: Jekyll lo trató como si no tuviera front matter. Quedó en otra dirección (<code>/blog/2026/2025-03-14-como-ilustre-cuentos-del-rio/</code>, con la fecha de hoy y el nombre del archivo), sin título (en la lista del blog, un enlace vacío) y sin su descripción ni su imagen; y la dirección de siempre, <code>/blog/2025/como-ilustre-cuentos-del-rio/</code>, dejó de existir. <code>html-proofer</code> dio «finished successfully», porque nada enlazaba a la dirección vieja. Si algo la hubiera enlazado, sí habría fallado. La defensa es leer el registro de la construcción buscando la palabra <code>Error</code>, aunque la ejecución salga en verde.</p></div><figure class="fig fig-esquema" id="11-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 450" style="min-width:760px" role="img" aria-label="Qué se rompe y quién lo mira. Tabla de tres columnas. Enlace interno roto, imagen perdida o sin alt y ruta sin baseurl se ven en la carpeta _site y los revisa html-proofer. Enlace externo muerto se ve en internet y se revisa aparte, porque el flujo lo apaga con disable-external. Estilo que no carga se ve en el navegador y en el registro de Sass, y lo mide Lighthouse CI. Algo que falta en la página, como la analítica, se ve en _site y se busca con grep. Error de construcción se ve en el registro de la acción y lo detiene el propio flujo. Una nota advierte que un front matter roto puede dejar un artículo en otra dirección y sin título con el registro en verde.">
+<defs>
+<marker id="f11d1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="f11d1-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker>
+<marker id="f11d1-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker>
+<marker id="f11d1-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker>
+</defs>
+<text x="22" y="30" class="t t-xs t-m">LO QUE SE ROMPE</text>
+<text x="338" y="30" class="t t-xs t-m">DÓNDE SE VE</text>
+<text x="604" y="30" class="t t-xs t-m">QUIÉN LO REVISA</text>
+<path d="M14 38H886" class="ln" style="stroke:var(--line)"/>
+<text x="22" y="64" class="t t-s t-b">Enlace interno roto</text>
+<text x="338" y="64" class="t t-s">carpeta _site/ (HTML)</text>
+<rect x="596" y="46" width="290" height="30" rx="8" class="c-apl"/>
+<text x="741" y="66" class="t t-s t-b k-apl" text-anchor="middle">html-proofer</text>
+<path d="M14 80H886" class="ln" style="stroke:var(--line)"/>
+<text x="22" y="106" class="t t-s t-b">Imagen perdida o sin alt</text>
+<text x="338" y="106" class="t t-s">carpeta _site/ (HTML)</text>
+<rect x="596" y="88" width="290" height="30" rx="8" class="c-apl"/>
+<text x="741" y="108" class="t t-s t-b k-apl" text-anchor="middle">html-proofer</text>
+<path d="M14 122H886" class="ln" style="stroke:var(--line)"/>
+<text x="22" y="148" class="t t-s t-b">Ruta sin baseurl</text>
+<text x="338" y="148" class="t t-s">carpeta _site/ (HTML)</text>
+<rect x="596" y="130" width="290" height="30" rx="8" class="c-apl"/>
+<text x="741" y="150" class="t t-s t-b k-apl" text-anchor="middle">html-proofer</text>
+<path d="M14 164H886" class="ln" style="stroke:var(--line)"/>
+<text x="22" y="190" class="t t-s t-b">Enlace externo muerto</text>
+<text x="338" y="190" class="t t-s">internet</text>
+<rect x="596" y="172" width="290" height="30" rx="8" class="caja"/>
+<text x="741" y="192" class="t t-s t-b " text-anchor="middle">revisión aparte (apagada)</text>
+<path d="M14 206H886" class="ln" style="stroke:var(--line)"/>
+<text x="22" y="232" class="t t-s t-b">Estilo que no carga</text>
+<text x="338" y="232" class="t t-s">la página en un navegador</text>
+<rect x="596" y="214" width="290" height="30" rx="8" class="c-tra"/>
+<text x="741" y="234" class="t t-s t-b k-tra" text-anchor="middle">Lighthouse CI y el registro</text>
+<path d="M14 248H886" class="ln" style="stroke:var(--line)"/>
+<text x="22" y="274" class="t t-s t-b">Algo que falta (analítica)</text>
+<text x="338" y="274" class="t t-s">carpeta _site/ (HTML)</text>
+<rect x="596" y="256" width="290" height="30" rx="8" class="caja"/>
+<text x="741" y="276" class="t t-s t-b " text-anchor="middle">una búsqueda con grep</text>
+<path d="M14 290H886" class="ln" style="stroke:var(--line)"/>
+<text x="22" y="316" class="t t-s t-b">Error de construcción</text>
+<text x="338" y="316" class="t t-s">registro de la acción</text>
+<rect x="596" y="298" width="290" height="30" rx="8" class="c-red"/>
+<text x="741" y="318" class="t t-s t-b k-red" text-anchor="middle">el propio flujo (rojo)</text>
+<path d="M14 336H886" class="ln" style="stroke:var(--line)"/>
+<rect x="14" y="358" width="872" height="70" rx="8" class="caja" style="stroke:var(--warm);fill:var(--warm-soft)"/>
+<text x="30" y="384" class="t t-s t-b" style="fill:var(--warm)">Ojo: no todo error detiene la construcción.</text>
+<text x="30" y="406" class="t t-s">Un front matter con YAML roto deja un artículo en otra dirección y sin título, con el registro en verde.</text>
+</svg></div><figcaption><b>Qué se rompe y quién lo mira.</b> Una tabla de tres columnas. A la izquierda, lo que se rompe: enlace interno roto, imagen perdida o sin <code>alt</code>, ruta sin <code>baseurl</code>, enlace externo muerto, estilo que no carga, algo que falta en la página y error de construcción. En el centro, el lugar donde se ve: la carpeta <code>_site/</code> construida, la página en un navegador y el registro de la construcción. A la derecha, la herramienta que lo revisa: <code>html-proofer</code> (enlaces, imágenes y rutas en <code>_site/</code>), Lighthouse CI (accesibilidad, rendimiento y SEO, <i>Search Engine Optimization</i>, optimización para buscadores, en el navegador) y el registro de la acción (errores de construcción). Una nota señala que un front matter roto puede dejar un artículo en otra dirección y sin título sin detener la construcción.</figcaption></figure></section>
+<section><h2>Revisar el resultado con <code>html-proofer</code></h2><div class="prose"><p><b><code>html-proofer</code></b> es una herramienta de línea de comandos, hecha en Ruby, que lee una carpeta de archivos HTML y revisa lo que hay en ellos. No lee tu código fuente de Jekyll: lee el <b>resultado</b>, <code>_site/</code>, que es lo que de verdad se entrega. Por defecto corre tres comprobaciones: enlaces (<code>Links</code>), imágenes (<code>Images</code>) y scripts (<code>Scripts</code>). La documentación de la herramienta las describe así: que cada enlace interno funcione (también las anclas, como <code>#contenido</code>), que cada imagen interna exista y tenga atributo <code>alt</code>, y que cada script interno exista.</p><p>Se instala como una gema, en un grupo aparte del <code>Gemfile</code> para que no se cargue al construir el sitio:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">group :test do</span>
+<span class="ln">  gem "html-proofer", "~&gt; 4.4"</span>
+<span class="ln">end</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Este curso usa la serie 4.4 (4.4.3 en el ejemplo), porque la 5 exige Ruby 3.1 o más nuevo. Se corre sobre la carpeta construida:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>bundle exec htmlproofer ./_site --disable-external=true</code><button type="button" class="copiar">Copiar</button></div></div></div><p>La opción <code>--disable-external=true</code> apaga la comprobación de enlaces <b>externos</b> (a otros sitios). Parece una pérdida, y es una decisión a favor de la estabilidad. Un enlace externo depende de un sitio que no controlas: puede estar caído un rato, limitar las consultas o bloquear a los programas. Si cada caída ajena detuviera tu publicación, aprenderías a ignorar el rojo. Los enlaces externos se revisan aparte, de vez en cuando, y los internos (los que sí controlas) en cada cambio.</p><p>Así respondió en esta máquina sobre <code>cap11_mantener/</code> construida para producción:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">Running 3 checks (Images, Links, Scripts) in ["./_site"] on *.html files...</span>
+<span class="ln">Checking 15 internal links</span>
+<span class="ln">Checking internal link hashes in 13 files</span>
+<span class="ln">Ran on 13 files!</span>
+<span class="ln"></span>
+<span class="ln">HTML-Proofer finished successfully.</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Y así, después de agregar a <code>contacto.md</code> un enlace a una dirección que no existe y una imagen sin <code>alt</code>, que además apunta a un archivo que no existe:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">For the Images check, the following failures were found:</span>
+<span class="ln"></span>
+<span class="ln">* At ./_site/contacto/index.html:102:</span>
+<span class="ln"></span>
+<span class="ln">  image /assets/img/rocio-300.jpg does not have an alt attribute</span>
+<span class="ln"></span>
+<span class="ln">* At ./_site/contacto/index.html:102:</span>
+<span class="ln"></span>
+<span class="ln">  internal image /assets/img/rocio-300.jpg does not exist</span>
+<span class="ln"></span>
+<span class="ln">For the Links &gt; Internal check, the following failures were found:</span>
+<span class="ln"></span>
+<span class="ln">* At ./_site/contacto/index.html:100:</span>
+<span class="ln"></span>
+<span class="ln">  internally linking to /blog/2025/cuentos-del-rio/, which does not exist</span>
+<span class="ln"></span>
+<span class="ln">HTML-Proofer found 3 failures!</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Cada fallo dice <b>en qué archivo y en qué línea</b> del HTML construido, y qué pasó. La línea es de <code>_site/contacto/index.html</code>, no de <code>contacto.md</code>: ahí se ve que hay que traducir, pero el nombre de la carpeta (<code>contacto/</code>) y el texto del enlace suelen bastar para encontrar el origen. Cuando hay fallos, <code>html-proofer</code> termina con un código de salida distinto de cero, y ese código es lo que hace que una acción de GitHub se ponga en rojo.</p><p>Este paso vive en el flujo de publicación, <b>entre construir y subir</b>. Mira <code>cap11_mantener/.github/workflows/pages.yml</code>: el paso nuevo está dentro del trabajo <code>construir</code>, después de «Construir con Jekyll» y antes de «Subir el sitio construido»:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">      - name: Revisar el resultado con html-proofer</span>
+<span class="ln">        run: bundle exec htmlproofer ./_site --disable-external=true</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Como <code>publicar</code> tiene <code>needs: construir</code> (capítulo 9), un sitio con enlaces o imágenes rotos <b>no se publica</b>: la página anterior sigue en línea hasta que se corrija. Esa es la idea del capítulo: que el fallo se vea antes de que lo vea el visitante.</p><p>Para que el fallo se vea aún más temprano, <code>pages.yml</code> cambia en tres lugares respecto del capítulo 9. El primero es el disparador: además del push a <code>main</code> y del botón «Run workflow», corre en cada pull request hacia <code>main</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">on:</span>
+<span class="ln">  push:</span>
+<span class="ln">    branches: [main]</span>
+<span class="ln">  pull_request:</span>
+<span class="ln">    branches: [main]</span>
+<span class="ln">  workflow_dispatch:</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>El segundo es una condición en el trabajo <code>publicar</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">  publicar:</span>
+<span class="ln">    needs: construir</span>
+<span class="ln">    if: github.event_name != 'pull_request'</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>github.event_name</code> dice qué evento disparó la ejecución. Así, un pull request <b>construye y revisa, pero no publica</b>: <code>construir</code> corre completo (con <code>html-proofer</code>) y <code>publicar</code> se salta. Solo un push a <code>main</code>, o el botón, entrega el sitio. Con un enlace roto, el pull request queda en rojo antes de que alguien lo una.</p><p>El tercer cambio, más discreto, está en la <code>concurrency</code> (la del capítulo 9, que impide dos publicaciones a la vez): pasa de <code>group: pages</code> a <code>group: pages-${{ github.ref }}</code>, un grupo por rama. Según la documentación de GitHub, en un mismo grupo solo puede haber una ejecución pendiente, y una pendiente nueva reemplaza a la anterior. Con un solo grupo, un pull request podía reemplazar a una publicación de <code>main</code> que esperaba su turno. Con un grupo por rama, un pull request no cancela una publicación pendiente de <code>main</code>.</p><p>Dos cosas más que saber de <code>html-proofer</code>:</p><ul><li><b>Las rutas de una subcarpeta.</b> Si el sitio se construye con una <code>baseurl</code> como <code>/portafolio</code> (un sitio de proyecto), <code>html-proofer</code> busca en el disco <code>/portafolio/assets/…</code> y no lo encuentra, porque la carpeta <code>_site/</code> no está dentro de <code>/portafolio/</code>. En esta máquina, esa construcción produjo falsos fallos («internal image /portafolio/assets/img/… does not exist»). La herramienta tiene una opción, <code>--swap-urls</code>, para reescribir el prefijo antes de revisar; consulta su documentación según tu caso. En un sitio de usuario, como el de Rocío, con la <code>baseurl</code> vacía, no hace falta nada.</li><li><b><code>alt</code> vacío es válido.</b> Por omisión, <code>&lt;img alt=""&gt;</code> pasa, porque es la forma correcta de marcar una imagen decorativa. Lo que se marca es la imagen <b>sin</b> el atributo.</li></ul><p><b>En Windows</b>, <code>html-proofer</code> necesita la biblioteca <code>libcurl</code>. En esta máquina, al correrlo por primera vez falló con «Could not open library 'libcurl'», y hubo que ponerla al alcance de Ruby. En Linux y en las ejecuciones de GitHub Actions, la biblioteca ya viene, y no hace falta hacer nada. Lo más simple en Windows es no pelearte con eso: deja la revisión a la acción de GitHub (corre igual en cada push y en cada pull request) o usa WSL (<i>Windows Subsystem for Linux</i>, un Linux dentro de Windows) y corre allí los comandos de macOS y Linux. (Un aviso que sí aparece en Windows, «Process.fork is not supported by this Ruby», es inofensivo.)</p></div><figure class="fig fig-flujo" id="11-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 420" style="min-width:760px" role="img" aria-label="La revisión antes de publicar. Dos trabajos. El trabajo construir corre en un push a main, en un pull request y con el botón Run workflow; tiene seis pasos de izquierda a derecha: descargar el código, instalar Ruby y las gemas, configurar Pages, construir con Jekyll en producción, revisar con html-proofer, resaltado, y subir el sitio como artefacto. Debajo del paso de revisión sale una bifurcación: si html-proofer encuentra fallos, termina con un código de salida distinto de cero, el trabajo queda en rojo, no se sube el artefacto y el trabajo publicar no se ejecuta, así que la página anterior sigue en línea. Si todo está bien y el evento es un push a main, el flujo sigue hasta el trabajo publicar, que publica en GitHub Pages. En un pull request, publicar se salta por su condición if.">
+<defs>
+<marker id="f11d2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="f11d2-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker>
+<marker id="f11d2-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker>
+<marker id="f11d2-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker>
+</defs>
+<rect x="14" y="14" width="872" height="150" rx="8" class="caja" style="stroke-dasharray:4 4"/>
+<text x="28" y="36" class="t t-s t-b">trabajo «construir»   (corre en push a main, en pull request y en «Run workflow»)</text>
+<rect x="26" y="56" width="120" height="64" rx="8" class="caja"/>
+<text x="86.0" y="84.5" class="t t-s" text-anchor="middle">descargar</text>
+<text x="86.0" y="99.5" class="t t-s" text-anchor="middle">el código</text>
+<path d="M146 88H168" class="ln" style="stroke:var(--good)" marker-end="url(#f11d2-g)"/>
+<rect x="168" y="56" width="120" height="64" rx="8" class="caja"/>
+<text x="228.0" y="84.5" class="t t-s" text-anchor="middle">instalar Ruby</text>
+<text x="228.0" y="99.5" class="t t-s" text-anchor="middle">y las gemas</text>
+<path d="M288 88H310" class="ln" style="stroke:var(--good)" marker-end="url(#f11d2-g)"/>
+<rect x="310" y="56" width="120" height="64" rx="8" class="caja"/>
+<text x="370.0" y="84.5" class="t t-s" text-anchor="middle">configurar</text>
+<text x="370.0" y="99.5" class="t t-s" text-anchor="middle">Pages</text>
+<path d="M430 88H452" class="ln" style="stroke:var(--good)" marker-end="url(#f11d2-g)"/>
+<rect x="452" y="56" width="120" height="64" rx="8" class="caja"/>
+<text x="512.0" y="84.5" class="t t-s" text-anchor="middle">jekyll build</text>
+<text x="512.0" y="99.5" class="t t-s" text-anchor="middle">(production)</text>
+<path d="M572 88H594" class="ln" style="stroke:var(--good)" marker-end="url(#f11d2-g)"/>
+<rect x="594" y="56" width="120" height="64" rx="8" class="c-apl" style="stroke-width:2.2"/>
+<text x="654.0" y="84.5" class="t t-s" text-anchor="middle">revisar con</text>
+<text x="654.0" y="99.5" class="t t-s" text-anchor="middle">html-proofer</text>
+<path d="M714 88H736" class="ln" style="stroke:var(--good)" marker-end="url(#f11d2-g)"/>
+<rect x="736" y="56" width="120" height="64" rx="8" class="caja"/>
+<text x="796.0" y="84.5" class="t t-s" text-anchor="middle">subir el sitio</text>
+<text x="796.0" y="99.5" class="t t-s" text-anchor="middle">(artefacto)</text>
+<path d="M654 120V204" class="ln" style="stroke:var(--warm)" marker-end="url(#f11d2-w)"/>
+<rect x="470" y="208" width="300" height="76" rx="8" class="caja" style="stroke:var(--warm);fill:var(--warm-soft)"/>
+<text x="620.0" y="235.0" class="t t-s" text-anchor="middle">si hay fallos: código de salida ≠ 0</text>
+<text x="620.0" y="250.0" class="t t-s" text-anchor="middle">el trabajo termina en rojo</text>
+<text x="620.0" y="265.0" class="t t-s" text-anchor="middle">no se sube nada</text>
+<text x="664" y="168" class="t t-xs" style="fill:var(--warm)">fallos</text>
+<rect x="14" y="304" width="872" height="100" rx="8" class="caja" style="stroke-dasharray:4 4"/>
+<text x="28" y="326" class="t t-s t-b">trabajo «publicar»   (needs: construir · if: github.event_name != 'pull_request')</text>
+<rect x="736" y="338" width="138" height="54" rx="8" class="c-red"/>
+<text x="805.0" y="361.5" class="t t-s" text-anchor="middle">publicar en</text>
+<text x="805.0" y="376.5" class="t t-s" text-anchor="middle">GitHub Pages</text>
+<path d="M796 120V338" class="ln" style="stroke:var(--good)" marker-end="url(#f11d2-g)"/>
+<text x="806" y="230" class="t t-xs" style="fill:var(--good)">todo bien</text>
+<text x="30" y="356" class="t t-s">Solo si «construir» terminó bien y no es un pull request.</text>
+<text x="30" y="376" class="t t-s t-m">En rojo o en un pull request, publicar se salta: sigue la página anterior.</text>
+</svg></div><figcaption><b>La revisión antes de publicar.</b> Un flujo de izquierda a derecha con dos trabajos. El trabajo «construir» corre en tres casos: un push a <code>main</code>, un pull request hacia <code>main</code> y el botón «Run workflow». Sus pasos: «descargar el código», «instalar Ruby y las gemas», «configurar Pages», «construir con Jekyll» (<code>JEKYLL_ENV=production</code>), «revisar con <code>html-proofer</code>» (resaltado) y «subir el sitio construido». En el trabajo «publicar», que lleva <code>needs: construir</code> y <code>if: github.event_name != 'pull_request'</code>: «publicar en GitHub Pages». Una compuerta entre el paso de revisión y lo que sigue: si <code>html-proofer</code> encuentra fallos (código de salida distinto de cero), el trabajo termina en rojo, no se sube el artefacto y «publicar» no se ejecuta; la página en línea sigue siendo la anterior. Si todo está bien, un push a <code>main</code> sigue hasta publicar; en un pull request, «publicar» se salta y no entrega nada.</figcaption></figure><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Deja que <code>html-proofer</code> te diga qué rompiste</h3></div><p>Vas a revisar el sitio de Rocío, romperlo a propósito y leer el informe. Trabaja en una <b>copia</b> de <code>cap11_mantener/</code>, no en la original. En macOS y Linux, los comandos funcionan tal cual. En Windows, <code>html-proofer</code> necesita <code>libcurl</code> (mira la nota de arriba): ahí corre solo la construcción, y la revisión (la última línea de macOS y Linux) la haces en WSL o la dejas a la acción de GitHub.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>Copy-Item -Recurse cap11_mantener prueba-proofer</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd prueba-proofer</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>bundle install</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>$env:JEKYLL_ENV = "production"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>bundle exec jekyll build</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Remove-Item Env:JEKYLL_ENV</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cp -r cap11_mantener prueba-proofer</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd prueba-proofer</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>bundle install</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>JEKYLL_ENV=production bundle exec jekyll build</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>bundle exec htmlproofer ./_site --disable-external=true</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Lee la salida de la primera revisión.</span></li><li><span>Abre <code>contacto.md</code> y agrega al final dos líneas: <code>Mira mi [proceso](/blog/2025/cuentos-del-rio/).</code> y <code>&lt;img src="/assets/img/rocio-300.jpg" width="300" height="200"&gt;</code>.</span></li><li><span>Vuelve a construir y a correr <code>html-proofer</code>, con los mismos dos comandos de construcción y revisión. (En Windows, construye y abre <code>_site/contacto/index.html</code> para ver ahí la imagen y el enlace; la lista de fallos es la que dan macOS, Linux, WSL o la acción.)</span></li><li><span>Corrige el enlace (usa <code>/blog/2025/como-ilustre-cuentos-del-rio/</code>), cambia la imagen a una que exista (<code>/assets/img/rocio-400.jpg</code>) con <code>alt="Retrato de Rocío"</code>, y repite.</span></li></ol><p><b>Qué observar:</b> en esta máquina, la revisión limpia terminó con «HTML-Proofer finished successfully» después de revisar 15 enlaces internos en 13 archivos. Con los dos cambios, dio tres fallos: la imagen sin <code>alt</code>, la imagen que no existe y el enlace interno roto, cada uno con su archivo y su línea; y el comando terminó con código 1. El número de enlaces y de archivos cambia si cambias el sitio. Cuando termines, borra la carpeta <code>prueba-proofer</code>.</p></div></section>
+<section><h2>Accesibilidad y rendimiento con Lighthouse en la integración continua</h2><div class="prose"><p><b>Lighthouse</b> es la herramienta de Google que ya usaste en las herramientas del navegador en «Páginas web»: abre una página en un Chrome, la mide y da notas de 0 a 100 en cuatro categorías (rendimiento, accesibilidad, buenas prácticas y SEO). <b>Lighthouse CI</b> (<i>Continuous Integration</i>, integración continua) es el mismo programa, pero para correr <b>solos, en cada cambio</b>, con un archivo de umbrales: si una nota baja de lo que acordaste, el flujo falla. Qué mide el rendimiento a fondo (las Core Web Vitals) está en el capítulo de <a href="https://aaramirez.github.io/frontend/10-rendimiento.html" target="_blank" rel="noopener">rendimiento de «Frontend»</a>; aquí solo se automatiza.</p><p>En el ejemplo corre en cada pull request, la propuesta de cambio de la que se habló al empezar. Es el momento ideal para revisar, porque todavía no se publicó nada. (Las ramas y los pull requests están en <a href="https://aaramirez.github.io/devops/02-git.html" target="_blank" rel="noopener">«DevOps»</a>.) El flujo es <code>cap11_mantener/.github/workflows/lighthouse.yml</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">name: Lighthouse</span>
+<span class="ln"></span>
+<span class="ln">on:</span>
+<span class="ln">  pull_request:</span>
+<span class="ln"></span>
+<span class="ln">permissions:</span>
+<span class="ln">  contents: read</span>
+<span class="ln"></span>
+<span class="ln">jobs:</span>
+<span class="ln">  lighthouse:</span>
+<span class="ln">    runs-on: ubuntu-latest</span>
+<span class="ln">    steps:</span>
+<span class="ln">      - name: Descargar el código</span>
+<span class="ln">        uses: actions/checkout@v7</span>
+<span class="ln"></span>
+<span class="ln">      - name: Instalar Ruby y las gemas</span>
+<span class="ln">        uses: ruby/setup-ruby@v1</span>
+<span class="ln">        with:</span>
+<span class="ln">          ruby-version: "3.3"</span>
+<span class="ln">          bundler-cache: true</span>
+<span class="ln"></span>
+<span class="ln">      - name: Construir con Jekyll</span>
+<span class="ln">        run: bundle exec jekyll build</span>
+<span class="ln">        env:</span>
+<span class="ln">          JEKYLL_ENV: production</span>
+<span class="ln"></span>
+<span class="ln">      - name: Instalar Node</span>
+<span class="ln">        uses: actions/setup-node@v7</span>
+<span class="ln">        with:</span>
+<span class="ln">          node-version: 22</span>
+<span class="ln"></span>
+<span class="ln">      - name: Medir con Lighthouse CI</span>
+<span class="ln">        run: npx --yes @lhci/cli@0.17.x autorun</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 33 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Construye el sitio (igual que antes) e instala <b>Node</b> (<i>Node.js</i>, el entorno que ejecuta programas escritos en JavaScript fuera del navegador), donde corre Lighthouse CI (solo en el ejecutor de GitHub: no necesitas Node en tu computador, y no hay que instalar Docker). El comando <code>npx</code> (<i>Node Package eXecute</i>, «ejecutar un paquete de Node») baja Lighthouse CI y lo corre en el momento, sin instalarlo. Después corre <code>lhci autorun</code>, que mide las páginas, compara con los umbrales y, si quieres, sube los informes. Lo que mide y qué exige se escribe en <code>lighthouserc.json</code>, en la raíz:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">{</span>
+<span class="ln">  "ci": {</span>
+<span class="ln">    "collect": {</span>
+<span class="ln">      "staticDistDir": "./_site",</span>
+<span class="ln">      "url": ["index.html", "proyectos/index.html", "contacto/index.html", "blog/index.html"],</span>
+<span class="ln">      "numberOfRuns": 1</span>
+<span class="ln">    },</span>
+<span class="ln">    "assert": {</span>
+<span class="ln">      "assertions": {</span>
+<span class="ln">        "categories:accessibility": ["error", { "minScore": 0.9 }],</span>
+<span class="ln">        "categories:seo": ["error", { "minScore": 0.9 }],</span>
+<span class="ln">        "categories:best-practices": ["warn", { "minScore": 0.9 }],</span>
+<span class="ln">        "categories:performance": ["warn", { "minScore": 0.8 }]</span>
+<span class="ln">      }</span>
+<span class="ln">    },</span>
+<span class="ln">    "upload": { "target": "temporary-public-storage" }</span>
+<span class="ln">  }</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Cómo se lee, con la documentación de Lighthouse CI en la mano:</p><ul><li><b><code>collect</code></b> dice qué medir. <code>staticDistDir</code> apunta a la carpeta construida, y Lighthouse CI levanta un servidor local solo para medirla; <code>url</code> lista las páginas, relativas a esa carpeta; <code>numberOfRuns</code> es cuántas veces medir cada una (por omisión son 3; una sola es más rápida pero más variable).</li><li><b><code>assert</code></b> dice qué exigir. Cada línea nombra una categoría, un <b>nivel</b> (<code>error</code> detiene el flujo; <code>warn</code> solo avisa) y una nota mínima de 0 a 1. Aquí, accesibilidad y SEO son obligatorios (0,9 mínimo) y rendimiento y buenas prácticas solo avisan. Esa asimetría es una decisión: la accesibilidad es algo que debes cumplir, mientras que el rendimiento varía de una corrida a otra.</li><li><b><code>upload</code></b> dice dónde dejar los informes. <code>temporary-public-storage</code> los sube a un almacenamiento <b>público y temporal</b>: cualquiera que tenga el enlace puede abrir el informe. La documentación lo advierte; para un portafolio es aceptable, y para algo privado no.</li></ul><p>Esto es lo que midió en esta máquina sobre <code>cap11_mantener/</code> construido para producción (una corrida por página): la portada, <code>contacto/</code> y todas las categorías sacaron 100; <code>proyectos/</code> y <code>blog/</code> sacaron 100 en accesibilidad, buenas prácticas y SEO, y 96 en rendimiento. Con los umbrales de arriba, las cuatro páginas pasaron. Los números de rendimiento cambian con el computador y de una corrida a otra.</p><p>Y un contraste útil. Con los cambios de la práctica anterior (un enlace roto y una imagen sin <code>alt</code> que además no existe), Lighthouse CI midió en <code>contacto/</code> accesibilidad 94, buenas prácticas 96 y SEO 92: las notas bajaron, pero se quedaron sobre el umbral de 0,9 y ningún aserto falló. <code>html-proofer</code>, con el mismo cambio, dio tres fallos. Las dos herramientas <b>no se reemplazan</b>: una cuenta cosas concretas y exactas (este enlace no existe), y la otra mide una nota general con umbrales que tú eliges.</p><p>Dos precisiones sobre el flujo. Primero, el <code>@0.17.x</code> fija una serie de versiones de Lighthouse CI: acepta los parches de esa serie y no salta a otra por sorpresa. Como está escrito dentro de un comando, <b>Dependabot no lo ve</b> (la siguiente sección lo explica): si algún día quieres otra serie, la cambias tú. Segundo, mira qué no hay en este flujo: no corre <code>html-proofer</code>, y no hace falta, porque esa revisión vive en <code>pages.yml</code>, que corre también en cada pull request (<code>on: pull_request</code>, visto arriba). Un pull request con un enlace roto, entonces, queda en <b>rojo</b> en <code>construir</code>, aunque <code>publicar</code> se salte por su <code>if</code> y no entregue nada. Los dos flujos corren a la vez, cada uno con su resultado, y el pull request muestra las dos marcas.</p></div><figure class="fig fig-flujo" id="11-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 470" style="min-width:780px" role="img" aria-label="Lighthouse CI en cada pull request. Cinco participantes: una persona, el repositorio, el flujo lighthouse.yml, el servidor local de Lighthouse CI con Chrome y la pantalla del pull request. Uno: la persona abre un pull request. Dos: el repositorio dispara lighthouse.yml. Tres: el flujo construye el sitio en producción, instala Node y corre lhci autorun. Cuatro: lhci levanta un servidor local sobre la carpeta _site y mide cuatro páginas con Chrome. Cinco: compara las notas con lighthouserc.json. Seis: el resultado vuelve al pull request como una marca verde o roja. Accesibilidad y SEO son de nivel error con mínimo 0,9; rendimiento y buenas prácticas son de nivel warn.">
+<defs>
+<marker id="f11d3-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="f11d3-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker>
+<marker id="f11d3-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker>
+<marker id="f11d3-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker>
+</defs>
+<rect x="5" y="14" width="140" height="44" rx="8" class="d-casa"/>
+<text x="75" y="33" class="t t-s t-b k-casa" text-anchor="middle">una persona</text>
+<text x="75" y="49" class="t t-xs t-m" text-anchor="middle">AUTOR DEL CAMBIO</text>
+<path d="M75 58V460" class="vida"/>
+<rect x="190" y="14" width="140" height="44" rx="8" class="c-apl"/>
+<text x="260" y="33" class="t t-s t-b k-apl" text-anchor="middle">repositorio</text>
+<text x="260" y="49" class="t t-xs t-m" text-anchor="middle">EN GITHUB</text>
+<path d="M260 58V460" class="vida"/>
+<rect x="380" y="14" width="140" height="44" rx="8" class="c-tra"/>
+<text x="450" y="33" class="t t-s t-b k-tra" text-anchor="middle">lighthouse.yml</text>
+<text x="450" y="49" class="t t-xs t-m" text-anchor="middle">UBUNTU · NODE</text>
+<path d="M450 58V460" class="vida"/>
+<rect x="570" y="14" width="140" height="44" rx="8" class="c-red"/>
+<text x="640" y="33" class="t t-s t-b k-red" text-anchor="middle">lhci + Chrome</text>
+<text x="640" y="49" class="t t-xs t-m" text-anchor="middle">SERVIDOR LOCAL</text>
+<path d="M640 58V460" class="vida"/>
+<rect x="755" y="14" width="140" height="44" rx="8" class="caja"/>
+<text x="825" y="33" class="t t-s t-b " text-anchor="middle">pull request</text>
+<text x="825" y="49" class="t t-xs t-m" text-anchor="middle">LA PANTALLA</text>
+<path d="M825 58V460" class="vida"/>
+<path d="M75 100H255" class="ln" style="stroke:var(--accent)" marker-end="url(#f11d3-c)"/>
+<text x="84" y="92" class="t t-s t-b">① abre un pull request</text>
+<path d="M260 140H445" class="ln" marker-end="url(#f11d3-a)"/>
+<text x="270" y="132" class="t t-s">② dispara el flujo</text>
+<rect x="443" y="160" width="14" height="60" rx="4" class="c-tra"/>
+<text x="436" y="178" class="t t-s t-b" text-anchor="end">③ construye _site/ (production)</text>
+<text x="436" y="198" class="t t-s" text-anchor="end">instala Node y corre lhci autorun</text>
+<path d="M450 252H635" class="ln" style="stroke:var(--accent)" marker-end="url(#f11d3-c)"/>
+<text x="460" y="244" class="t t-s t-b">④ mide 4 páginas con Chrome</text>
+<rect x="633" y="262" width="14" height="50" rx="4" class="c-red"/>
+<text x="656" y="282" class="t t-s">servidor local sobre</text>
+<text x="656" y="298" class="t t-s">_site/ (sin red)</text>
+<path d="M640 340H455" class="ln" marker-end="url(#f11d3-a)"/>
+<text x="466" y="332" class="t t-s">⑤ compara con los umbrales</text>
+<path d="M450 392H820" class="ln" style="stroke:var(--good)" marker-end="url(#f11d3-g)"/>
+<text x="470" y="384" class="t t-s t-b">⑥ marca verde o roja en el pull request</text>
+<rect x="14" y="410" width="380" height="44" rx="8" class="caja" style="stroke-dasharray:4 4"/>
+<text x="24" y="428" class="t t-xs">accesibilidad y SEO: error (mínimo 0,9)</text>
+<text x="24" y="444" class="t t-xs">rendimiento y buenas prácticas: warn</text>
+</svg></div><figcaption><b>Lighthouse CI en cada pull request.</b> Cinco participantes con líneas de vida: una persona, el repositorio, el flujo <code>lighthouse.yml</code>, el servidor local de Lighthouse CI y la pantalla del pull request. ① La persona abre un pull request. ② El repositorio dispara <code>lighthouse.yml</code> (y también <code>pages.yml</code>, que construye y revisa con <code>html-proofer</code>; esta figura sigue solo el primero). ③ El flujo construye el sitio con <code>JEKYLL_ENV=production</code>, instala Node y corre <code>lhci autorun</code>. ④ <code>lhci</code> levanta un servidor local sobre <code>_site/</code> y mide cuatro páginas con Chrome. ⑤ Compara las notas con <code>lighthouserc.json</code>: accesibilidad y SEO en nivel <code>error</code>, rendimiento y buenas prácticas en <code>warn</code>. ⑥ El resultado vuelve al pull request como una marca verde o roja. Una nota: «<code>upload</code> publica el informe en un almacenamiento público y temporal».</figcaption></figure></section>
+<section><h2>Actualizar Jekyll y las gemas sin sorpresas</h2><div class="prose"><p>Un sitio que no se toca durante un año acumula versiones viejas: Jekyll, sus complementos, las acciones de GitHub. Actualizar de golpe, después de mucho tiempo, es la forma de que algo se rompa y no sepas qué. Actualizar <b>un poco, seguido, con revisiones automáticas</b>, es la forma de que casi nunca pase nada.</p><p>Dos archivos controlan las versiones de las gemas, y conviene no confundirlos:</p><ul><li>El <b><code>Gemfile</code></b> dice qué rangos aceptas. <code>gem "jekyll", "~&gt; 4.4"</code> significa «4.4 o más nueva, pero menor que 5.0»: acepta parches y versiones menores, y se detiene antes de un cambio mayor.</li><li>El <b><code>Gemfile.lock</code></b> dice qué versiones exactas se instalaron (Jekyll 4.4.1, kramdown 2.6.1, Liquid 4.0.4, y así). Es el que hace que tu computador y el ejecutor de GitHub construyan igual. Se actualiza solo cuando tú lo pides.</li></ul><p>Para ver qué hay de nuevo, Bundler tiene <code>bundle outdated</code>. Sobre <code>cap11_mantener/</code>, el 12 de diciembre de 2026, listó entre otras: <code>html-proofer</code> 4.4.3 con 5.2.3 disponible (el <code>Gemfile</code> pide <code>~&gt; 4.4</code>, así que no la tomará), <code>jekyll-sass-converter</code> 3.0.0 con 3.1.0, <code>liquid</code> 4.0.4 con 5.14.1 y <code>sass-embedded</code> 1.69.5 con 1.109.0. Jekyll mismo, en 4.4.1, no aparecía: ya era la última. Las gemas que están dentro de lo que permite el <code>Gemfile</code> se actualizan con:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>bundle update jekyll</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>bundle exec jekyll build</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Y si prefieres actualizar todas las gemas dentro de sus rangos, sin saltar a una mayor, <code>bundle update</code>. Cambia el <code>Gemfile.lock</code>; construye, prueba y guarda el cambio con un <b>commit</b> (<i>commit</i>, un guardado de tus cambios, con una nota, en el historial de Git). Dos cuidados: lee la lista de cambios del proyecto antes de pasar a una versión <b>mayor</b> (de Jekyll 4 a 5, de Liquid 4 a 5), porque ahí es donde aparecen incompatibilidades; y si publicas con la construcción clásica, recuerda que GitHub usa sus propias versiones (capítulo 9), así que nada de esto cambia lo que se publica.</p><p>Hacerlo a mano funciona, pero se olvida. <b>Dependabot</b> es un servicio de GitHub que lo hace por ti: revisa cada cierto tiempo si hay versiones nuevas de tus dependencias, y por cada una <b>abre un pull request</b> que cambia el archivo correspondiente. Se configura con un archivo, <code>.github/dependabot.yml</code>, y el de Rocío vigila dos cosas:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">version: 2</span>
+<span class="ln">updates:</span>
+<span class="ln">  - package-ecosystem: bundler</span>
+<span class="ln">    directory: "/"</span>
+<span class="ln">    schedule:</span>
+<span class="ln">      interval: weekly</span>
+<span class="ln">  - package-ecosystem: github-actions</span>
+<span class="ln">    directory: "/"</span>
+<span class="ln">    schedule:</span>
+<span class="ln">      interval: weekly</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>bundler</code> es el ecosistema de las gemas de Ruby (lee el <code>Gemfile</code> y el <code>Gemfile.lock</code>) y <code>github-actions</code> es el de las acciones que usan tus flujos (<code>actions/checkout@v7</code>, <code>ruby/setup-ruby@v1</code>, y las demás). Una vez por semana, Dependabot compara y, si hay algo, abre un pull request por cada actualización. Cada uno dispara los dos flujos de revisión del ejemplo: <code>pages.yml</code> (que construye el sitio y corre <code>html-proofer</code>, sin publicar) y <code>lighthouse.yml</code>. Así, una actualización que rompa la construcción o deje un enlace roto sale en rojo. Tú lees el pull request, miras el resultado y lo unes o lo cierras.</p><p>Lo que Dependabot <b>no</b> ve son versiones escritas dentro de un comando: <code>npx --yes @lhci/cli@0.17.x</code> en <code>lighthouse.yml</code> o <code>ruby-version: "3.3"</code> son texto para él. Esas se actualizan a mano, y conviene anotar una fecha para revisarlas.</p></div><figure class="fig fig-flujo" id="11-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 400" style="min-width:780px" role="img" aria-label="El ciclo de actualizar sin sorpresas. Cinco pasos. Uno: Dependabot revisa cada semana el Gemfile y los flujos. Dos: si hay una versión nueva, abre un pull request. Tres: el pull request dispara las revisiones automáticas, que construyen el sitio y corren html-proofer y Lighthouse CI. Cuatro: una persona lee el resultado; verde se une a main, rojo se corrige o se cierra. Cinco: al unirse a main, el flujo de publicación construye, revisa con html-proofer y publica. Una flecha de vuelta lleva del cinco al uno. Un recuadro aclara lo que Dependabot no ve: versiones escritas dentro de un comando, como la de lhci en lighthouse.yml o la de Ruby.">
+<defs>
+<marker id="f11d4-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="f11d4-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker>
+<marker id="f11d4-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker>
+<marker id="f11d4-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker>
+</defs>
+<rect x="20" y="30" width="150" height="110" rx="8" class="c-apl"/>
+<text x="95" y="54" class="t t-s t-b" text-anchor="middle">① Dependabot</text>
+<text x="95" y="76" class="t t-s" text-anchor="middle">revisa cada semana</text>
+<text x="95" y="93" class="t t-s" text-anchor="middle">el Gemfile y los</text>
+<text x="95" y="110" class="t t-s" text-anchor="middle">flujos</text>
+<path d="M170 85H194" class="ln" style="stroke:var(--accent)" marker-end="url(#f11d4-c)"/>
+<rect x="194" y="30" width="150" height="110" rx="8" class="c-apl"/>
+<text x="269" y="54" class="t t-s t-b" text-anchor="middle">② abre un pull</text>
+<text x="269" y="76" class="t t-s" text-anchor="middle">request con la</text>
+<text x="269" y="93" class="t t-s" text-anchor="middle">versión nueva</text>
+<path d="M344 85H368" class="ln" style="stroke:var(--accent)" marker-end="url(#f11d4-c)"/>
+<rect x="368" y="30" width="150" height="110" rx="8" class="c-tra"/>
+<text x="443" y="54" class="t t-s t-b" text-anchor="middle">③ revisiones</text>
+<text x="443" y="76" class="t t-s" text-anchor="middle">construyen el sitio,</text>
+<text x="443" y="93" class="t t-s" text-anchor="middle">corre html-proofer y</text>
+<text x="443" y="110" class="t t-s" text-anchor="middle">corre Lighthouse CI</text>
+<path d="M518 85H542" class="ln" style="stroke:var(--accent)" marker-end="url(#f11d4-c)"/>
+<rect x="542" y="30" width="150" height="110" rx="8" class="caja"/>
+<text x="617" y="54" class="t t-s t-b" text-anchor="middle">④ una persona</text>
+<text x="617" y="76" class="t t-s" text-anchor="middle">lee el resultado:</text>
+<text x="617" y="93" class="t t-s" text-anchor="middle">verde, une; rojo,</text>
+<text x="617" y="110" class="t t-s" text-anchor="middle">corrige o cierra</text>
+<path d="M692 85H716" class="ln" style="stroke:var(--accent)" marker-end="url(#f11d4-c)"/>
+<rect x="716" y="30" width="150" height="110" rx="8" class="c-red"/>
+<text x="791" y="54" class="t t-s t-b" text-anchor="middle">⑤ push a main</text>
+<text x="791" y="76" class="t t-s" text-anchor="middle">construye, revisa</text>
+<text x="791" y="93" class="t t-s" text-anchor="middle">con html-proofer</text>
+<text x="791" y="110" class="t t-s" text-anchor="middle">y publica</text>
+<path d="M770 140V176H95V146" class="ln" style="stroke:var(--good);stroke-dasharray:4 4" marker-end="url(#f11d4-g)"/>
+<text x="430" y="196" class="t t-s t-m" text-anchor="middle">y otra vez la semana siguiente</text>
+<rect x="20" y="230" width="860" height="140" rx="8" class="caja" style="stroke:var(--warm);fill:var(--warm-soft)"/>
+<text x="36" y="256" class="t t-s t-b" style="fill:var(--warm)">Lo que Dependabot no ve</text>
+<text x="36" y="282" class="t t-s">Versiones escritas dentro de un comando o de un valor de texto:</text>
+<text x="56" y="306" class="t t-s t-mono">npx --yes @lhci/cli@0.17.x autorun</text>
+<text x="56" y="326" class="t t-s t-mono">ruby-version: "3.3"</text>
+<text x="36" y="354" class="t t-s t-m">Se actualizan a mano; conviene anotar una fecha para revisarlas.</text>
+</svg></div><figcaption><b>El ciclo de actualizar sin sorpresas.</b> Un ciclo con cinco pasos. ① Dependabot revisa cada semana el <code>Gemfile</code> y los flujos. ② Si hay una versión nueva, abre un pull request que cambia <code>Gemfile.lock</code> o la versión de una acción. ③ El pull request dispara las revisiones automáticas: se construye el sitio, corre <code>html-proofer</code> (en <code>pages.yml</code>) y corre Lighthouse CI. ④ Una persona lee el resultado: verde, se une a <code>main</code>; rojo, se lee el registro y se corrige o se cierra. ⑤ Al unirse a <code>main</code>, el flujo de publicación construye, revisa con <code>html-proofer</code> y publica. A un costado, la lista de lo que Dependabot no ve: versiones escritas dentro de un comando, como <code>@lhci/cli@0.17.x</code>.</figcaption></figure><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Mira qué versiones están desactualizadas</h3></div><p>Vas a pedirle a Bundler la lista de gemas con versiones nuevas y a distinguir las que tu <code>Gemfile</code> deja pasar de las que no. No cambia nada.</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>cd cap11_mantener</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>bundle install</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>bundle outdated</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Mira las columnas <code>Current</code> (la del <code>Gemfile.lock</code>), <code>Latest</code> (la última publicada) y <code>Requested</code> (lo que pide tu <code>Gemfile</code>).</span></li><li><span>Busca <code>jekyll</code> y <code>html-proofer</code>.</span></li><li><span>Para las que tienen <code>Requested</code> vacío, piensa: ¿las eligió el <code>Gemfile</code> o las trajo otra gema?</span></li></ol><p><b>Qué observar:</b> el 12 de diciembre de 2026, <code>html-proofer</code> mostraba 4.4.3 en <code>Current</code> y 5.2.3 en <code>Latest</code>, con <code>~&gt; 4.4</code> en <code>Requested</code>: la serie 5 existe pero tu <code>Gemfile</code> no la deja entrar, a propósito. <code>jekyll</code> no figuraba: estaba al día. La mayoría de las gemas de la lista no tienen <code>Requested</code> porque las trajo otra gema (por ejemplo <code>liquid</code>, que trae Jekyll): se actualizan con <code>bundle update</code> mientras Jekyll lo permita. Tu lista será distinta si la corres otro día, y eso es lo que hace útil a Dependabot.</p></div></section>
+<section><h2>Un sitio que falla al construir: leer el registro de la acción</h2><div class="prose"><p>Tarde o temprano, una ejecución sale en rojo. La reacción útil es leer <b>en orden</b> y no adivinar. El <b>registro</b> (<i>log</i>) de una ejecución es el texto que escribió cada paso. Para llegar a él, en la pestaña «Actions» del repositorio, entras a la ejecución, eliges el trabajo que falló (<code>construir</code>) y abres el paso marcado en rojo. La receta, de arriba abajo:</p><ol class="steps"><li><span><b>Busca el primer paso en rojo.</b> Los siguientes suelen estar «omitidos» y no dicen nada. El trabajo <code>publicar</code> también aparece sin correr, y está bien: es lo que debe pasar.</span></li><li><span><b>Despliega ese paso y busca la primera línea de error</b>, que suele empezar por <code>Error</code>, <code>Liquid Exception</code> o el nombre de la herramienta. Lo que viene después, una cascada de líneas <code>from C:/…</code>, es el recorrido interno de Ruby: no hace falta leerlo.</span></li><li><span><b>Anota el archivo y la línea</b> que el mensaje nombra.</span></li><li><span><b>Reproduce en local.</b> <code>bundle exec jekyll build</code> (con <code>JEKYLL_ENV=production</code> si el error es de producción) debe dar el mismo mensaje. Si quieres el recorrido completo, <code>--trace</code>.</span></li><li><span><b>Corrige, prueba y haz push.</b> Cada push repite el flujo. Para repetir sin cambiar nada, el botón «Re-run jobs» o el <code>workflow_dispatch</code> que tiene <code>pages.yml</code>.</span></li></ol><p>Los mensajes que más aparecen, medidos en esta máquina sobre una copia de <code>cap11_mantener/</code> con el error puesto a propósito:</p><div class="tbl"><table><thead><tr><th>Qué pasó</th><th>Qué dice el registro</th><th>Qué hacer</th></tr></thead><tbody><tr><td>Una etiqueta <code>{% if %}</code> sin cerrar en el layout base</td><td><code>Liquid Exception: Liquid syntax error (line 26): 'if' tag was never closed in …/_layouts/base.html</code></td><td>Abrir el archivo en esa línea y agregar el <code>{% endif %}</code></td></tr><tr><td>Un include con el nombre mal escrito</td><td><code>Liquid Exception: Could not locate the included file 'pie-de-pagina.html' in any of ["…/_includes"]…</code></td><td>Corregir el nombre o crear el archivo</td></tr><tr><td>Una gema en el <code>Gemfile</code> sin instalar</td><td><code>Could not find gem 'jekyll-archives' in locally installed gems.</code> (Bundler)</td><td>Instalarla con <code>bundle install</code> y guardar el <code>Gemfile.lock</code></td></tr><tr><td>Un <code>Gemfile.lock</code> hecho en Windows, sin la plataforma Linux</td><td><code>Your bundle only supports platforms ["x64-mingw32"] but your local platform is x86_64-linux.</code> seguido de <code>bundle lock --add-platform x86_64-linux</code></td><td>Correr ese comando y guardar el <code>Gemfile.lock</code></td></tr><tr><td>Un enlace o una imagen rotos</td><td><code>internally linking to /blog/…, which does not exist</code> (html-proofer)</td><td>Corregir la dirección; el informe da archivo y línea</td></tr><tr><td>Un front matter con YAML mal formado</td><td><code>Error: YAML Exception reading …/_posts/….md: … did not find expected key</code> (la construcción <b>sigue</b>, y el artículo cambia de dirección y pierde su título)</td><td>Corregir el YAML: comillas, dos puntos, sangría</td></tr></tbody></table></div><p>La última fila repite algo que ya se dijo: no todo error es un rojo. Si la ejecución sale en verde pero algo se ve mal, abre el paso «Construir con Jekyll» y busca la palabra <code>Error</code>: ese mensaje sí está ahí. Compara además las direcciones del mapa del sitio con las que esperabas.</p></div><figure class="fig fig-esquema" id="11-diagrama-5"><div class="lienzo"><svg viewBox="0 0 900 470" style="min-width:780px" role="img" aria-label="Cómo leer una ejecución en rojo. Esquema de la pantalla de una ejecución. A la izquierda, los trabajos: construir con una cruz roja y publicar en gris, omitido. A la derecha, los pasos de construir: descargar el código, instalar Ruby y las gemas, y configurar Pages con marca verde; construir con Jekyll con cruz roja y desplegado; revisar con html-proofer y subir el sitio en gris. Dentro del paso rojo está el registro, con tres anotaciones: uno, la primera línea que dice Liquid Exception; dos, el archivo y la línea; tres, la cascada de líneas from que no hace falta leer. Debajo, la receta: primer paso rojo, primera línea de error, archivo y línea, reproducir en local con bundle exec jekyll build.">
+<defs>
+<marker id="f11d5-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="f11d5-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker>
+<marker id="f11d5-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker>
+<marker id="f11d5-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker>
+</defs>
+<rect x="14" y="14" width="210" height="380" rx="8" class="caja"/>
+<text x="28" y="36" class="t t-xs t-m">TRABAJOS</text>
+<rect x="24" y="48" width="190" height="40" rx="8" class="caja" style="stroke:var(--warm);fill:var(--warm-soft)"/>
+<text x="38" y="73" class="t t-b" style="fill:var(--warm)">✕</text>
+<text x="60" y="73" class="t t-s t-b">construir</text>
+<rect x="24" y="98" width="190" height="40" rx="8" class="caja" style="opacity:.5"/>
+<text x="38" y="123" class="t t-b t-m">—</text>
+<text x="60" y="123" class="t t-s t-m">publicar (omitido)</text>
+<rect x="240" y="14" width="646" height="380" rx="8" class="caja"/>
+<text x="254" y="36" class="t t-xs t-m">PASOS DE «CONSTRUIR»</text>
+<text x="256" y="56" class="t t-b" style="fill:var(--good)">✓</text>
+<text x="282" y="56" class="t t-s">Descargar el código</text>
+<text x="256" y="86" class="t t-b" style="fill:var(--good)">✓</text>
+<text x="282" y="86" class="t t-s">Instalar Ruby y las gemas</text>
+<text x="256" y="116" class="t t-b" style="fill:var(--good)">✓</text>
+<text x="282" y="116" class="t t-s">Configurar Pages</text>
+<text x="256" y="146" class="t t-b" style="fill:var(--warm)">✕</text>
+<text x="282" y="146" class="t t-s t-b">Construir con Jekyll</text>
+<rect x="256" y="170" width="616" height="150" rx="8" class="caja" style="fill:var(--paper)"/>
+<text x="268" y="196" class="t t-s t-mono" style="fill:var(--warm)">Liquid Exception: Liquid syntax error (line 26):</text>
+<text x="268" y="214" class="t t-s t-mono" style="fill:var(--warm)">  'if' tag was never closed in _layouts/base.html</text>
+<text x="268" y="246" class="t t-s t-mono t-m">from …/mercenary-0.4.0/lib/mercenary/command.rb:221</text>
+<text x="268" y="264" class="t t-s t-mono t-m">from …/jekyll-4.4.1/exe/jekyll:15:in `&lt;top (required)&gt;`</text>
+<text x="268" y="282" class="t t-s t-mono t-m">from …/bin/jekyll:25:in `&lt;main&gt;`</text>
+<text x="852" y="196" class="t t-b" text-anchor="end" style="fill:var(--accent)">①</text>
+<text x="852" y="214" class="t t-b" text-anchor="end" style="fill:var(--accent)">②</text>
+<text x="852" y="264" class="t t-b" text-anchor="end" style="fill:var(--accent)">③</text>
+<text x="282" y="346" class="t t-s t-m">—  Revisar con html-proofer</text>
+<text x="282" y="372" class="t t-s t-m">—  Subir el sitio construido</text>
+<rect x="14" y="410" width="872" height="48" rx="8" class="caja" style="stroke-dasharray:4 4"/>
+<text x="450" y="431" class="t t-s t-b" text-anchor="middle">Receta: primer paso rojo → primera línea de error → archivo y línea</text>
+<text x="450" y="449" class="t t-s" text-anchor="middle">→ reproducir en local con bundle exec jekyll build → corregir y push</text>
+</svg></div><figcaption><b>Cómo leer una ejecución en rojo.</b> Una captura esquemática de la pantalla de una ejecución. A la izquierda, los trabajos: «construir» con una cruz roja y «publicar» en gris, omitido. A la derecha, los pasos de «construir» en lista: «Descargar el código» y «Instalar Ruby y las gemas» con marca verde, «Configurar Pages» con marca verde, «Construir con Jekyll» con cruz roja y desplegado, y «Revisar con html-proofer» y «Subir el sitio construido» en gris. Dentro del paso rojo, el registro, con tres anotaciones numeradas: ① la primera línea que dice <code>Liquid Exception</code>, ② el nombre del archivo y la línea, ③ la cascada de líneas <code>from …</code> que no hace falta leer. Debajo, el último paso de la receta: reproducir en local con <code>bundle exec jekyll build</code>.</figcaption></figure><div class="lab" id="11-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>La revisión automática: rompe un enlace, haz push y mira la acción en rojo con el error exacto</h3></div><p class="hint">Elige qué rompes (un enlace, una imagen sin <code>alt</code>, un include, el <code>Gemfile.lock</code>) y cómo llega el cambio: un push a <code>main</code> o un pull request (que dispara los dos flujos, <code>pages.yml</code> y <code>lighthouse.yml</code>). Pulsa «Hacer push» y mira la ejecución: qué pasos salen en verde, cuál sale en rojo, el registro con el error exacto y si «publicar» se ejecuta. Después, corrige y vuelve a empujar. El laboratorio simula las ejecuciones; los mensajes son los medidos en <code>cap11_mantener</code>.</p><style>
+[id="11-lab-1"] .j11a-ctls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:10px 16px}
+[id="11-lab-1"] .j11a-ctls label{display:grid;gap:4px;font:600 .82rem var(--f-display);color:var(--muted)}
+[id="11-lab-1"] .j11a-ctls select{font:500 .88rem var(--f-body);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);width:100%;box-sizing:border-box}
+[id="11-lab-1"] .j11a-run{margin-top:12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden}
+[id="11-lab-1"] .j11a-cab{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:8px 12px;background:var(--paper);border-bottom:1px solid var(--line);font:600 .84rem var(--f-display)}
+[id="11-lab-1"] .j11a-cab .ok{color:var(--good)}
+[id="11-lab-1"] .j11a-cab .mal{color:var(--warm)}
+[id="11-lab-1"] .j11a-cab small{font:500 .74rem var(--f-mono);color:var(--muted);overflow-wrap:anywhere}
+[id="11-lab-1"] .j11a-cuerpo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+[id="11-lab-1"] .j11a-pasos{margin:0;padding:6px;display:grid;gap:3px;align-content:start;border-right:1px solid var(--line)}
+[id="11-lab-1"] .j11a-pasos button{display:grid;grid-template-columns:20px 1fr;gap:6px;align-items:start;text-align:left;font:500 .8rem var(--f-body);padding:6px 8px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--ink);cursor:pointer}
+[id="11-lab-1"] .j11a-pasos button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+[id="11-lab-1"] .j11a-pasos .m{font-weight:700}
+[id="11-lab-1"] .j11a-pasos .m.ok{color:var(--good)}
+[id="11-lab-1"] .j11a-pasos .m.mal{color:var(--warm)}
+[id="11-lab-1"] .j11a-pasos .m.omi{color:var(--muted)}
+[id="11-lab-1"] .j11a-pasos .trab{font:700 .66rem var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:6px 8px 2px}
+[id="11-lab-1"] .j11a-log{margin:0;padding:10px 12px;font:500 .74rem/1.55 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere;background:var(--paper);min-height:9em}
+[id="11-lab-1"] .j11a-log .mal{color:var(--warm);font-weight:700}
+[id="11-lab-1"] .j11a-log .ok{color:var(--good)}
+[id="11-lab-1"] .j11a-log .dim{color:var(--muted)}
+[id="11-lab-1"] .readout.texto{display:block;line-height:1.55}
+</style>
+<p class="hint">Simulado. Los pasos son los de los dos flujos de <code>cap11_mantener</code>: <code>pages.yml</code> corre en un push a main y también en un pull request (construye y revisa, pero en el pull request no publica), y <code>lighthouse.yml</code> corre solo en un pull request. Los mensajes de error son los que dieron Jekyll, Bundler y html-proofer 4.4.3 en esa carpeta con el mismo error puesto a propósito (las rutas del disco se abrevian con «…»). Las notas de Lighthouse de la tercera opción también se midieron ahí.</p>
+<div class="j11a-ctls">
+  <label>Cómo llega el cambio
+    <select id="j11a-via">
+      <option value="push">Un push a main (corre pages.yml y publica)</option>
+      <option value="pr">Un pull request (pages.yml y lighthouse.yml)</option>
+    </select>
+  </label>
+  <label>Qué rompes
+    <select id="j11a-rotura">
+      <option value="nada">Nada: el sitio está bien</option>
+      <option value="enlace">Un enlace a una página que no existe</option>
+      <option value="imagen">Una imagen sin alt que apunta a un archivo que no existe</option>
+      <option value="include">Un include con el nombre mal escrito</option>
+      <option value="lock">Un Gemfile.lock solo con la plataforma de Windows</option>
+      <option value="yaml">Un front matter con YAML mal formado</option>
+    </select>
+  </label>
+</div>
+<div class="btns" style="margin-top:10px">
+  <button type="button" id="j11a-push" class="primary">Hacer push</button>
+  <button type="button" id="j11a-arreglar">Corregir y volver a empujar</button>
+</div>
+<div class="j11a-run" id="j11a-run">
+  <div class="j11a-cab" id="j11a-cab"></div>
+  <div class="j11a-cuerpo">
+    <div class="j11a-pasos" id="j11a-pasos" role="group" aria-label="Pasos de la ejecución"></div>
+    <pre class="j11a-log" id="j11a-log" aria-live="polite"></pre>
+  </div>
+</div>
+<div class="readout texto" id="j11a-out" aria-live="polite"></div></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Lee un error de construcción y compara con el mapa del sitio</h3></div><p>Vas a romper una copia del sitio de tres maneras distintas, una por una, y a leer qué dice Jekyll y si la construcción se detiene. Trabaja en una copia, no en la original.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>Copy-Item -Recurse cap11_mantener prueba-errores</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd prueba-errores</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>bundle install</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>bundle exec jekyll build</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cp -r cap11_mantener prueba-errores</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd prueba-errores</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>bundle install</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>bundle exec jekyll build</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Abre <code>_layouts/base.html</code> y cambia <code>{% include pie.html %}</code> por <code>{% include pie-de-pagina.html %}</code>. Construye con <code>bundle exec jekyll build</code> y lee el mensaje. Devuelve el cambio.</span></li><li><span>En el mismo archivo, escribe <code>{% if page.title %}</code> antes de <code>&lt;main id="contenido"&gt;</code> y no lo cierres. Construye y lee el mensaje. Devuelve el cambio.</span></li><li><span>Abre <code>_posts/2025-03-14-como-ilustre-cuentos-del-rio.md</code> y cambia en el front matter <code>description: "</code> por <code>description: "mal: "</code>. Construye con <code>JEKYLL_ENV=production</code>. Fíjate en si el mensaje aparece y en si la construcción terminó. Mira qué carpetas hay dentro de <code>_site/blog/</code> y qué direcciones tiene <code>_site/sitemap.xml</code>.</span></li></ol><p><b>Qué observar:</b> en esta máquina, el caso 1 dio «Liquid Exception: Could not locate the included file 'pie-de-pagina.html' in any of […/_includes]», con el nombre del archivo y de la carpeta donde lo buscó; el caso 2 dio «Liquid syntax error (line 26): 'if' tag was never closed in …/_layouts/base.html». En los dos, la construcción se detuvo y no se escribió el sitio completo. El caso 3 dio «Error: YAML Exception reading …/_posts/2025-03-14-como-ilustre-cuentos-del-rio.md: … did not find expected key», pero la construcción terminó con éxito. El mapa del sitio siguió con 12 direcciones, pero una era distinta: <code>/blog/2026/2025-03-14-como-ilustre-cuentos-del-rio/</code> en lugar de <code>/blog/2025/como-ilustre-cuentos-del-rio/</code>, y en <code>_site/blog/</code> la carpeta <code>2025/</code> ya no tenía ese artículo. Un registro verde no es lo mismo que un sitio correcto. Borra la carpeta <code>prueba-errores</code> al terminar.</p></div></section>
+<section><h2>Lo que te llevas</h2><div class="prose"><p><b>Que una máquina revise lo que se rompe siempre igual.</b> Un sitio que crece rompe enlaces, imágenes, rutas y estilos de formas repetibles, y todo eso se puede revisar sin criterio. <code>html-proofer</code> (4.4.3, con <code>--disable-external=true</code>) lee <code>_site/</code> y falla con archivo y línea si un enlace o una imagen interna no existe o una imagen no tiene <code>alt</code>; como vive dentro del trabajo <code>construir</code>, un sitio roto no llega a <code>publicar</code>. <code>pages.yml</code> corre también en cada pull request, así que el enlace roto sale en rojo antes de unir el cambio, y <code>publicar</code>, con su <code>if</code>, solo corre con el push a <code>main</code>. Lighthouse CI corre en cada pull request, construye el sitio y exige accesibilidad y SEO de al menos 0,9 según <code>lighthouserc.json</code>. Dependabot abre un pull request por cada versión nueva de una gema o una acción. Y cuando una ejecución sale en rojo, se lee en orden: primer paso rojo, primera línea de error, archivo y línea, reproducir en local. Ten presente lo que ninguna revisión ve: un front matter roto puede dejar un artículo en otra dirección y sin título con la construcción en verde. En el capítulo siguiente, qué hace que un sitio se pueda mantener antes de que algo se rompa.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Por qué <code>html-proofer</code> revisa <code>_site/</code> y no los archivos fuente de Jekyll?</summary><p>Porque <code>_site/</code> es lo que de verdad se entrega: las rutas, los enlaces y las imágenes ya están resueltos por Liquid, <code>relative_url</code> y los permalinks. En el código fuente solo hay plantillas.</p></details><details><summary>¿Para qué sirve <code>--disable-external=true</code> y qué se pierde con ella?</summary><p>Apaga la revisión de enlaces a otros sitios, que dependen de terceros y hacen fallar la publicación por motivos ajenos. Se pierde la detección automática de enlaces externos muertos, que conviene revisar aparte de vez en cuando.</p></details><details><summary>¿Qué pasa con un enlace roto en un pull request y por qué no se publica el sitio de un pull request?</summary><p><code>pages.yml</code> corre también con <code>pull_request</code>: construye y corre <code>html-proofer</code>, que falla, y el pull request queda en rojo. El trabajo <code>publicar</code> lleva <code>if: github.event_name != 'pull_request'</code>, así que se salta: solo un push a <code>main</code> (o el botón «Run workflow») entrega el sitio.</p></details><details><summary>¿Qué es un pull request y por qué es el momento ideal para revisar?</summary><p>Una propuesta de cambio en GitHub: alguien muestra sus cambios en una rama aparte antes de unirlos a <code>main</code>. Es ideal porque todavía no se publicó nada y las revisiones automáticas corren sobre lo propuesto.</p></details><details><summary>¿Qué significa <code>@0.17.x</code> en <code>npx --yes @lhci/cli@0.17.x</code> y por qué Dependabot no lo ve?</summary><p>Fija la serie 0.17 de Lighthouse CI: acepta sus parches, pero no una serie posterior. Sigue el esquema de versionado semántico (mayor.menor.parche), donde un cambio de versión mayor puede romper cosas. Dependabot no lo ve porque está escrito dentro de un comando, no en un <code>Gemfile</code> ni en una acción.</p></details><details><summary>¿Qué diferencia hay entre <code>error</code> y <code>warn</code> en <code>lighthouserc.json</code>?</summary><p><code>error</code> hace fallar el flujo si la nota queda por debajo del mínimo; <code>warn</code> solo lo anota en el registro y deja pasar.</p></details><details><summary>¿Qué significa <code>gem "html-proofer", "~&gt; 4.4"</code> y por qué no instala la 5.2.3?</summary><p>Acepta 4.4 o más nueva pero menor que 5.0; la 5.2.3 es una versión mayor y queda fuera del rango.</p></details><details><summary>Una ejecución sale en rojo. ¿Cuál es el primer paso que debes mirar y qué buscas en él?</summary><p>El primer paso marcado en rojo; en su registro, la primera línea de error, con el nombre del archivo y la línea, y se ignora la cascada de líneas <code>from …</code>.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es un <b>código de salida</b> (<i>exit code</i>) de un programa y por qué un cero significa «todo bien» y cualquier otro número, «algo falló»?<small>Pista: busca «exit status 0 convention».</small></li><li>¿Qué son las <b>Core Web Vitals</b> y qué miden las notas de rendimiento de Lighthouse?<small>Pista: busca «web.dev Core Web Vitals».</small></li><li>¿Qué diferencia hay entre integración continua, entrega continua y despliegue continuo?<small>Pista: busca «CI vs CD vs CD».</small></li><li>¿Cuánto tiempo guarda Lighthouse CI los informes en <code>temporary-public-storage</code> y qué alternativa hay para guardarlos de forma privada?<small>Pista: busca «lhci temporary-public-storage» y «lhci server».</small></li><li>¿Cuánto tiempo conserva GitHub un <b>artefacto</b> (<i>artifact</i>) de una ejecución y cómo se descarga para inspeccionarlo?<small>Pista: busca «GitHub Actions artifacts retention».</small></li><li>¿Qué es <b>Chrome sin interfaz</b> (<i>headless Chrome</i>) y por qué Lighthouse CI lo necesita en un servidor sin pantalla?<small>Pista: busca «headless Chrome».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://github.com/gjtorikian/html-proofer" target="_blank" rel="noopener">html-proofer <small>el repositorio de la herramienta: comprobaciones, opciones y ejemplos, en inglés</small></a><a class="vid" href="https://github.com/GoogleChrome/lighthouse-ci/blob/main/docs/getting-started.md" target="_blank" rel="noopener">Lighthouse CI: empezar <small>el recorrido oficial para medir en cada cambio, en inglés</small></a><a class="vid" href="https://github.com/GoogleChrome/lighthouse-ci/blob/main/docs/configuration.md" target="_blank" rel="noopener">Lighthouse CI: configuración <small><code>collect</code>, <code>assert</code> y <code>upload</code> con todas sus opciones, en inglés</small></a><a class="vid" href="https://docs.github.com/es/code-security/dependabot/working-with-dependabot/dependabot-options-reference" target="_blank" rel="noopener">Referencia de opciones de Dependabot <small>los ecosistemas, los horarios y lo demás, en español</small></a><a class="vid" href="https://jekyllrb.com/docs/continuous-integration/github-actions/" target="_blank" rel="noopener">Jekyll con GitHub Actions <small>la guía de Jekyll para la integración continua, en inglés</small></a><a class="vid" href="https://bundler.io/man/bundle-outdated.1.html" target="_blank" rel="noopener">Bundler: <code>bundle outdated</code> <small>cómo ver qué gemas tienen versiones nuevas, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="11-lab-1"]');
+  if(!raiz)return;
+  const $=s=>raiz.querySelector(s);
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const M={
+    include:"Liquid Exception: Could not locate the included file 'pie-de-pagina.html' in any of [\"…/_includes\"]. Ensure it exists in one of those directories and, if it is a symlink, does not point outside your site source. in …/_layouts/base.html",
+    lock:'Your bundle only supports platforms ["x64-mingw32"] but your local platform is x86_64-linux. Add the current platform to the lockfile with\n`bundle lock --add-platform x86_64-linux` and try again.',
+    enlace:"For the Links > Internal check, the following failures were found:\n\n* At ./_site/contacto/index.html:100:\n\n  internally linking to /blog/2025/cuentos-del-rio/, which does not exist\n\nHTML-Proofer found 1 failure!",
+    imagen:"For the Images check, the following failures were found:\n\n* At ./_site/contacto/index.html:102:\n\n  image /assets/img/rocio-300.jpg does not have an alt attribute\n\n* At ./_site/contacto/index.html:102:\n\n  internal image /assets/img/rocio-300.jpg does not exist\n\nHTML-Proofer found 2 failures!",
+    yaml:"Error: YAML Exception reading …/_posts/2025-03-14-como-ilustre-cuentos-del-rio.md: (<unknown>): did not find expected key while parsing a block mapping at line 2 column 1"
+  };
+  let rot='nada',via='push',run=null,sel=0;
+  function ejecutar(){
+    const r=rot,v=via;
+    const P=[];
+    const WP='pages.yml',WL='lighthouse.yml';
+    const add=(est,n,reg,tr,wf)=>P.push({n,reg,est,tr,wf});
+    const omi=(n,tr,wf,por)=>add('omi',n,'<span class="dim">'+(por||'No se ejecuta: un paso anterior falló.')+'</span>',tr,wf);
+    const RUBY='ruby/setup-ruby@v1 (Ruby 3.3, bundler-cache)';
+    const flujos=[];
+    /* pages.yml: el mismo flujo en un push a main y en un pull request; publicar se salta en el pull request */
+    let fp=false;
+    add('ok','Descargar el código','actions/checkout@v7\n<span class="ok">listo</span>','construir',WP);
+    if(r==='lock'){add('mal','Instalar Ruby y las gemas',RUBY+'\n<span class="mal">'+esc(M.lock)+'</span>','construir',WP);fp=true;}
+    else add('ok','Instalar Ruby y las gemas',RUBY+'\n<span class="ok">Bundle complete!</span>','construir',WP);
+    if(fp){omi('Configurar Pages','construir',WP);omi('Construir con Jekyll','construir',WP);}
+    else{
+      add('ok','Configurar Pages','actions/configure-pages@v6\nbase_path = ""','construir',WP);
+      if(r==='include'){add('mal','Construir con Jekyll','bundle exec jekyll build --baseurl ""\n  Generating...\n  <span class="mal">'+esc(M.include)+'</span>\n  ------------------------------------------------','construir',WP);fp=true;}
+      else if(r==='yaml')add('ok','Construir con Jekyll','bundle exec jekyll build --baseurl ""\n  Generating...\n  <span class="mal">'+esc(M.yaml)+'</span>\n  done.   <span class="dim">(el registro dice Error, pero la construcción termina bien)</span>','construir',WP);
+      else add('ok','Construir con Jekyll','bundle exec jekyll build --baseurl ""\n  Generating...\n  <span class="ok">done.</span>','construir',WP);
+    }
+    if(fp)omi('Revisar con html-proofer','construir',WP);
+    else if(r==='enlace'||r==='imagen'){add('mal','Revisar con html-proofer','bundle exec htmlproofer ./_site --disable-external=true\nRunning 3 checks (Images, Links, Scripts) in ["./_site"] on *.html files...\n\n<span class="mal">'+esc(M[r])+'</span>\n\nProceso terminado con código 1.','construir',WP);fp=true;}
+    else add('ok','Revisar con html-proofer','bundle exec htmlproofer ./_site --disable-external=true\nRunning 3 checks (Images, Links, Scripts) in ["./_site"] on *.html files...\n<span class="ok">HTML-Proofer finished successfully.</span>','construir',WP);
+    if(fp)omi('Subir el sitio construido','construir',WP);else add('ok','Subir el sitio construido','actions/upload-pages-artifact@v5\n<span class="ok">artefacto subido</span>','construir',WP);
+    if(v==='push'){
+      if(fp)omi('Publicar en GitHub Pages','publicar',WP,'No se ejecuta: «construir» falló (needs: construir).');
+      else add('ok','Publicar en GitHub Pages','actions/deploy-pages@v5\n<span class="ok">Deployment succeeded</span>','publicar',WP);
+    }else{
+      omi('Publicar en GitHub Pages','publicar',WP,fp?'No se ejecuta: «construir» falló (needs: construir). Además, el trabajo lleva <code>if: github.event_name != \'pull_request\'</code>.':'Omitido: el trabajo lleva <code>if: github.event_name != \'pull_request\'</code> y este evento es un pull request. Se construyó y se revisó, pero no se publica nada.');
+    }
+    flujos.push({n:WP,fallo:fp});
+    /* lighthouse.yml: solo en un pull request */
+    if(v==='pr'){
+      let fl=false;
+      add('ok','Descargar el código','actions/checkout@v7\n<span class="ok">listo</span>','lighthouse',WL);
+      if(r==='lock'){add('mal','Instalar Ruby y las gemas',RUBY+'\n<span class="mal">'+esc(M.lock)+'</span>','lighthouse',WL);fl=true;}
+      else add('ok','Instalar Ruby y las gemas',RUBY+'\n<span class="ok">Bundle complete!</span>','lighthouse',WL);
+      if(fl)omi('Construir con Jekyll','lighthouse',WL);
+      else if(r==='include'){add('mal','Construir con Jekyll','bundle exec jekyll build\n  Generating...\n  <span class="mal">'+esc(M.include)+'</span>','lighthouse',WL);fl=true;}
+      else if(r==='yaml')add('ok','Construir con Jekyll','bundle exec jekyll build\n  <span class="mal">'+esc(M.yaml)+'</span>\n  done.','lighthouse',WL);
+      else add('ok','Construir con Jekyll','bundle exec jekyll build\n  <span class="ok">done.</span>','lighthouse',WL);
+      if(fl){omi('Instalar Node','lighthouse',WL);omi('Medir con Lighthouse CI','lighthouse',WL);}
+      else{
+        add('ok','Instalar Node','actions/setup-node@v7 (Node 22)\n<span class="ok">listo</span>','lighthouse',WL);
+        let reg='npx --yes @lhci/cli@0.17.x autorun\nRunning Lighthouse 1 time(s) on http://localhost/index.html …\n';
+        if(r==='imagen')reg+='contacto/index.html: accesibilidad 94 · buenas prácticas 96 · SEO 92\n<span class="dim">(bajan, pero siguen sobre el mínimo de 0,9: ningún aserto falla)</span>\n';
+        else reg+='accesibilidad, SEO, buenas prácticas y rendimiento sobre sus umbrales\n';
+        reg+='<span class="ok">All results processed!</span>';
+        add('ok','Medir con Lighthouse CI',reg,'lighthouse',WL);
+      }
+      flujos.push({n:WL,fallo:fl});
+    }
+    return {P,flujos,fallo:flujos.some(f=>f.fallo),fp:flujos[0].fallo,r,v};
+  }
+  function pintarPasos(){
+    const cont=$('#j11a-pasos');cont.innerHTML='';
+    let ult='';
+    run.P.forEach((p,i)=>{
+      const clave=p.wf+'|'+p.tr;
+      if(clave!==ult){const t=document.createElement('div');t.className='trab';t.textContent=p.wf+' · trabajo «'+p.tr+'»';cont.appendChild(t);ult=clave;}
+      const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',String(i===sel));
+      b.innerHTML='<span class="m '+p.est+'">'+(p.est==='ok'?'✓':p.est==='mal'?'✕':'—')+'</span><span>'+esc(p.n)+'</span>';
+      b.addEventListener('click',()=>{sel=i;pintarPasos();$('#j11a-log').innerHTML=run.P[sel].reg;});
+      cont.appendChild(b);
+    });
+  }
+  function leer(){
+    const r=run.r,v=run.v,f=run.fallo;
+    const marcas=run.flujos.map(x=>(x.fallo?'<span class="mal">✕ ':'<span class="ok">✓ ')+x.n+'</span>').join(' · ');
+    $('#j11a-cab').innerHTML=marcas+'<small>'+(v==='push'?'push a main':'pull request hacia main')+'</small>';
+    let m='';
+    if(f){
+      if(v==='push'){
+        m='<b>La ejecución salió en rojo y el primer paso rojo dice qué pasó.</b> «Publicar» no corrió: la página en línea sigue siendo la anterior, sin el error.';
+      }else if(r==='enlace'||r==='imagen'){
+        m='<b>El pull request queda en rojo por <code>pages.yml</code>, y Lighthouse sigue en verde.</b> El paso «Revisar con html-proofer» del trabajo <code>construir</code> encontró el problema; Lighthouse mide notas, no enlaces'+(r==='imagen'?' (las suyas bajaron a 94 y 92, pero sobre el umbral de 0,9)':'')+'. Con este rojo, el pull request no se debería unir a <code>main</code>, y <code>publicar</code> se salta de todos modos: un pull request nunca publica.';
+      }else{
+        m='<b>Los dos flujos fallan en el mismo paso, antes de revisar nada.</b> El primer paso rojo de cualquiera de ellos dice qué pasó. Con este rojo, el pull request no se debería unir a <code>main</code>; el trabajo <code>publicar</code> no corre.';
+      }
+      if(r==='lock')m+=' La solución: <code>bundle lock --add-platform x86_64-linux</code> y guardar el <code>Gemfile.lock</code>.';
+      if(r==='include')m+=' El mensaje nombra el include y el archivo donde se llama: corrige el nombre.';
+      if(r==='enlace'||r==='imagen')m+=' El informe dice el archivo y la línea del HTML construido: busca esa página en el código fuente.';
+    }else if(r==='yaml'){
+      m='<b>Verde, y el artículo está mal.</b> El registro de la construcción dice «Error», pero Jekyll siguió: trató el artículo como si no tuviera front matter, y quedó en otra dirección y sin título. <code>html-proofer</code> no lo ve porque nada enlazaba a la dirección vieja. Mira siempre el registro del paso de construcción, aunque esté verde.'+(v==='pr'?' En el pull request, además, <code>publicar</code> se salta.':'');
+    }else if(v==='push'){
+      m='<b>Todo en verde: se publicó.</b> «Revisar con html-proofer» corre entre construir y subir; si hubiera fallado, «Publicar» no habría corrido.';
+    }else m='<b>Todo en verde, y no se publicó nada.</b> <code>pages.yml</code> construyó el sitio y <code>html-proofer</code> lo aprobó, pero <code>publicar</code> se saltó por su <code>if</code>; Lighthouse construyó el sitio y las notas quedaron sobre los umbrales de <code>lighthouserc.json</code>. Solo un push a <code>main</code> publica.';
+    $('#j11a-out').innerHTML=m;
+  }
+  function correr(){
+    rot=$('#j11a-rotura').value;via=$('#j11a-via').value;
+    run=ejecutar();
+    sel=run.P.findIndex(p=>p.est==='mal');if(sel<0)sel=run.P.length-1;
+    pintarPasos();$('#j11a-log').innerHTML=run.P[sel].reg;leer();
+  }
+  $('#j11a-push').addEventListener('click',correr);
+  $('#j11a-arreglar').addEventListener('click',()=>{$('#j11a-rotura').value='nada';correr();});
+  $('#j11a-rotura').addEventListener('change',()=>{$('#j11a-out').textContent='Pulsa «Hacer push» para correr la ejecución con este cambio.';});
+  $('#j11a-via').addEventListener('change',()=>{$('#j11a-out').textContent='Pulsa «Hacer push» para correr la ejecución por esta vía.';});
+  $('#j11a-rotura').value='enlace';
+  correr();
+})();
+</script>
+</body>
+</html>
